@@ -1,0 +1,127 @@
+# key	ko	en	ja	zh-Hans
+app.title	리듬 머신	Rhythm Machine	リズムマシン	节拍机器
+title.sub	상자 하나에 네 박자	One box, four beats	箱ひとつに、4拍	四拍折好一个箱子
+title.prompt	SPACE로 시작	Press SPACE to begin	SPACEでスタート	按空格键开始
+title.start	상자 접기	Fold boxes	箱を組み立てる	开始折箱
+title.settings	설정	Settings	設定	设置
+title.quit	게임 종료	Quit game	ゲーム終了	退出游戏
+title.keys	← → 선택     SPACE 확인	← → Select     SPACE Confirm	← → 選択     SPACE 決定	← → 选择     空格 确认
+settings.title	작업 환경 설정	Settings	作業環境の設定	作业设置
+settings.sound	소리	Audio	音量	音量
+settings.controls	조작 · 화면	Controls and display	操作・画面	操作与显示
+settings.master	전체 음량	Master volume	全体音量	总音量
+settings.music	배경 음악	Music	BGM	背景音乐
+settings.effects	효과음	Sound effects	効果音	音效
+settings.left	왼쪽 날개 접기	Fold left flap	左フラップを折る	折上左侧箱盖
+settings.right	오른쪽 날개 접기	Fold right flap	右フラップを折る	折上右侧箱盖
+settings.tape	테이프	Tape	テープ	胶带
+settings.preset	대체 키 F / J	Toggle F / J keys	F / J キー切り替え	切换 F / J 键位
+settings.flash	번쩍임 줄이기	Reduce flashing	点滅を抑える	减少画面闪烁
+settings.on	켜짐	On	オン	开启
+settings.off	꺼짐	Off	オフ	关闭
+settings.timing	입력 타이밍	Input timing	入力タイミング	按键时机
+settings.calibrate	박자 보정하기	Calibrate timing	タイミング調整	校准节拍
+settings.language	언어	Language	言語	语言
+settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
+settings.save	설정 저장	Save settings	設定を保存	保存设置
+settings.back	ESC 닫기	ESC Close	ESC 閉じる	ESC 关闭
+settings.presskey	새 키를 누르세요. ESC로 취소합니다.	Press a new key. ESC cancels.	割り当てるキーを押してください。ESCでキャンセルできます。	按下新按键。按 ESC 取消。
+settings.invalidkey	이미 쓰는 키이거나 메뉴에서 사용하는 키입니다.	That key is assigned or reserved for the menu.	そのキーは割り当て済みか、メニュー操作に使用します。	此键已分配，或用于菜单操作。
+settings.keyset	키를 변경했어요. 설정을 저장하면 적용됩니다.	Key changed. Save settings to apply it.	キーを変更しました。設定を保存すると反映されます。	键位已更改，保存设置后生效。
+settings.resetdone	기본값을 불러왔어요. 저장하면 적용됩니다.	Defaults restored. Save settings to apply them.	初期値に戻しました。設定を保存すると反映されます。	已恢复默认值，保存设置后生效。
+stage.chapter	CHAPTER 01 · 첫 번째 공장	CHAPTER 01 · The First Factory	CHAPTER 01 · 最初の工場	第 01 章 · 第一工厂
+stage.heading	오늘의 근무를 고르세요	Choose a shift	今日のシフトを選ぼう	选择今天的班次
+stage.progress	근무 완료 {0}/{1}   ·   완벽 도장 {2}개	Shifts cleared {0}/{1}   ·   Perfect stamps {2}	クリア {0}/{1}   ·   パーフェクトスタンプ {2}個	已通过 {0}/{1}   ·   完美印章 {2} 枚
+stage.locked	잠김	Locked	ロック中	未解锁
+stage.perfect	완벽 도장	Perfect stamp	パーフェクトスタンプ	完美印章
+stage.available	도전 가능	Ready to play	挑戦可能	可以挑战
+stage.best	최고 납품률 {0:0.#}%	Best delivery rate: {0:0.#}%	最高納品率 {0:0.#}%	最高交货率 {0:0.#}%
+stage.requirement	1-{0} 근무를 완료하면 열립니다.	Clear shift 1-{0} to unlock this shift.	シフト 1-{0} をクリアすると解放されます。	通过 1-{0} 班次后解锁。
+stage.start	근무 시작 →	Start shift →	作業開始 →	开始班次 →
+stage.back	ESC 뒤로	ESC Back	ESC 戻る	ESC 返回
+stage.tutorial	T  튜토리얼 다시 보기	T  Replay tutorial	T  チュートリアルをもう一度	T  重玩教程
+stage.boss	보스	BOSS	ボス	BOSS
+stage.name.0	튜토리얼	Tutorial	チュートリアル	教程
+stage.name.1	첫 출근	First Shift	初出勤	初次上岗
+stage.name.2	손에 익게	Getting the Hang of It	慣らし作業	熟悉工序
+stage.name.3	속도를 올려!	Pick Up the Pace!	ペースアップ！	加快速度！
+stage.name.4	바쁜 작업대	Busy Workstation	大忙しの作業台	忙碌工位
+stage.name.5	마감 근무	Closing Shift	最終シフト	收尾班次
+stage.desc.1	{0} BPM · 양쪽 날개가 열린 상자\n납품률 80% 이상이면 완료	{0} BPM · Boxes start with both flaps open\nDeliver at least 80% to clear	{0} BPM · 両フラップが開いた箱\n納品率80%以上でクリア	{0} BPM · 两侧箱盖均已打开\n交货率达到 80% 即可通过
+stage.desc.2	{0} BPM · 여러 상자, 작업반장 말풍선\n납품률 80% 이상이면 완료	{0} BPM · Different box types and pop-ups from the foreman\nDeliver at least 80% to clear	{0} BPM · さまざまな箱と班長の吹き出し\n納品率80%以上でクリア	{0} BPM · 不同箱型，留意工头的对话框\n交货率达到 80% 即可通过
+stage.desc.3	시작 {0} BPM · 빨라지는 박자와 정전\n납품률 80% 이상이면 완료	Starts at {0} BPM · Speeds up, with a blackout\nDeliver at least 80% to clear	開始 {0} BPM · テンポアップと停電\n納品率80%以上でクリア	起始 {0} BPM · 节拍加快，途中停电\n交货率达到 80% 即可通过
+stage.desc.4	시작 {0} BPM · 섞여 나오는 상자와 빠른 박자\n납품률 80% 이상이면 완료	Starts at {0} BPM · Mixed boxes at a fast tempo\nDeliver at least 80% to clear	開始 {0} BPM · 速いテンポでさまざまな箱が登場\n納品率80%以上でクリア	起始 {0} BPM · 不同箱型，节拍更快\n交货率达到 80% 即可通过
+stage.desc.5	시작 {0} BPM · 보스 근무, 가속과 정전\n납품률 80% 이상이면 완료	Starts at {0} BPM · Boss shift with acceleration and a blackout\nDeliver at least 80% to clear	開始 {0} BPM · ボス戦、テンポアップと停電\n納品率80%以上でクリア	起始 {0} BPM · 最终挑战，节拍加快且途中停电\n交货率达到 80% 即可通过
+load.heading	다음 근무를 준비해요	Getting the next shift ready	次のシフトを準備中	正在准备下一班
+load.status	작업대 준비 중…	Preparing the workstation…	作業台を準備中…	正在准备工作台…
+load.hint	셋에 누르고, 넷에 떼세요.	Press on beat 3. Release on beat 4.	3拍目で押し、4拍目で離そう。	第 3 拍按下，第 4 拍松开。
+lesson.tab0	1  박자 보정	1  Timing	1  調整	1  节拍校准
+lesson.tab1	2  상자 접기	2  Folding	2  折り方	2  折箱
+lesson.tab2	3  연속 납품	3  Delivery streak	3  連続納品	3  连续交货
+lesson.0.title	소리와 손의 박자를 맞춰요	Sync your taps to the beat	音に合わせてキーを押そう	让按键跟上节拍
+lesson.0.body	준비 박자 4번이 지나면 클릭에 맞춰 SPACE를 눌러요.\n8번 중 4번 이상 입력하면 타이밍을 보정합니다.	After four count-in beats, tap SPACE with each click.\nTap on at least 4 of the 8 beats to calibrate.	最初の4拍を聴いてから、クリック音に合わせてSPACEを押そう。\n8拍のうち4拍以上で入力すると、ずれを補正します。	听完 4 下预备拍，跟着节拍器按空格键。\n接下来的 8 拍中至少按 4 次即可校准。
+lesson.1.title	하나, 둘은 접고!	Fold on one and two!	1、2拍目で折ろう！	第 1、2 拍折箱盖！
+lesson.fold.body	1박 {0} · 2박 {1}로 접어요.\n3박에 {2}를 누르고 4박에 떼세요.	Fold with {0} on beat 1 and {1} on beat 2.\nPress {2} on beat 3 and release it on beat 4.	1拍目は{0}、2拍目は{1}で折ろう。\n3拍目で{2}を押し、4拍目で離そう。	第 1 拍按 {0}，第 2 拍按 {1} 折叠。\n第 3 拍按下 {2}，第 4 拍松开。
+lesson.2.title	상자 3개를 연속으로 납품해요	Deliver three boxes in a row	箱を3個続けて納品しよう	连续交货 3 箱
+lesson.2.body	한 상자에 실패가 1번까지면 납품할 수 있어요.\n실패가 2번 이상이면 반려되고 연속 기록이 끊깁니다.	A box can be delivered with one timing error or less.\nTwo or more timing errors reject the box and reset the streak.	入力ミスが1回までなら納品できます。\n2回以上ミスすると箱が差し戻され、連続記録が途切れます。	每个箱子最多允许失误 1 次。\n失误达到 2 次就会被退回，连续记录也会中断。
+lesson.practice	연습 시작	Start practice	練習開始	开始练习
+lesson.skip	ESC 건너뛰기	ESC Skip	ESC スキップ	ESC 跳过
+lesson.streak	연속 납품 {0}/{1}	Delivery streak {0}/{1}	連続納品 {0}/{1}	连续交货 {0}/{1}
+cal.start	보정 시작	Start calibration	調整を始める	开始校准
+cal.title	소리와 손의 박자를 맞춰요	Sync your taps to the beat	音に合わせてキーを押そう	让按键跟上节拍
+cal.countin	준비 박자를 들으세요.\n입력 {0}/8  ·  현재 보정값 {1:+0;-0;0} ms	Listen to the count-in.\nTaps {0}/8  ·  Current offset {1:+0;-0;0} ms	カウントを聴こう。\n入力 {0}/8  ·  現在の補正値 {1:+0;-0;0} ms	请先听预备节拍。\n输入 {0}/8  ·  当前补偿值 {1:+0;-0;0} ms
+cal.tap	메트로놈에 맞춰 SPACE를 눌러요.\n입력 {0}/8  ·  현재 보정값 {1:+0;-0;0} ms	Tap SPACE with each click.\nTaps {0}/8  ·  Current offset {1:+0;-0;0} ms	クリック音に合わせてSPACEを押そう。\n入力 {0}/8  ·  現在の補正値 {1:+0;-0;0} ms	跟随节拍器按空格。\n输入 {0}/8  ·  当前补偿值 {1:+0;-0;0} ms
+cal.listening	박자 측정 중…	Measuring timing…	タイミングを測定中…	正在测量按键时机…
+cal.cancel	ESC 취소	ESC Cancel	ESC キャンセル	ESC 取消
+cal.saved	보정했습니다. 설정을 저장하면 적용됩니다.	Timing calibrated. Save settings to apply the offset.	補正値を測定しました。設定を保存すると反映されます。	校准完成，保存设置后生效。
+cal.needtaps	보정하려면 클릭에 맞춰 4번 이상 눌러 주세요.	Tap with at least four clicks to set an offset.	補正するには、クリック音に合わせて4回以上押してください。	请跟随节拍至少按 4 次，才能完成校准。
+audio.unavailable	오디오 설정을 확인하고 다시 시도해 주세요.	Check your audio settings and try again.	音声設定を確認してから、もう一度お試しください。	请检查音频设置后重试。
+game.title	리듬 머신	Rhythm Machine	リズムマシン	节拍机器
+game.delivered	납품	Delivered	納品	已交货
+game.rejected	반려	Rejected	差し戻し	已退回
+game.hint	ESC 일시정지     ENTER 다시 시작     3박에 누르고 4박에 떼기	ESC Pause     ENTER Restart     Press on 3, release on 4	ESC 一時停止     ENTER やり直し     3拍目で押し、4拍目で離す	ESC 暂停     ENTER 重来     第 3 拍按下，第 4 拍松开
+game.hint.lesson	ESC 건너뛰기     ENTER 다시 시작     3박에 누르고 4박에 떼기	ESC Skip     ENTER Restart     Press on 3, release on 4	ESC スキップ     ENTER やり直し     3拍目で押し、4拍目で離す	ESC 跳过     ENTER 重来     第 3 拍按下，第 4 拍松开
+game.blackout	정전 · 박자를 놓치지 마세요	Blackout · Keep the beat	停電 · 拍をキープしよう	停电了 · 保持节奏
+game.countin	준비 박자 {0}/4	Count-in {0}/4	カウント {0}/4	预备拍 {0}/4
+game.box	{0}   ·   상자 {1}/{2}	{0}   ·   Box {1}/{2}	{0}   ·   箱 {1}/{2}	{0}   ·   箱子 {1}/{2}
+game.foreman	작업반장	Foreman	班長	工头
+game.foremanline	자, 벨트 멈추지 않게 계속해요!	Keep that belt moving!	さあ、ベルトを止めずに続けよう！	加把劲，别让传送带停下来！
+game.beat1	1박	BEAT 1	1拍目	第 1 拍
+game.beat2	2박	BEAT 2	2拍目	第 2 拍
+game.beat3	3박	BEAT 3	3拍目	第 3 拍
+game.beat4	4박	BEAT 4	4拍目	第 4 拍
+pattern.both	양쪽 날개 열림	Both flaps open	両フラップが開いている	两侧箱盖打开
+pattern.left	왼쪽 날개 열림	Left flap open	左フラップが開いている	左侧箱盖打开
+pattern.right	오른쪽 날개 열림	Right flap open	右フラップが開いている	右侧箱盖打开
+pattern.closed	양쪽 날개 닫힘	Both flaps closed	両フラップが閉じている	两侧箱盖合上
+beat.foldleft	왼쪽 날개 접기	Fold left flap	左フラップを折る	折上左侧箱盖
+beat.foldright	오른쪽 날개 접기	Fold right flap	右フラップを折る	折上右侧箱盖
+beat.hold	누르고 유지	Press and hold	押したまま	按住
+beat.release	박자에 맞춰 떼기	Release on the beat	拍に合わせて離す	跟拍松开
+beat.rest	쉬는 박	REST	休み	休止
+beat.wait	이번 박은 기다리기	Wait one beat	この拍は待つ	这一拍不按
+judge.perfect	완벽	PERFECT	パーフェクト	完美
+judge.early	빠름	EARLY	早い	偏早
+judge.late	느림	LATE	遅い	偏晚
+judge.tooearly	너무 빠름	TOO EARLY	早すぎ	过早
+judge.toolate	너무 느림	TOO LATE	遅すぎ	过晚
+judge.miss	놓침	MISS	ミス	错过
+box.perfect	모두 완벽 · 납품	All perfect · Delivered	全拍パーフェクト・納品	全部完美 · 已交货
+box.delivered	납품 완료	Delivered	納品完了	已交货
+box.rejected	반려	Rejected	差し戻し	已退回
+box.result	상자 {0}   ·   {1}	Box {0}   ·   {1}	箱 {0}   ·   {1}	箱子 {0}   ·   {1}
+pause.title	일시정지	Paused	一時停止	已暂停
+pause.body	컨베이어와 박자가 멈췄어요.	The belt and beat are paused.	ベルトと拍が止まっています。	传送带和节拍已暂停。
+pause.keys	Enter / Esc 이어 하기     Backspace 근무 선택	Enter / Esc Resume     Backspace Shift select	Enter / Esc 再開     Backspace シフト選択	Enter / Esc 继续     Backspace 选择班次
+resume.title	{0}초 뒤에 이어 해요	Resuming in {0} s	{0}秒後に再開	{0} 秒后继续
+resume.keys	Esc  일시정지	Esc  Pause	Esc  一時停止	Esc  暂停
+result.pass	근무 완료	Shift complete	シフト完了	班次完成
+result.fail	다시 도전해요	Try again	もう一度挑戦しよう	再试一次
+result.detail	납품 {0}/{1}   ·   납품률 {2:0.#}%\n{3}	Delivered {0}/{1}   ·   {2:0.#}%\n{3}	納品 {0}/{1}   ·   納品率 {2:0.#}%\n{3}	交货 {0}/{1}   ·   交货率 {2:0.#}%\n{3}
+result.perfect	완벽 도장을 받았어요.	You earned a perfect stamp.	パーフェクトスタンプを獲得しました。	获得完美印章。
+result.full	모든 상자를 납품했어요!	Every box made it!	すべての箱を納品できたね！	所有箱子都已交货！
+result.good	잘했어요. 이제 손에 익었네요!	Nice work. You're getting the hang of it!	上手だね。だいぶ慣れてきたね！	干得漂亮，已经上手了！
+result.ok	오늘 근무를 마쳤어요.	You cleared the shift.	今日のシフトはクリアです。	已通过本班次。
+result.reject	납품률이 80%에 못 미쳤어요.	The delivery rate fell below 80%.	納品率が80%に届きませんでした。	交货率未达到 80%。
+result.keys	Enter 재도전     Backspace 근무 선택	Enter Retry     Backspace Shift select	Enter やり直し     Backspace シフト選択	Enter 重试     Backspace 选择班次
+result.nextkeys	N 다음 근무     Enter 재도전\nBackspace 근무 선택	N Next shift     Enter Retry\nBackspace Shift select	N 次のシフト     Enter やり直し\nBackspace シフト選択	N 下一班     Enter 重试\nBackspace 选择班次

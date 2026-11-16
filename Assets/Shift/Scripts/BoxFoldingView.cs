@@ -21,6 +21,9 @@ namespace Shift
         [SerializeField, Tooltip("연습 중에는 연속 납품 수, 스테이지에서는 현재 상자의 날개 구성을 표시합니다.")]
         private Text patternLabel;
 
+        [SerializeField, Tooltip("실전 또는 튜토리얼에 맞는 단축키를 표시합니다.")]
+        private Text controlsHint;
+
         [SerializeField, Tooltip("납품한 상자의 개수를 표시합니다.")]
         private Text deliveredCount;
 
@@ -62,9 +65,16 @@ namespace Shift
         [SerializeField, Tooltip("실패 판정과 반려 결과에 쓰는 색입니다.")]
         private Color failureColor = new Color32(244, 141, 129, 255);
 
+        private Canvas gameCanvas;
+        private Text[] labels;
+        private Image blackoutShade;
+        private float blackoutOpacity;
+        private RhythmWords words;
+        private RhythmOptions options;
+
         internal bool InitializeDisplay()
         {
-            if (line == null || tempo == null || status == null || patternLabel == null || deliveredCount == null
+            if (line == null || tempo == null || status == null || patternLabel == null || controlsHint == null || deliveredCount == null
                 || rejectedCount == null || lastBoxResult == null || modePanel == null || modeTitle == null
                 || modeDetail == null || modeKeys == null || foremanBubble == null || blackout == null || beatCards == null
                 || beatCards.Length != BoxFoldingRun.BeatsPerBox || !Array.TrueForAll(beatCards, card => card != null && card.IsBound))
@@ -76,10 +86,33 @@ namespace Shift
             foreach (BeatCard card in beatCards)
                 card.CaptureStyle();
 
-            return line.InitializeDisplay();
+            gameCanvas = GetComponent<Canvas>();
+            labels = GetComponentsInChildren<Text>(true);
+            blackoutShade = blackout.GetComponent<Image>();
+            if (blackoutShade != null)
+                blackoutOpacity = blackoutShade.color.a;
+            return gameCanvas != null && line.InitializeDisplay();
         }
 
-        internal void Present(BoxFoldingRun run, FoldingStage stage, double time, bool preview, bool tutorial, bool playing)
+        internal void SetVisible(bool visible) => gameCanvas.enabled = visible;
+
+        internal void ApplyLanguage(RhythmWords language, RhythmOptions profile, Font font)
+        {
+            words = language;
+            options = profile;
+            if (font != null)
+                foreach (Text label in labels)
+                    label.font = font;
+            if (blackoutShade != null)
+            {
+                Color shade = blackoutShade.color;
+                shade.a = profile.ReduceFlash ? blackoutOpacity * 0.65f : blackoutOpacity;
+                blackoutShade.color = shade;
+            }
+        }
+
+        internal void Present(BoxFoldingRun run, FoldingStage stage, string stageName, double time,
+            bool preview, bool tutorial, bool playing, int tutorialGoal)
         {
             const int beatsPerBox = BoxFoldingRun.BeatsPerBox;
             int beat = preview ? -1 : run.NearestBeat(time);
@@ -92,19 +125,22 @@ namespace Shift
             SetVisible(blackout, powerOut);
 
             tempo.text = $"{run.TempoAt(box)} BPM";
+            controlsHint.text = words.Get(tutorial ? "game.hint.lesson" : "game.hint");
             deliveredCount.text = run.Delivered.ToString();
             rejectedCount.text = run.Rejected.ToString();
-            patternLabel.text = tutorial ? $"Delivery streak   {run.DeliveryStreak} / 3" : PatternText(run.PatternAt(box));
-            status.text = powerOut ? "Power out   /   Keep the beat" : preview ? stage.Title
-                : beat < 0 ? $"Count-in   {run.CountInNumber(time)} / 4" : $"{stage.Title}   /   Box {box + 1} / {run.TotalBoxes}";
+            patternLabel.text = tutorial ? words.Get("lesson.streak", run.DeliveryStreak, tutorialGoal) : PatternText(run.PatternAt(box));
+            status.text = powerOut ? words.Get("game.blackout") : preview ? stageName
+                : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
+                : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
             line.Present(run, box, time, preview);
             PresentResult(run);
-            bool pulse = step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
+            bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {
                 bool active = index == step;
-                beatCards[index].Present(run.BeatAt(box, index), active, active && pulse, activeBeatColor, successColor, failureColor);
+                beatCards[index].Present(run.BeatAt(box, index), active, active && pulse,
+                    activeBeatColor, successColor, failureColor, words, options);
             }
         }
 
@@ -136,21 +172,21 @@ namespace Shift
             BoxResult result = run.ResultAt(completed - 1);
             string outcome = result switch
             {
-                BoxResult.Perfect => "ALL PERFECT  /  DELIVERED",
-                BoxResult.Delivered => "DELIVERED",
-                _ => "REJECTED"
+                BoxResult.Perfect => "box.perfect",
+                BoxResult.Delivered => "box.delivered",
+                _ => "box.rejected"
             };
-            lastBoxResult.text = $"BOX {completed}   /   {outcome}";
+            lastBoxResult.text = words.Get("box.result", completed, words.Get(outcome));
             lastBoxResult.color = result == BoxResult.Rejected ? failureColor : successColor;
         }
 
-        private static string PatternText(BoxPattern pattern) => pattern switch
+        private string PatternText(BoxPattern pattern) => words.Get(pattern switch
         {
-            BoxPattern.BothOpen => "Both flaps open",
-            BoxPattern.LeftOpen => "Left flap open",
-            BoxPattern.RightOpen => "Right flap open",
-            _ => "Both flaps closed"
-        };
+            BoxPattern.BothOpen => "pattern.both",
+            BoxPattern.LeftOpen => "pattern.left",
+            BoxPattern.RightOpen => "pattern.right",
+            _ => "pattern.closed"
+        });
 
         [Serializable]
         private sealed class BeatCard
@@ -180,38 +216,46 @@ namespace Shift
                 judgementTint = judgement.color;
             }
 
-            public void Present(FoldingBeat beat, bool active, bool pulse, Color highlight, Color success, Color failure)
+            public void Present(FoldingBeat beat, bool active, bool pulse, Color highlight, Color success,
+                Color failure, RhythmWords words, RhythmOptions options)
             {
                 background.color = pulse ? Color.Lerp(backgroundTint, highlight, 0.25f) : backgroundTint;
                 accent.color = active ? highlight : accentTint;
                 action.text = beat.Action switch
                 {
-                    FoldingAction.FoldLeft => "LEFT SHIFT",
-                    FoldingAction.FoldRight => "RIGHT SHIFT",
-                    FoldingAction.TapePress => "SPACE DOWN",
-                    FoldingAction.TapeRelease => "SPACE UP",
-                    _ => "REST"
+                    FoldingAction.FoldLeft => RhythmWords.KeyName(options.Left),
+                    FoldingAction.FoldRight => RhythmWords.KeyName(options.Right),
+                    FoldingAction.TapePress or FoldingAction.TapeRelease => RhythmWords.KeyName(options.Tape),
+                    _ => words.Get("beat.rest")
                 };
 
                 if (!beat.Resolved)
                 {
-                    judgement.text = active && beat.Action != FoldingAction.Rest ? "On the click" : "";
+                    judgement.text = words.Get(beat.Action switch
+                    {
+                        FoldingAction.FoldLeft => "beat.foldleft",
+                        FoldingAction.FoldRight => "beat.foldright",
+                        FoldingAction.TapePress => "beat.hold",
+                        FoldingAction.TapeRelease => "beat.release",
+                        _ => "beat.wait"
+                    });
                     judgement.color = judgementTint;
                     return;
                 }
 
                 judgement.color = beat.Passed ? success : failure;
-                judgement.text = beat.HasInput ? $"{JudgementText(beat.Judgement)}   {beat.OffsetMs:+0;-0;0} ms" : "MISS";
+                judgement.text = beat.HasInput ? $"{words.Get(JudgementKey(beat.Judgement))}   {beat.OffsetMs:+0;-0;0} ms"
+                    : words.Get("judge.miss");
             }
 
-            private static string JudgementText(TimingJudgement result) => result switch
+            private static string JudgementKey(TimingJudgement result) => result switch
             {
-                TimingJudgement.Perfect => "PERFECT",
-                TimingJudgement.Early => "EARLY",
-                TimingJudgement.Late => "LATE",
-                TimingJudgement.TooEarly => "TOO EARLY",
-                TimingJudgement.TooLate => "TOO LATE",
-                _ => "MISS"
+                TimingJudgement.Perfect => "judge.perfect",
+                TimingJudgement.Early => "judge.early",
+                TimingJudgement.Late => "judge.late",
+                TimingJudgement.TooEarly => "judge.tooearly",
+                TimingJudgement.TooLate => "judge.toolate",
+                _ => "judge.miss"
             };
         }
     }
