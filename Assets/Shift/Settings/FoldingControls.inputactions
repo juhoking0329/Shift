@@ -1,0 +1,94 @@
+{
+  "name": "FoldingControls",
+  "maps": [
+    {
+      "name": "Folding",
+      "id": "3b14f3da-b647-47eb-8649-6bb17bd5537b",
+      "actions": [
+        {
+          "name": "FoldLeft",
+          "type": "Button",
+          "id": "c452a05a-35d5-4bfe-ae37-b1fc90dd56fc",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "Press(behavior=0)",
+          "initialStateCheck": false
+        },
+        {
+          "name": "FoldRight",
+          "type": "Button",
+          "id": "a0dcf2f1-1d2d-47b3-b1a9-16efb76794dc",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "Press(behavior=0)",
+          "initialStateCheck": false
+        },
+        {
+          "name": "TapePress",
+          "type": "Button",
+          "id": "b01a0f9c-c853-4261-81b5-68b1790894b5",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "Press(behavior=0)",
+          "initialStateCheck": false
+        },
+        {
+          "name": "TapeRelease",
+          "type": "Button",
+          "id": "7a094709-7b3f-4b30-8f63-abdf3d872db5",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "Press(behavior=1)",
+          "initialStateCheck": false
+        }
+      ],
+      "bindings": [
+        {
+          "name": "",
+          "id": "b2e531db-b814-421f-8d8a-f43d988ea610",
+          "path": "<Keyboard>/leftShift",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "FoldLeft",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "f473314a-05f5-48bb-b595-d5585968ba68",
+          "path": "<Keyboard>/rightShift",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "FoldRight",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "23993539-61ce-44fc-af91-ce0f9f96c81a",
+          "path": "<Keyboard>/space",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "TapePress",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "980dc178-b2ec-4ad8-8a23-eef1bd7942cb",
+          "path": "<Keyboard>/space",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "TapeRelease",
+          "isComposite": false,
+          "isPartOfComposite": false
+        }
+      ]
+    }
+  ],
+  "controlSchemes": []
+}
