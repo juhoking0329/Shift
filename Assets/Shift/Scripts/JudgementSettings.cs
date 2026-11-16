@@ -16,17 +16,20 @@ namespace Shift
     [CreateAssetMenu(fileName = "JudgementSettings", menuName = "Shift/Judgement Settings")]
     public sealed class JudgementSettings : ScriptableObject
     {
+        [Header("판정 범위 (밀리초)")]
         [SerializeField, Min(1)]
-        [Tooltip("Maximum absolute offset for a Perfect judgement, in milliseconds.")]
+        [Tooltip("완벽으로 판정하는 최대 오차입니다. 50을 넣으면 목표 박자 기준 50ms 전부터 50ms 후까지 완벽입니다.")]
         private int perfectWindowMs = 50;
 
         [SerializeField, Min(1)]
-        [Tooltip("Maximum absolute offset for a successful input, in milliseconds.")]
+        [Tooltip("완벽 범위 밖에서도 성공으로 인정하는 최대 오차입니다. 박자보다 이르면 빠름, 늦으면 느림으로 표시합니다.")]
         private int successWindowMs = 100;
 
         [SerializeField, Min(1)]
-        [Tooltip("Maximum absolute offset at which the input is recognized, in milliseconds.")]
+        [Tooltip("실패로 표시하더라도 입력을 인식하는 최대 오차입니다. 성공 범위 밖에서는 너무 빠름 또는 너무 느림으로 표시하며, 이 범위까지 벗어나면 해당 박의 입력으로 인식하지 않습니다.")]
         private int recognitionWindowMs = 150;
+
+        public int RecognitionWindowMs => recognitionWindowMs;
 
         // A negative offset means the input arrived before the target beat.
         public TimingJudgement Evaluate(double offsetMs)
