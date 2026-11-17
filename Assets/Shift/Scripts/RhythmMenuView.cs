@@ -5,11 +5,11 @@ using UnityEngine.UI;
 
 namespace Shift
 {
+    internal enum RhythmSettingsTab { Timing, Audio, Input, Other }
+
     [DisallowMultipleComponent]
     public sealed class RhythmMenuView : MonoBehaviour
     {
-        private const float FanOpeningSeconds = 0.24f;
-
         private enum CurtainStyle
         {
             [InspectorName("종이 덮개")] Paper,
@@ -32,7 +32,8 @@ namespace Shift
         }
 
         [Header("화면과 번역")]
-        [SerializeField] private GameObject titleScreen, titlePrompt, titleButtonsGroup;
+        [SerializeField, Tooltip("오프닝 상자, 타이틀, 메인 메뉴 연출을 맡는 화면입니다.")]
+        private RhythmTitleView title;
         [SerializeField] private GameObject settingsScreen, stageScreen, tutorialScreen, loadingScreen;
         [SerializeField] private EventSystem eventSystem;
         [SerializeField, Tooltip("한국어 · 영어 · 일본어 · 중국어 간체 순서의 번역표입니다.")]
@@ -43,8 +44,6 @@ namespace Shift
         private Caption[] captions;
 
         [Header("타이틀과 스테이지")]
-        [SerializeField] private Button standbyStart;
-        [SerializeField] private Button[] titleButtons;
         [SerializeField, Tooltip("챕터 1의 5개 카드에 버튼과 글자를 연결합니다.")]
         private StageCard[] stageCards;
         [SerializeField] private Text chapterProgress, stageDetailTitle, stageDetail;
@@ -59,11 +58,22 @@ namespace Shift
         [Header("설정")]
         [SerializeField, Tooltip("전체 음량 · 배경 음악 · 효과음 순서입니다.")]
         private Slider[] volumeSliders;
+        [SerializeField, Tooltip("판정, 소리, 입력, 기타 순서의 탭 버튼과 화면입니다.")]
+        private Button[] tabButtons;
+        [SerializeField] private GameObject[] tabPages;
+        [SerializeField, Tooltip("설정에 들어갈 때 화면 위에서 내려오는 패널입니다.")]
+        private CanvasGroup settingsPanel;
+        [SerializeField, Tooltip("판정 탭의 노트가 왼쪽에서 오른쪽으로 움직이는 영역입니다.")]
+        private RectTransform timingLane, timingNote;
+        [SerializeField] private Text timingResult;
+        [SerializeField, Tooltip("-1, -0.1, +0.1, +1 순서로 연결하며 단위는 밀리초입니다.")]
+        private Button[] offsetButtons;
+        [SerializeField] private Toggle[] volumeMutes;
         [SerializeField] private Text[] volumeValues;
         [SerializeField] private Button[] keyButtons, languageButtons;
-        [SerializeField] private Text[] keyValues, languageValues;
-        [SerializeField] private Text settingsMessage, offsetValue, flashValue;
-        [SerializeField] private Button preset, flash, offsetDown, offsetUp, calibrate, reset, save, settingsBack;
+        [SerializeField] private Text[] keyValues, keyPrompts, languageValues;
+        [SerializeField] private Text settingsMessage, offsetValue, flashValue, replayHint;
+        [SerializeField] private Button preset, flash, calibrate, reset, save, settingsBack, replayTutorial;
 
         [Header("튜토리얼과 로딩")]
         [SerializeField] private Text[] lessonLabels, calibrationBeats;
@@ -85,10 +95,9 @@ namespace Shift
         private RhythmWords words;
         private Material pixelMaterial;
         private Text[] allText;
-        private Vector2[] titleButtonPositions;
-        private Quaternion[] titleButtonRotations;
-        private float titleOpenedAt;
-        private bool openingFan;
+        private Vector2 settingsPanelPosition;
+        private double settingsOpenedAt;
+        private int listeningSlot = -1;
 
         public int StageCapacity => stageCards.Length;
         internal RhythmWords Words => words;
@@ -103,18 +112,8 @@ namespace Shift
                 pixelCurtain.material = pixelMaterial;
             }
 
-            standbyStart.onClick.AddListener(game.OpenTitle);
-            titleButtons[0].onClick.AddListener(game.OpenSettings);
-            titleButtons[1].onClick.AddListener(game.OpenStages);
-            titleButtons[2].onClick.AddListener(game.ExitGame);
-            titleButtonPositions = new Vector2[titleButtons.Length];
-            titleButtonRotations = new Quaternion[titleButtons.Length];
-            for (int index = 0; index < titleButtons.Length; index++)
-            {
-                var rect = (RectTransform)titleButtons[index].transform;
-                titleButtonPositions[index] = rect.anchoredPosition;
-                titleButtonRotations[index] = rect.localRotation;
-            }
+            title.Bind(game, selectedColor, unselectedColor);
+            settingsPanelPosition = ((RectTransform)settingsPanel.transform).anchoredPosition;
             stageStart.onClick.AddListener(game.StartSelectedStage);
             stageBack.onClick.AddListener(game.OpenTitle);
             stageTutorial.onClick.AddListener(game.OpenTutorial);
@@ -128,6 +127,12 @@ namespace Shift
             {
                 int volume = index;
                 volumeSliders[index].onValueChanged.AddListener(value => game.ChangeVolume(volume, Mathf.RoundToInt(value)));
+                volumeMutes[index].onValueChanged.AddListener(value => game.SetMuted(volume, value));
+            }
+            for (int index = 0; index < tabButtons.Length; index++)
+            {
+                var tab = (RhythmSettingsTab)index;
+                tabButtons[index].onClick.AddListener(() => game.SelectSettingsTab(tab));
             }
             for (int index = 0; index < keyButtons.Length; index++)
             {
@@ -142,12 +147,17 @@ namespace Shift
 
             preset.onClick.AddListener(game.ToggleFoldingPreset);
             flash.onClick.AddListener(game.ToggleFlash);
-            offsetDown.onClick.AddListener(() => game.AdjustOffset(-5));
-            offsetUp.onClick.AddListener(() => game.AdjustOffset(5));
+            int[] offsetSteps = { -10, -1, 1, 10 };
+            for (int index = 0; index < offsetButtons.Length; index++)
+            {
+                int step = offsetSteps[index];
+                offsetButtons[index].onClick.AddListener(() => game.AdjustOffset(step));
+            }
             calibrate.onClick.AddListener(game.CalibrateInSettings);
             reset.onClick.AddListener(game.ResetSettings);
             save.onClick.AddListener(game.SaveSettings);
             settingsBack.onClick.AddListener(game.CancelSettings);
+            replayTutorial.onClick.AddListener(game.ReplaySettingsTutorial);
             tutorialContinue.onClick.AddListener(game.ContinueTutorial);
             tutorialSkip.onClick.AddListener(game.SkipTutorial);
             liveSkip.onClick.AddListener(game.SkipTutorial);
@@ -184,9 +194,7 @@ namespace Shift
 
         internal void Show(FoldingMode mode)
         {
-            Set(titleScreen, mode is FoldingMode.Standby or FoldingMode.Title);
-            Set(titlePrompt, mode == FoldingMode.Standby);
-            Set(titleButtonsGroup, mode == FoldingMode.Title);
+            title.Show(mode);
             Set(settingsScreen, mode == FoldingMode.Settings);
             Set(stageScreen, mode == FoldingMode.StageSelect);
             Set(tutorialScreen, mode is FoldingMode.TutorialIntro or FoldingMode.Calibration);
@@ -195,43 +203,43 @@ namespace Shift
             if (mode != FoldingMode.Playing)
                 Set(liveLesson, false);
             tutorialContinue.interactable = mode == FoldingMode.TutorialIntro;
-            eventSystem.sendNavigationEvents = mode == FoldingMode.Settings;
-            eventSystem.SetSelectedGameObject(mode == FoldingMode.Settings ? volumeSliders[0].gameObject : null);
-            openingFan = mode == FoldingMode.Title;
-            if (openingFan)
+            eventSystem.sendNavigationEvents = false;
+            eventSystem.SetSelectedGameObject(null);
+            if (mode == FoldingMode.Settings)
             {
-                titleOpenedAt = Time.unscaledTime;
-                AnimateTitle();
+                settingsOpenedAt = Time.unscaledTimeAsDouble;
+                AnimateSettingsPanel();
             }
         }
 
         internal void SetInputListening(bool listening, int binding)
         {
+            listeningSlot = listening ? binding : -1;
             eventSystem.sendNavigationEvents = !listening;
             eventSystem.SetSelectedGameObject(listening ? null : keyButtons[binding].gameObject);
         }
 
-        internal void HighlightTitle(int selection)
+        internal void BeginOpening() => title.BeginOpening();
+        internal void BeginOpeningAt(Vector2 screenPoint) => title.BeginOpeningAt(screenPoint);
+        internal void HideOpeningSet() => title.HideOpeningSet();
+        internal void MoveTitleSelection(int direction) => title.MoveSelection(direction);
+        internal void ActivateTitleSelection() => title.ActivateSelection();
+
+        internal bool PresentFrontEnd(FoldingMode mode, float musicBeat, bool reduceFlash)
         {
-            for (int index = 0; index < titleButtons.Length; index++)
-                titleButtons[index].image.color = index == selection ? selectedColor : unselectedColor;
+            if (mode == FoldingMode.Settings)
+                AnimateSettingsPanel();
+            return title.Present(mode, musicBeat, reduceFlash);
         }
 
-        internal void AnimateTitle()
+        private void AnimateSettingsPanel()
         {
-            if (!openingFan) return;
-
-            float time = Mathf.Clamp01((Time.unscaledTime - titleOpenedAt) / FanOpeningSeconds);
+            float time = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - settingsOpenedAt - 0.13) / 0.36f);
             float remaining = 1f - time;
-            float spread = 1f - remaining * remaining * remaining;
-            Vector2 origin = titleButtonPositions[titleButtons.Length / 2] + Vector2.down * 12f;
-            for (int index = 0; index < titleButtons.Length; index++)
-            {
-                var rect = (RectTransform)titleButtons[index].transform;
-                rect.anchoredPosition = Vector2.Lerp(origin, titleButtonPositions[index], spread);
-                rect.localRotation = Quaternion.Slerp(Quaternion.identity, titleButtonRotations[index], spread);
-            }
-            openingFan = time < 1f;
+            var rect = (RectTransform)settingsPanel.transform;
+            float height = ((RectTransform)settingsScreen.transform).rect.height;
+            rect.anchoredPosition = settingsPanelPosition + Vector2.up * (height * remaining * remaining * remaining);
+            settingsPanel.interactable = time >= 0.9f;
         }
 
         internal void ShowStages(BoxFoldingPrototype game, int selected, int stages)
@@ -276,15 +284,55 @@ namespace Shift
             {
                 volumeSliders[index].SetValueWithoutNotify(volumes[index]);
                 volumeValues[index].text = $"{volumes[index]}%";
+                volumeMutes[index].SetIsOnWithoutNotify(options.Muted(index));
             }
             keyValues[0].text = RhythmWords.KeyName(options.Left);
             keyValues[1].text = RhythmWords.KeyName(options.Right);
             keyValues[2].text = RhythmWords.KeyName(options.Tape);
+            for (int index = 0; index < keyPrompts.Length; index++)
+                keyPrompts[index].text = words.Get(index == listeningSlot ? "settings.waitkey" : "settings.newkey");
             flashValue.text = words.Get(options.ReduceFlash ? "settings.on" : "settings.off");
-            offsetValue.text = $"{options.TimingOffset:+0;-0;0} ms";
+            offsetValue.text = words.Get("settings.timingvalue", options.TimingOffset);
             settingsMessage.text = message;
+            replayTutorial.interactable = RhythmProgress.TutorialCompleted;
+            replayHint.text = replayTutorial.interactable ? "" : words.Get("settings.replaylocked");
             for (int i = 0; i < languageButtons.Length; i++)
                 languageButtons[i].image.color = i == (int)options.Language ? selectedColor : unselectedColor;
+        }
+
+        internal void ShowSettingsTab(RhythmSettingsTab tab)
+        {
+            int selected = (int)tab;
+            for (int index = 0; index < tabPages.Length; index++)
+            {
+                Set(tabPages[index], index == selected);
+                tabButtons[index].image.color = index == selected ? selectedColor : unselectedColor;
+            }
+            // SPACE measures a beat on this tab and must not also submit the selected control.
+            eventSystem.sendNavigationEvents = tab != RhythmSettingsTab.Timing;
+            eventSystem.SetSelectedGameObject(null);
+            timingResult.text = words.Get("settings.timingidle");
+            PresentTiming(0f);
+        }
+
+        internal void PresentTiming(float progress)
+        {
+            float halfTravel = (timingLane.rect.width - timingNote.rect.width) * 0.5f;
+            timingNote.anchoredPosition = new Vector2(Mathf.Lerp(-halfTravel, halfTravel, progress), timingNote.anchoredPosition.y);
+        }
+
+        internal void ShowTimingResult(double error, TimingJudgement result)
+        {
+            string key = result switch
+            {
+                TimingJudgement.Perfect => "judge.perfect",
+                TimingJudgement.Early => "judge.early",
+                TimingJudgement.Late => "judge.late",
+                TimingJudgement.TooEarly => "judge.tooearly",
+                TimingJudgement.TooLate => "judge.toolate",
+                _ => "judge.miss"
+            };
+            timingResult.text = words.Get("settings.timingresult", words.Get(key), error);
         }
 
         internal void ShowLesson(int step, string title, string detail, string action)
@@ -297,7 +345,7 @@ namespace Shift
             tutorialSkipLabel.text = words.Get("lesson.skip");
         }
 
-        internal void ShowCalibration(int beat, int received, int currentOffset, bool countIn, bool standalone)
+        internal void ShowCalibration(int beat, int received, double currentOffset, bool countIn, bool standalone)
         {
             ShowLesson(0, words.Get("cal.title"), words.Get(countIn ? "cal.countin" : "cal.tap", received, currentOffset),
                 words.Get("cal.listening"));
@@ -311,14 +359,6 @@ namespace Shift
             Set(liveLesson, visible);
             if (visible)
                 liveLessonTitle.text = words.Get($"lesson.{step}.title");
-        }
-
-        internal void PulseStandby(bool reduced)
-        {
-            float shade = reduced ? 1f : Mathf.Lerp(0.7f, 1, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3));
-            Color color = standbyStart.image.color;
-            color.a = shade;
-            standbyStart.image.color = color;
         }
 
         internal void ShowLoading(string stage, float fraction)

@@ -6,12 +6,19 @@ namespace Shift
     internal sealed class RhythmOptions
     {
         private const string Prefix = "Shift.Options.";
-        private const string TimingKey = "Shift.Prototype.TimingOffsetMs";
+        private const string LegacyTimingKey = "Shift.Prototype.TimingOffsetMs";
+        private const string TimingKey = Prefix + "TimingOffsetTenthsMs";
 
         public int Master = 80;
         public int Music = 70;
         public int Effects = 90;
-        public int TimingOffset;
+        private int timingTenths;
+        private int mutedChannels;
+        public double TimingOffset
+        {
+            get => timingTenths / 10.0;
+            set => timingTenths = Mathf.Clamp((int)System.Math.Round(value * 10), -3000, 3000);
+        }
         public RhythmLanguage Language;
         public bool ReduceFlash = true;
         public Key Left = Key.LeftShift;
@@ -26,7 +33,9 @@ namespace Shift
             options.Master = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Master", options.Master), 0, 100);
             options.Music = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Music", options.Music), 0, 100);
             options.Effects = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Effects", options.Effects), 0, 100);
-            options.TimingOffset = Mathf.Clamp(PlayerPrefs.GetInt(TimingKey, 0), -300, 300);
+            int legacyTiming = Mathf.Clamp(PlayerPrefs.GetInt(LegacyTimingKey, 0), -300, 300);
+            options.timingTenths = Mathf.Clamp(PlayerPrefs.GetInt(TimingKey, legacyTiming * 10), -3000, 3000);
+            options.mutedChannels = PlayerPrefs.GetInt(Prefix + "MutedChannels", 0);
             options.ReduceFlash = PlayerPrefs.GetInt(Prefix + "ReduceFlash", 1) != 0;
             int language = PlayerPrefs.GetInt(Prefix + "Language", 0);
             options.Language = language >= 0 && language < 4 ? (RhythmLanguage)language : RhythmLanguage.Korean;
@@ -44,7 +53,8 @@ namespace Shift
             PlayerPrefs.SetInt(Prefix + "Master", Master);
             PlayerPrefs.SetInt(Prefix + "Music", Music);
             PlayerPrefs.SetInt(Prefix + "Effects", Effects);
-            PlayerPrefs.SetInt(TimingKey, TimingOffset);
+            PlayerPrefs.SetInt(TimingKey, timingTenths);
+            PlayerPrefs.SetInt(Prefix + "MutedChannels", mutedChannels);
             PlayerPrefs.SetInt(Prefix + "ReduceFlash", ReduceFlash ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "Language", (int)Language);
             PlayerPrefs.SetInt(Prefix + "Left", (int)Left);
@@ -67,6 +77,16 @@ namespace Shift
                 default: return false;
             }
             return true;
+        }
+
+        public void AdjustTiming(int tenths) => timingTenths = Mathf.Clamp(timingTenths + tenths, -3000, 3000);
+
+        public bool Muted(int channel) => (mutedChannels & (1 << channel)) != 0;
+
+        public void SetMuted(int channel, bool value)
+        {
+            int mask = 1 << channel;
+            mutedChannels = value ? mutedChannels | mask : mutedChannels & ~mask;
         }
 
         public void SetFoldingPreset(bool alternate)
@@ -96,7 +116,8 @@ namespace Shift
         private const string TutorialKey = "Shift.Prototype.TutorialComplete";
         private const string IntroKey = "Shift.Prototype.TutorialSeen";
 
-        public static bool TutorialSeen => PlayerPrefs.GetInt(IntroKey, 0) != 0 || PlayerPrefs.GetInt(TutorialKey, 0) != 0;
+        public static bool TutorialCompleted => PlayerPrefs.GetInt(TutorialKey, 0) != 0;
+        public static bool TutorialSeen => PlayerPrefs.GetInt(IntroKey, 0) != 0 || TutorialCompleted;
 
         public static void FinishTutorial(bool completed)
         {

@@ -160,7 +160,7 @@ namespace Shift
         private int SamplesPerBeat(int bpm) => Math.Max(1, (int)Math.Round(SampleRate * 60d / Math.Max(1, bpm)));
         private double Midpoint(int beat) => (TimeAt(beat) + TimeAt(beat + 1)) * 0.5;
 
-        public void RecordInput(FoldingAction action, double time, int timingOffsetMs = 0)
+        public void RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
         {
             double correctedTime = time - timingOffsetMs / 1000d;
             int index = NearestBeat(correctedTime);

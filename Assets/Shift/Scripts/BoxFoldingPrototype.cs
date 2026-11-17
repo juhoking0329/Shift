@@ -7,7 +7,7 @@ namespace Shift
 {
     internal enum FoldingMode
     {
-        Standby, Title, Settings, StageSelect, TutorialIntro, Loading, Calibration, Playing, Paused, Resuming, Results
+        Opening, Standby, Title, Settings, StageSelect, TutorialIntro, Loading, Calibration, Playing, Paused, Resuming, Results
     }
 
     internal enum FoldingDisruption
@@ -75,7 +75,7 @@ namespace Shift
         private InputActionMap foldingActions;
         private InputAction calibrationTap;
         private AudioSource metronome;
-        private AudioClip clickTrack, roundMusic, menuMusic, previewClick;
+        private AudioClip clickTrack, roundMusic, menuMusic, previewClick, timingLoop;
         private BoxFoldingRun run;
         private RhythmOptions options, draft;
         private FoldingMode mode, calibrationReturn;
@@ -83,9 +83,11 @@ namespace Shift
         private int activeStage;
         private int tutorialStage;
         private int lesson;
-        private int titleSelection = 1;
         private int rebindSlot = -1;
         private int bindingReadyFrame;
+        private RhythmSettingsTab settingsTab;
+        private double settingsBeatOrigin, settingsBeatSeconds;
+        private bool replayFromSettings;
         private double origin, previousTime, frozenTime, resumeAt;
         private bool audioPaused;
         private Coroutine transition;
@@ -131,12 +133,13 @@ namespace Shift
             {
                 menuMusic ??= RhythmMusic.Menu(sampleRate);
                 previewClick ??= RhythmMusic.PreviewClick(sampleRate);
+                timingLoop ??= RhythmMusic.TimingLoop(sampleRate);
             }
             foldingActions.actionTriggered += HandleFoldingInput;
             calibrationTap.performed += HandleCalibrationInput;
             calibrationTap.Enable();
             ApplyOptions();
-            SetMode(FoldingMode.Standby);
+            SetMode(FoldingMode.Opening);
             PlayMenuMusic();
         }
 
@@ -150,6 +153,7 @@ namespace Shift
             transition = null;
             rebindSlot = -1;
             menu.SetCurtain(0, options.ReduceFlash);
+            menu.HideOpeningSet();
             foldingActions.actionTriggered -= HandleFoldingInput;
             foldingActions.Disable();
             calibrationTap.performed -= HandleCalibrationInput;
@@ -163,13 +167,19 @@ namespace Shift
             calibrationTap?.Dispose();
             if (menuMusic != null) Destroy(menuMusic);
             if (previewClick != null) Destroy(previewClick);
+            if (timingLoop != null) Destroy(timingLoop);
         }
 
         private void Update()
         {
             double now = AudioSettings.dspTime;
             if (transition == null)
+            {
+                Mouse mouse = Mouse.current;
+                if (mode == FoldingMode.Opening && mouse != null && mouse.leftButton.wasPressedThisFrame)
+                    menu.BeginOpeningAt(mouse.position.ReadValue());
                 HandleKeys(Keyboard.current, now);
+            }
             if (mode == FoldingMode.Resuming && now >= resumeAt)
                 Resume(now);
 
@@ -200,32 +210,28 @@ namespace Shift
             }
 
             bool enter = keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
-            bool confirm = enter || keyboard.spaceKey.wasPressedThisFrame;
+            bool space = keyboard.spaceKey.wasPressedThisFrame;
+            bool confirm = enter || space;
             bool escape = keyboard.escapeKey.wasPressedThisFrame;
             bool back = keyboard.backspaceKey.wasPressedThisFrame;
             int move = keyboard.rightArrowKey.wasPressedThisFrame ? 1 : keyboard.leftArrowKey.wasPressedThisFrame ? -1 : 0;
 
             switch (mode)
             {
+                case FoldingMode.Opening:
+                    if (space) menu.BeginOpening();
+                    break;
                 case FoldingMode.Standby:
-                    if (confirm) OpenTitle();
+                    if (space) OpenTitle();
                     break;
                 case FoldingMode.Title:
                     if (escape) SetMode(FoldingMode.Standby);
-                    else if (move != 0)
-                    {
-                        titleSelection = (titleSelection + move + 3) % 3;
-                        menu.HighlightTitle(titleSelection);
-                    }
-                    else if (confirm)
-                    {
-                        if (titleSelection == 0) OpenSettings();
-                        else if (titleSelection == 1) OpenStages();
-                        else ExitGame();
-                    }
+                    else if (move != 0) menu.MoveTitleSelection(move);
+                    else if (confirm) menu.ActivateTitleSelection();
                     break;
                 case FoldingMode.Settings:
                     if (escape) CancelSettings();
+                    else if (keyboard.tabKey.wasPressedThisFrame) SelectSettingsTab((RhythmSettingsTab)(((int)settingsTab + 1) % 4));
                     break;
                 case FoldingMode.StageSelect:
                     if (escape || back) OpenTitle();
@@ -258,8 +264,12 @@ namespace Shift
                     else if (escape) SetMode(FoldingMode.Paused);
                     break;
                 case FoldingMode.Results:
-                    if (escape || back) OpenStages();
-                    else if (Cleared && keyboard.nKey.wasPressedThisFrame)
+                    if (escape || back)
+                    {
+                        if (replayFromSettings) ReturnFromSettingsTutorial();
+                        else OpenStages();
+                    }
+                    else if (!replayFromSettings && Cleared && keyboard.nKey.wasPressedThisFrame)
                     {
                         int next = IsTutorial ? tutorialStage : activeStage + 1;
                         if (next <= StageCount)
@@ -283,9 +293,7 @@ namespace Shift
         {
             if (transition != null) return;
             StopAudio();
-            titleSelection = 1;
             SetMode(FoldingMode.Title);
-            menu.HighlightTitle(titleSelection);
             PlayMenuMusic();
         }
 
@@ -324,6 +332,7 @@ namespace Shift
         internal void OpenTutorial()
         {
             if (transition != null) return;
+            replayFromSettings = false;
             tutorialStage = IsStageUnlocked(selectedStage) ? selectedStage : 1;
             lesson = 0;
             SetMode(FoldingMode.TutorialIntro);
@@ -346,6 +355,11 @@ namespace Shift
             }
             if (transition != null) return;
 
+            if (replayFromSettings)
+            {
+                ReturnFromSettingsTutorial();
+                return;
+            }
             RhythmProgress.FinishTutorial(false);
             selectedStage = tutorialStage;
             QueueRound(selectedStage);
@@ -361,10 +375,61 @@ namespace Shift
 
         internal void OpenSettings()
         {
+            if (mode != FoldingMode.Title || transition != null) return;
             draft = options.Copy();
             settingsNotice = null;
+            settingsTab = RhythmSettingsTab.Timing;
             SetMode(FoldingMode.Settings);
+            ShowSettingsTab();
+        }
+
+        internal void SelectSettingsTab(RhythmSettingsTab tab)
+        {
+            if (mode != FoldingMode.Settings || tab == settingsTab) return;
+            if (rebindSlot >= 0) EndRebind(null);
+            settingsTab = tab;
+            settingsNotice = null;
+            ShowSettingsTab();
+        }
+
+        private void ShowSettingsTab()
+        {
+            menu.ShowSettingsTab(settingsTab);
+            StopAudio();
             RefreshSettings();
+            if (settingsTab != RhythmSettingsTab.Timing)
+            {
+                PlayMenuMusic();
+                return;
+            }
+            if (timingLoop == null)
+            {
+                settingsNotice = "audio.unavailable";
+                RefreshSettings();
+                return;
+            }
+
+            settingsBeatOrigin = AudioSettings.dspTime + 0.12;
+            settingsBeatSeconds = timingLoop.samples / (double)timingLoop.frequency;
+            metronome.loop = true;
+            metronome.clip = timingLoop;
+            metronome.PlayScheduled(settingsBeatOrigin);
+        }
+
+        internal void ReplaySettingsTutorial()
+        {
+            if (mode != FoldingMode.Settings || !RhythmProgress.TutorialCompleted) return;
+            ApplyOptions();
+            OpenTutorial();
+            replayFromSettings = true;
+        }
+
+        private void ReturnFromSettingsTutorial()
+        {
+            replayFromSettings = false;
+            menu.ApplyLanguage(draft.Language);
+            SetMode(FoldingMode.Settings);
+            ShowSettingsTab();
         }
 
         internal void ChangeVolume(int channel, int value)
@@ -380,6 +445,13 @@ namespace Shift
                         metronome.PlayOneShot(previewClick, 1f);
                     break;
             }
+            RefreshSettings();
+        }
+
+        internal void SetMuted(int channel, bool value)
+        {
+            if (mode != FoldingMode.Settings || channel < 0 || channel > 2) return;
+            draft.SetMuted(channel, value);
             RefreshSettings();
         }
 
@@ -445,7 +517,7 @@ namespace Shift
 
         internal void AdjustOffset(int step)
         {
-            draft.TimingOffset = Mathf.Clamp(draft.TimingOffset + step, -300, 300);
+            draft.AdjustTiming(step);
             RefreshSettings();
         }
 
@@ -545,11 +617,11 @@ namespace Shift
                 if (measured) draft.TimingOffset = offset;
                 settingsNotice = cancelled ? null : measured ? "cal.saved" : "cal.needtaps";
                 SetMode(FoldingMode.Settings);
-                RefreshSettings();
+                ShowSettingsTab();
             }
             else
             {
-                if (measured)
+                if (measured && !replayFromSettings)
                 {
                     options.TimingOffset = offset;
                     options.Save();
@@ -557,8 +629,8 @@ namespace Shift
                 lesson = 1;
                 SetMode(FoldingMode.TutorialIntro);
                 ShowLesson();
+                PlayMenuMusic();
             }
-            PlayMenuMusic();
         }
 
         private void QueueRound(int stage)
@@ -680,6 +752,16 @@ namespace Shift
 
         private void HandleCalibrationInput(InputAction.CallbackContext context)
         {
+            if (mode == FoldingMode.Settings && settingsTab == RhythmSettingsTab.Timing && settingsBeatSeconds > 0)
+            {
+                double tap = AudioSettings.dspTime + context.time - Time.realtimeSinceStartupAsDouble - settingsBeatOrigin;
+                double corrected = tap - draft.TimingOffset / 1000.0;
+                double beatTime = Math.Max(0, Math.Round(corrected / settingsBeatSeconds)) * settingsBeatSeconds;
+                double error = Math.Round((corrected - beatTime) * 1000, 1);
+                if (tap >= 0)
+                    menu.ShowTimingResult(error, judgement.Evaluate(error));
+                return;
+            }
             if (mode != FoldingMode.Calibration) return;
             double time = SongTime(context.time);
             int beat = run.NearestBeat(time);
@@ -692,8 +774,18 @@ namespace Shift
 
         private void Present(double now)
         {
-            if (mode == FoldingMode.Standby) menu.PulseStandby(options.ReduceFlash);
-            if (mode == FoldingMode.Title) menu.AnimateTitle();
+            if (mode is FoldingMode.Opening or FoldingMode.Standby or FoldingMode.Title or FoldingMode.Settings)
+            {
+                float beat = menuMusic != null && musicSource.clip == menuMusic
+                    ? Mathf.Repeat(musicSource.timeSamples / (menuMusic.frequency * RhythmMusic.MenuBeatSeconds), 1f) : 0f;
+                if (menu.PresentFrontEnd(mode, beat, options.ReduceFlash))
+                    SetMode(FoldingMode.Standby);
+            }
+            if (mode == FoldingMode.Settings && settingsTab == RhythmSettingsTab.Timing && settingsBeatSeconds > 0)
+            {
+                double phase = (now - settingsBeatOrigin + draft.TimingOffset / 1000.0) / settingsBeatSeconds;
+                menu.PresentTiming(Mathf.Repeat((float)(phase % 1.0) + 0.5f, 1f));
+            }
             if (mode == FoldingMode.Calibration)
             {
                 double time = now - origin;
@@ -720,7 +812,7 @@ namespace Shift
                         : Words.Get("result.detail", run.Delivered, run.TotalBoxes, run.DeliveryPercent, ResultMessage());
                     bool next = Cleared && (IsTutorial || activeStage < StageCount);
                     view.ShowPanel(Words.Get(Cleared ? "result.pass" : "result.fail"), detail,
-                        Words.Get(next ? "result.nextkeys" : "result.keys"));
+                        Words.Get(replayFromSettings ? "result.settingskeys" : next ? "result.nextkeys" : "result.keys"));
                     break;
                 default:
                     view.HidePanel();
@@ -754,20 +846,22 @@ namespace Shift
 
         private void ApplyVolume(RhythmOptions source)
         {
-            float master = source.Master / 100f;
-            metronome.volume = master * source.Effects / 100f * clickVolume;
-            musicSource.volume = master * source.Music / 100f;
+            float master = source.Muted(0) ? 0f : source.Master / 100f;
+            metronome.volume = source.Muted(2) ? 0f : master * source.Effects / 100f * clickVolume;
+            musicSource.volume = source.Muted(1) ? 0f : master * source.Music / 100f;
         }
 
         private void StopAudio()
         {
             metronome.Stop();
+            metronome.loop = false;
             musicSource.Stop();
             metronome.clip = null;
             musicSource.clip = null;
             if (clickTrack != null) Destroy(clickTrack);
             if (roundMusic != null) Destroy(roundMusic);
             clickTrack = roundMusic = null;
+            settingsBeatSeconds = 0;
         }
     }
 }

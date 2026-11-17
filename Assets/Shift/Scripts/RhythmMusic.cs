@@ -4,6 +4,7 @@ namespace Shift
 {
     internal static class RhythmMusic
     {
+        public const float MenuBeatSeconds = 0.6f;
         // Two simple chord shapes keep the generated music subordinate to the click track.
         private static readonly float[] Notes = { 130.81f, 164.81f, 196f, 220f, 110f, 130.81f, 164.81f, 196f };
 
@@ -27,7 +28,7 @@ namespace Shift
 
         public static AudioClip Menu(int rate)
         {
-            int stride = Mathf.RoundToInt(rate * 0.6f);
+            int stride = Mathf.RoundToInt(rate * MenuBeatSeconds);
             float[] samples = new float[stride * Notes.Length];
             for (int i = 0; i < Notes.Length; i++)
                 AddTone(samples, i * stride, stride, rate, Notes[i], 0.18f, 6f, 0.42f);
@@ -39,6 +40,13 @@ namespace Shift
             var samples = new float[Mathf.RoundToInt(rate * 0.07f)];
             AddTone(samples, 0, samples.Length, rate, 990f, 0.65f, 70f, 0.07f);
             return Create("Rhythm Machine Effect Preview", rate, samples);
+        }
+
+        public static AudioClip TimingLoop(int rate)
+        {
+            var samples = new float[Mathf.RoundToInt(rate * MenuBeatSeconds)];
+            AddTone(samples, 0, samples.Length, rate, 990f, 0.65f, 70f, 0.07f);
+            return Create("Rhythm Machine Timing Preview", rate, samples);
         }
 
         private static void AddTone(float[] samples, int start, int window, int rate, float frequency, float amplitude, float decay, float seconds)

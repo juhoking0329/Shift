@@ -1,14 +1,27 @@
 # key	ko	en	ja	zh-Hans
 app.title	리듬 머신	Rhythm Machine	リズムマシン	节拍机器
-title.sub	상자 하나에 네 박자	One box, four beats	箱ひとつに、4拍	四拍折好一个箱子
-title.prompt	SPACE로 시작	Press SPACE to begin	SPACEでスタート	按空格键开始
-title.start	상자 접기	Fold boxes	箱を組み立てる	开始折箱
+title.prompt	SPACE 또는 타이틀 클릭	Press SPACE or click the title	SPACEキーかタイトルをクリック	按空格键或点击标题
+title.start	게임 시작	Start game	ゲーム開始	开始游戏
 title.settings	설정	Settings	設定	设置
 title.quit	게임 종료	Quit game	ゲーム終了	退出游戏
 title.keys	← → 선택     SPACE 확인	← → Select     SPACE Confirm	← → 選択     SPACE 決定	← → 选择     空格 确认
-settings.title	작업 환경 설정	Settings	作業環境の設定	作业设置
+settings.title	설정	Settings	設定	设置
 settings.sound	소리	Audio	音量	音量
-settings.controls	조작 · 화면	Controls and display	操作・画面	操作与显示
+settings.tab.timing	판정	Timing	タイミング	判定
+settings.tab.input	입력	Controls	操作	按键
+settings.tab.other	기타	Other	その他	其他
+settings.timingguide	노트가 판정선에 닿을 때 SPACE를 누르세요.	Press SPACE as the note crosses the timing line.	ノーツが判定ラインに重なったらSPACEキーを押してください。	音符到达判定线时按空格键。
+settings.timingidle	판정 결과 · —	Timing result · —	判定結果 · —	判定结果 · —
+settings.timingresult	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms
+settings.timingvalue	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms
+settings.mute	음소거	Mute	ミュート	静音
+settings.currentkey	현재 키	Current key	現在のキー	当前按键
+settings.newkey	누르고 입력하세요	Click to change	クリックして変更	点击更改
+settings.waitkey	새 키를 누르세요	Press a new key	新しいキーを押してください	请按下新键
+settings.credits	제작진	Credits	クレジット	制作名单
+settings.team	Game Off 2026 · 리듬 머신 팀	Game Off 2026 · Rhythm Machine team	Game Off 2026 · リズムマシン制作チーム	Game Off 2026 · 节拍机器制作团队
+settings.replay	튜토리얼 다시 하기	Replay tutorial	チュートリアルをもう一度	重玩教程
+settings.replaylocked	첫 튜토리얼을 마치면 열립니다.	Complete the first tutorial to unlock replay.	最初のチュートリアルをクリアすると解放されます。	完成首次教程后解锁重玩。
 settings.master	전체 음량	Master volume	全体音量	总音量
 settings.music	배경 음악	Music	BGM	背景音乐
 settings.effects	효과음	Sound effects	効果音	音效
@@ -19,8 +32,8 @@ settings.preset	대체 키 F / J	Toggle F / J keys	F / J キー切り替え	切�
 settings.flash	번쩍임 줄이기	Reduce flashing	点滅を抑える	减少画面闪烁
 settings.on	켜짐	On	オン	开启
 settings.off	꺼짐	Off	オフ	关闭
-settings.timing	입력 타이밍	Input timing	入力タイミング	按键时机
-settings.calibrate	박자 보정하기	Calibrate timing	タイミング調整	校准节拍
+settings.timing	입력 보정값	Timing offset	入力補正値	输入补偿值
+settings.calibrate	자동 보정	Auto-calibrate	自動調整	自动校准
 settings.language	언어	Language	言語	语言
 settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
 settings.save	설정 저장	Save settings	設定を保存	保存设置
@@ -69,8 +82,8 @@ lesson.skip	ESC 건너뛰기	ESC Skip	ESC スキップ	ESC 跳过
 lesson.streak	연속 납품 {0}/{1}	Delivery streak {0}/{1}	連続納品 {0}/{1}	连续交货 {0}/{1}
 cal.start	보정 시작	Start calibration	調整を始める	开始校准
 cal.title	소리와 손의 박자를 맞춰요	Sync your taps to the beat	音に合わせてキーを押そう	让按键跟上节拍
-cal.countin	준비 박자를 들으세요.\n입력 {0}/8  ·  현재 보정값 {1:+0;-0;0} ms	Listen to the count-in.\nTaps {0}/8  ·  Current offset {1:+0;-0;0} ms	カウントを聴こう。\n入力 {0}/8  ·  現在の補正値 {1:+0;-0;0} ms	请先听预备节拍。\n输入 {0}/8  ·  当前补偿值 {1:+0;-0;0} ms
-cal.tap	메트로놈에 맞춰 SPACE를 눌러요.\n입력 {0}/8  ·  현재 보정값 {1:+0;-0;0} ms	Tap SPACE with each click.\nTaps {0}/8  ·  Current offset {1:+0;-0;0} ms	クリック音に合わせてSPACEを押そう。\n入力 {0}/8  ·  現在の補正値 {1:+0;-0;0} ms	跟随节拍器按空格。\n输入 {0}/8  ·  当前补偿值 {1:+0;-0;0} ms
+cal.countin	준비 박자를 들으세요.\n입력 {0}/8  ·  현재 보정값 {1:+0.0;-0.0;0.0} ms	Listen to the count-in.\nTaps {0}/8  ·  Current offset {1:+0.0;-0.0;0.0} ms	カウントを聴こう。\n入力 {0}/8  ·  現在の補正値 {1:+0.0;-0.0;0.0} ms	请先听预备节拍。\n输入 {0}/8  ·  当前补偿值 {1:+0.0;-0.0;0.0} ms
+cal.tap	메트로놈에 맞춰 SPACE를 눌러요.\n입력 {0}/8  ·  현재 보정값 {1:+0.0;-0.0;0.0} ms	Tap SPACE with each click.\nTaps {0}/8  ·  Current offset {1:+0.0;-0.0;0.0} ms	クリック音に合わせてSPACEを押そう。\n入力 {0}/8  ·  現在の補正値 {1:+0.0;-0.0;0.0} ms	跟随节拍器按空格。\n输入 {0}/8  ·  当前补偿值 {1:+0.0;-0.0;0.0} ms
 cal.listening	박자 측정 중…	Measuring timing…	タイミングを測定中…	正在测量按键时机…
 cal.cancel	ESC 취소	ESC Cancel	ESC キャンセル	ESC 取消
 cal.saved	보정했습니다. 설정을 저장하면 적용됩니다.	Timing calibrated. Save settings to apply the offset.	補正値を測定しました。設定を保存すると反映されます。	校准完成，保存设置后生效。
@@ -124,4 +137,5 @@ result.good	잘했어요. 이제 손에 익었네요!	Nice work. You're getting 
 result.ok	오늘 근무를 마쳤어요.	You cleared the shift.	今日のシフトはクリアです。	已通过本班次。
 result.reject	납품률이 80%에 못 미쳤어요.	The delivery rate fell below 80%.	納品率が80%に届きませんでした。	交货率未达到 80%。
 result.keys	Enter 재도전     Backspace 근무 선택	Enter Retry     Backspace Shift select	Enter やり直し     Backspace シフト選択	Enter 重试     Backspace 选择班次
+result.settingskeys	Enter 재도전     Esc 설정 돌아가기	Enter Retry     Esc Back to settings	Enter やり直し     Esc 設定に戻る	Enter 重试     Esc 返回设置
 result.nextkeys	N 다음 근무     Enter 재도전\nBackspace 근무 선택	N Next shift     Enter Retry\nBackspace Shift select	N 次のシフト     Enter やり直し\nBackspace シフト選択	N 下一班     Enter 重试\nBackspace 选择班次
