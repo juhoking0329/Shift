@@ -29,7 +29,15 @@ private float riseSeconds = 0.8f;
 | --- | --- |
 | `BoxFoldingPrototype.cs` | 화면 전환, 입력 읽기, 오디오 재생, 근무 진행 |
 | `BoxFoldingRun.cs` / `JudgementSettings.cs` | 박자와 상자 진행, 판정 기준 |
-| `RhythmMenuView.cs` / `RhythmTitleView.cs` | 메뉴와 설정 표시, 오프닝과 타이틀 연출 |
+| `RhythmOpeningView.cs` | 오프닝 종이 상자, 클릭 영역, 뚜껑과 타이틀 연출 |
+| `RhythmTitleView.cs` / `RhythmSettingsView.cs` | 타이틀 등장, 메뉴 선택과 설정 탭 표시 |
+| `RhythmTitleButton.cs` | 종이 버튼 선택, 톱니바퀴·상자·출구 연출 |
+| `RhythmTitleBackground.cs` | 타이틀 대기와 메뉴에 이어지는 공장 배경 움직임 |
+| `RhythmPaperLid.cs` | 종이 상자 뚜껑의 경첩, 안팎 면, 열림 자세 |
+| `RhythmPaperImage.cs` | 시안 텍스처에서 종이 오브젝트의 표시 영역과 외곽선 지정 |
+| `RhythmScenes.cs` / `RhythmSceneContent.cs` | 분리된 씬 로드, 화면 표시, 씬별 번역 연결 |
+| `RhythmFactoryView.cs` / `RhythmStageBoxView.cs` | 공장과 스테이지 선택, 상자 입장·로딩·결과 연출 |
+| `RhythmStageLid.cs` | 스테이지 전환 뚜껑의 경첩 회전, 골판지 단면과 테이프 |
 | `RhythmProfile.cs` | 설정값, 튜토리얼 완료, 근무 기록 저장 |
 | `RhythmStrings.txt` / `RhythmWords.cs` | 화면 문구, 언어 전환, 글꼴 |
 
@@ -41,9 +49,21 @@ private float riseSeconds = 0.8f;
 ## Unity 씬과 화면 문구
 
 - UI의 배치·크기·색과 아트 슬롯은 Play 전에도 수정할 수 있게 씬이나 프리팹에 배치합니다. 실행 코드는 연결한 오브젝트의 상태와 연출을 갱신합니다.
+- 종이공예 시안은 `Assets/Shift/Art/Paper`에 있습니다. 씬의 `Paper Image`에서 텍스처와 `UV Rect`를, `RectTransform`에서 위치와 크기를 편집합니다. 버튼 문구와 실시간 정보는 별도 `Text`에 배치하고, 교체한 아트에 맞춰 외곽선을 확인합니다.
+- 화면을 편집할 때는 `Assets/Shift/Scenes`에서 해당 씬을 엽니다. Build Settings의 첫 씬인 `Opening.unity`에서 전체 흐름이 시작됩니다.
+- 씬 파일에는 해당 화면이 편집 중 보이는 상태를 저장합니다. 화면을 구성하는 최상위 오브젝트는 해당 씬의 `Screen Content`에 연결하고, 씬 간 표시와 전환은 `RhythmScenes`에서 처리합니다.
 - 이미 연결된 에셋은 `.meta`와 함께 옮깁니다. 새 GUID는 Unity에서 발급하거나 `Guid.NewGuid().ToString("N")`으로 생성합니다. YAML을 수정했다면 GUID가 32자리인지, 해당 에셋과 씬 참조가 일치하는지 검사합니다.
 - 직렬화된 필드명을 바꿀 때는 기존 씬과 프리팹의 값을 `[FormerlySerializedAs]`로 이어받습니다. 필드 타입이나 참조 구조를 바꿨다면 씬과 프리팹의 연결도 확인합니다.
 - 새 UI 문구는 `Assets/Shift/Text/RhythmStrings.txt`에 키, 한국어, 영어, 일본어, 중국어 간체 순으로 탭을 넣어 작성합니다. `{0}` 같은 서식 인자의 의미와 줄바꿈을 확인하고, 원문을 다시 대조해 네 언어에서 조작과 숫자가 같은 의미인지 확인합니다.
+
+## 오프닝과 메뉴 UI
+
+- 오프닝을 열었을 때는 닫힌 상자가 먼저 보입니다. 타이틀과 시작 안내의 표시는 오프닝 단계에 맞춰 전환합니다.
+- `Opening.unity`에서 상자, 클릭 범위와 오프닝 타이밍을 편집합니다. 상자에서 올라오는 타이틀과 클릭 후의 메뉴는 `MainMenu.unity`의 같은 로고와 공장 배경을 공유합니다.
+- 상자 클릭이나 첫 Space는 오프닝을 시작합니다. 빈 곳을 클릭하면 대기 상태를 유지합니다. 타이틀이 다 올라온 뒤에 타이틀 클릭이나 두 번째 Space로 메뉴를 엽니다.
+- 대기와 연속 흔들림은 상자의 로컬 Z축을 기준으로 합니다. 대기할 때는 2초 간격으로 ±5도, 상자 선택 후에는 ±2도 범위를 사용합니다. 연속 흔들림이 끝나면 상자가 닫힌 상태로 1초간 멈춘 뒤 뚜껑이 열립니다.
+- 화면에 보여야 하는 개별 흔들림 자세와 점등 상태에는 표시 시간을 둡니다. 현재 상자의 7개 자세는 각각 0.05초, EXIT의 점등 프레임은 각각 0.1초 유지합니다. 프레임이 늦게 갱신될 때도 한 번에 다음 자세만 표시하도록 확인합니다.
+- 마우스와 방향키는 같은 선택 연출을 사용합니다. 선택하면 아이콘이 기본 크기의 1.25배가 되고, 선택을 풀면 크기와 회전, 뚜껑과 점등을 복원합니다. 설정 아이콘에는 8개 톱니가 달린 톱니바퀴 한 개를 사용합니다. EXIT는 1·3프레임과 7프레임 이후에 켜지고, 번쩍임 감소 설정은 점등 밝기에 적용합니다.
 
 ## 작업 확인
 

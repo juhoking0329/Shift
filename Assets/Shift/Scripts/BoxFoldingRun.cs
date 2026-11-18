@@ -112,6 +112,7 @@ namespace Shift
         public int Delivered { get; private set; }
         public int Rejected { get; private set; }
         public int DeliveryStreak { get; private set; }
+        public int PerfectDeliveries => perfectBoxes;
         public bool PerfectRun => perfectBoxes == TotalBoxes;
         public float DeliveryPercent => (float)Delivered / TotalBoxes * 100f;
         public bool Cleared => (long)Delivered * 5 >= (long)TotalBoxes * 4;

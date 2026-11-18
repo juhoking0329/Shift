@@ -3,7 +3,7 @@ app.title	리듬 머신	Rhythm Machine	リズムマシン	节拍机器
 title.prompt	SPACE 또는 타이틀 클릭	Press SPACE or click the title	SPACEキーかタイトルをクリック	按空格键或点击标题
 title.start	게임 시작	Start game	ゲーム開始	开始游戏
 title.settings	설정	Settings	設定	设置
-title.quit	게임 종료	Quit game	ゲーム終了	退出游戏
+title.quit	종료	Quit	終了	退出
 title.keys	← → 선택     SPACE 확인	← → Select     SPACE Confirm	← → 選択     SPACE 決定	← → 选择     空格 确认
 settings.title	설정	Settings	設定	设置
 settings.sound	소리	Audio	音量	音量
@@ -37,6 +37,7 @@ settings.calibrate	자동 보정	Auto-calibrate	自動調整	自动校准
 settings.language	언어	Language	言語	语言
 settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
 settings.save	설정 저장	Save settings	設定を保存	保存设置
+settings.saved	설정을 저장했어요.	Settings saved.	設定を保存しました。	设置已保存。
 settings.back	ESC 닫기	ESC Close	ESC 閉じる	ESC 关闭
 settings.presskey	새 키를 누르세요. ESC로 취소합니다.	Press a new key. ESC cancels.	割り当てるキーを押してください。ESCでキャンセルできます。	按下新按键。按 ESC 取消。
 settings.invalidkey	이미 쓰는 키이거나 메뉴에서 사용하는 키입니다.	That key is assigned or reserved for the menu.	そのキーは割り当て済みか、メニュー操作に使用します。	此键已分配，或用于菜单操作。
@@ -139,3 +140,48 @@ result.reject	납품률이 80%에 못 미쳤어요.	The delivery rate fell below
 result.keys	Enter 재도전     Backspace 근무 선택	Enter Retry     Backspace Shift select	Enter やり直し     Backspace シフト選択	Enter 重试     Backspace 选择班次
 result.settingskeys	Enter 재도전     Esc 설정 돌아가기	Enter Retry     Esc Back to settings	Enter やり直し     Esc 設定に戻る	Enter 重试     Esc 返回设置
 result.nextkeys	N 다음 근무     Enter 재도전\nBackspace 근무 선택	N Next shift     Enter Retry\nBackspace Shift select	N 次のシフト     Enter やり直し\nBackspace シフト選択	N 下一班     Enter 重试\nBackspace 选择班次
+factory.chapter	알바	Temp Worker	アルバイト	临时工
+factory.rank	현재 등급  {0}	Current rank  {0}	現在の等級　{0}	当前等级　{0}
+factory.stage	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}
+factory.player	신입사원	New hire	新入社員	新员工
+factory.tutorial	T  튜토리얼	T  Tutorial	T  チュートリアル	T  教程
+box.chapter	[{0}] -{1}	[{0}] -{1}	［{0}］-{1}	［{0}］-{1}
+box.song	노래 - {0} ♪	Song - {0} ♪	曲 - {0} ♪	歌曲 - {0} ♪
+box.difficulty	난이도 - {0}	Difficulty - {0}	難易度 - {0}	难度 - {0}
+box.tip	TIP : {0}	TIP: {0}	ヒント：{0}	提示：{0}
+box.tip.wrap	상자의 양 날개를 접고, 테이프 표시에서 {0} 키를 눌렀다 떼세요.	Fold both flaps. Press and release {0} on the tape beats.	両側のフラップを折り、テープの拍に合わせて {0} キーを押して離しましょう。	折好两侧箱盖，跟着封箱节拍按下并松开 {0} 键。
+box.tip.foreman	작업반장이 말을 걸어도 메트로놈의 박자를 따라가세요.	Follow the metronome even when the foreman speaks.	班長に話しかけられても、メトロノームの拍に合わせましょう。	即使领班说话，也要跟着节拍器的节奏。
+box.tip.blackout	정전 중에도 박자는 계속됩니다. 메트로놈 소리에 집중하세요.	The beat keeps going during the blackout. Listen to the metronome.	停電中も拍は続きます。メトロノームの音を頼りにしましょう。	停电时节拍仍在继续。留意节拍器的声音。
+box.escape	ESC - 스테이지 메뉴	ESC - Stage menu	ESC - ステージ選択	ESC - 关卡选择
+receipt.perfect	PERFECT  ·  {0}개	PERFECT  ·  {0}	PERFECT  ·  {0}箱	PERFECT  ·  {0}箱
+receipt.good	GOOD / NOT BAD  ·  {0}개	GOOD / NOT BAD  ·  {0}	GOOD / NOT BAD  ·  {0}箱	GOOD / NOT BAD  ·  {0}箱
+receipt.miss	MISS  ·  {0}개	MISS  ·  {0}	MISS  ·  {0}箱	MISS  ·  {0}箱
+receipt.total	총점	Grade	総合評価	总评
+receipt.evaluation	직원 평가	Staff feedback	スタッフのコメント	员工评价
+receipt.comment.A+	김: 전부 완벽하게 포장했어요!\n나: 이 박자 그대로 갑시다.	Kim: Every box was perfect!\nNa: Keep that rhythm going.	キム：全部きれいに梱包できたね！\nナ：そのリズムでいこう。	金：每个箱子都封得很完美！\n罗：就保持这个节奏。
+receipt.comment.A	김: 상자를 전부 납품했네요.\n나: 다음엔 접는 박자도 맞춰 봐요.	Kim: Every box made it.\nNa: Try hitting each fold right on the beat next time.	キム：全箱を納品できたね。\nナ：次は折るタイミングも合わせてみよう。	金：每个箱子都交出去了。\n罗：下次试试踩准折箱的拍子。
+receipt.comment.B+	김: 대부분 제시간에 나갔어요.\n나: 포장 마무리만 더 다듬어 봐요.	Kim: Most boxes went out on time.\nNa: Work on that last sealing step.	キム：ほとんど時間どおりに出せたね。\nナ：最後のテープ留めをもう少し練習しよう。	金：大部分箱子都按时交出去了。\n罗：再练一下最后的封箱步骤。
+receipt.comment.B	김: 오늘 목표는 채웠어요.\n나: 다음 근무도 박자부터 잡아 봐요.	Kim: We met today's target.\nNa: Find the beat first on the next shift.	キム：今日の目標は達成したよ。\nナ：次のシフトもまず拍をつかもう。	金：今天的目标达成了。\n罗：下个班次也先找准拍子。
+receipt.comment.C	김: 납품률 80%가 목표예요.\n나: 접기와 테이프 박자를 다시 맞춰 봐요.	Kim: Aim to deliver 80% of the boxes.\nNa: Listen for the fold and tape beats.	キム：納品率80%を目指そう。\nナ：折る拍とテープの拍をもう一度聞いてみよう。	金：目标是交出八成的箱子。\n罗：再听听折箱和封箱的拍子。
+receipt.retry	테이프 클릭 · 재도전	Click the tape to retry	テープをクリックして再挑戦	点击胶带重试
+paper.hand.left	왼손	Left hand	左手	左手
+paper.hand.center	가운데	Center	中央	中间
+paper.hand.right	오른손	Right hand	右手	右手
+paper.audio.hint	체크하면 해당 소리가 꺼집니다.	Check a box to mute that sound.	チェックするとその音が消えます。	勾选后将关闭对应声音。
+paper.stage	STAGE {0}	STAGE {0}	ステージ {0}	第 {0} 关
+paper.selected	선택	Selected	選択	已选
+paper.employee.card	사원증	ID card	社員証	员工证
+paper.employee.grade	플레이어 등급	Player rank	プレイヤー等級	玩家等级
+paper.challenger	도전자  {0}	Challenger  {0}	挑戦者　{0}	挑战者　{0}
+paper.start	START	START	START	START
+paper.stamp.label	소포 라벨	Parcel label	荷札	包裹标签
+paper.stamp.pending	클리어 도장	Clear stamp	クリア印	通关印章
+paper.stamp.checked	검수 완료	Inspected	検品済み	已验收
+paper.stamp.honors	우수 사원	Outstanding employee	優秀社員	优秀员工
+paper.receipt.title	납품 영수증	Delivery receipt	納品伝票	交货收据
+paper.receipt.shift	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}
+paper.receipt.good	성공한 납품	Delivered	納品成功	成功交货
+paper.receipt.perfect	완벽한 납품	Perfect deliveries	完璧な納品	完美交货
+paper.receipt.miss	망가진 상자	Damaged boxes	破損した箱	破损纸箱
+paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
+paper.retry	다시하기	Retry	もう一度	重试

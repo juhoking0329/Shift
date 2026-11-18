@@ -27,6 +27,32 @@ namespace Shift
 
         public RhythmOptions Copy() => (RhythmOptions)MemberwiseClone();
 
+        public void ResetTab(RhythmSettingsTab tab)
+        {
+            var defaults = new RhythmOptions();
+            switch (tab)
+            {
+                case RhythmSettingsTab.Timing:
+                    timingTenths = defaults.timingTenths;
+                    break;
+                case RhythmSettingsTab.Audio:
+                    Master = defaults.Master;
+                    Music = defaults.Music;
+                    Effects = defaults.Effects;
+                    mutedChannels = defaults.mutedChannels;
+                    break;
+                case RhythmSettingsTab.Input:
+                    Left = defaults.Left;
+                    Right = defaults.Right;
+                    Tape = defaults.Tape;
+                    break;
+                case RhythmSettingsTab.Other:
+                    Language = defaults.Language;
+                    ReduceFlash = defaults.ReduceFlash;
+                    break;
+            }
+        }
+
         public static RhythmOptions Load()
         {
             var options = new RhythmOptions();

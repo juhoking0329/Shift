@@ -22,11 +22,15 @@ Material:
   m_LockedProperties:
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
+        m_Scale: {x: 0.055208, y: 0.901852}
+        m_Offset: {x: 0.481771, y: 0.063889}
     m_Ints: []
     m_Floats:
     - _Glossiness: 0.3
     - _Metallic: 0
     m_Colors:
-    - _Color: {r: 0.443137, g: 0.862745, b: 0.690196, a: 1}
+    - _Color: {r: 1, g: 0.847059, b: 0.556863, a: 1}
   m_BuildTextureStacks: []

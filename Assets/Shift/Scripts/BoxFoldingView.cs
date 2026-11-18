@@ -33,18 +33,11 @@ namespace Shift
         [SerializeField, Tooltip("직전에 끝난 상자의 납품 결과를 표시합니다.")]
         private Text lastBoxResult;
 
-        [Header("메뉴와 방해 연출")]
-        [SerializeField, Tooltip("스테이지 선택, 타이밍 보정, 일시정지와 결과에 공통으로 쓰는 패널입니다.")]
-        private GameObject modePanel;
-
-        [SerializeField, Tooltip("현재 메뉴 상태의 제목을 표시합니다.")]
-        private Text modeTitle;
-
-        [SerializeField, Tooltip("스테이지 순서, 보정값, 점수 등 상태별 내용을 표시합니다.")]
-        private Text modeDetail;
-
-        [SerializeField, Tooltip("현재 메뉴에서 사용할 수 있는 키를 표시합니다.")]
-        private Text modeKeys;
+        [Header("튜토리얼과 방해 연출")]
+        [SerializeField, Tooltip("연습 중에만 사용하는 안내입니다.")]
+        private GameObject liveLesson;
+        [SerializeField] private Text liveLessonTitle;
+        [SerializeField] private Button liveSkip;
 
         [SerializeField, Tooltip("상자 진행 중 화면 일부를 가리는 작업반장 말풍선입니다.")]
         private GameObject foremanBubble;
@@ -65,44 +58,36 @@ namespace Shift
         [SerializeField, Tooltip("실패 판정과 반려 결과에 쓰는 색입니다.")]
         private Color failureColor = new Color32(244, 141, 129, 255);
 
-        private Canvas gameCanvas;
-        private Text[] labels;
         private Image blackoutShade;
         private float blackoutOpacity;
         private RhythmWords words;
         private RhythmOptions options;
 
-        internal bool InitializeDisplay()
+        internal bool InitializeDisplay(Action skipTutorial)
         {
             if (line == null || tempo == null || status == null || patternLabel == null || controlsHint == null || deliveredCount == null
-                || rejectedCount == null || lastBoxResult == null || modePanel == null || modeTitle == null
-                || modeDetail == null || modeKeys == null || foremanBubble == null || blackout == null || beatCards == null
+                || rejectedCount == null || lastBoxResult == null || liveLesson == null || liveLessonTitle == null || liveSkip == null
+                || foremanBubble == null || blackout == null || beatCards == null
                 || beatCards.Length != BoxFoldingRun.BeatsPerBox || !Array.TrueForAll(beatCards, card => card != null && card.IsBound))
             {
-                Debug.LogError("입체 작업장, 점수판, 메뉴와 박자 카드의 씬 참조를 확인해 주세요.", this);
+                Debug.LogError("Gameplay 씬의 작업장, 점수판, 튜토리얼 안내와 박자 카드 연결을 확인해 주세요.", this);
                 return false;
             }
 
             foreach (BeatCard card in beatCards)
                 card.CaptureStyle();
 
-            gameCanvas = GetComponent<Canvas>();
-            labels = GetComponentsInChildren<Text>(true);
+            liveSkip.onClick.AddListener(() => skipTutorial());
             blackoutShade = blackout.GetComponent<Image>();
             if (blackoutShade != null)
                 blackoutOpacity = blackoutShade.color.a;
-            return gameCanvas != null && line.InitializeDisplay();
+            return GetComponent<Canvas>() != null && line.InitializeDisplay();
         }
 
-        internal void SetVisible(bool visible) => gameCanvas.enabled = visible;
-
-        internal void ApplyLanguage(RhythmWords language, RhythmOptions profile, Font font)
+        internal void ApplyOptions(RhythmWords language, RhythmOptions profile)
         {
             words = language;
             options = profile;
-            if (font != null)
-                foreach (Text label in labels)
-                    label.font = font;
             if (blackoutShade != null)
             {
                 Color shade = blackoutShade.color;
@@ -144,15 +129,12 @@ namespace Shift
             }
         }
 
-        internal void ShowPanel(string title, string detail, string keys)
+        internal void ShowLiveLesson(bool visible, int step)
         {
-            SetVisible(modePanel, true);
-            modeTitle.text = title;
-            modeDetail.text = detail;
-            modeKeys.text = keys;
+            SetVisible(liveLesson, visible);
+            if (visible)
+                liveLessonTitle.text = words.Get($"lesson.{step}.title");
         }
-
-        internal void HidePanel() => SetVisible(modePanel, false);
 
         private static void SetVisible(GameObject element, bool visible)
         {

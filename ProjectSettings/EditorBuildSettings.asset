@@ -6,8 +6,41 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Shift/Scenes/BoxFoldingPrototype.unity
+    path: Assets/Shift/Scenes/Opening.unity
     guid: 46a95ce0fc194a8b88552b3db463fd55
+  - enabled: 1
+    path: Assets/Shift/Scenes/MainMenu.unity
+    guid: 48fd8cb2a63243c3a85bb7b37d6f5539
+  - enabled: 1
+    path: Assets/Shift/Scenes/Settings.unity
+    guid: b63596c8f18142ad928dd81177b49807
+  - enabled: 1
+    path: Assets/Shift/Scenes/StageSelect.unity
+    guid: 4a32b7e400e1446392cd9a5d631caf09
+  - enabled: 1
+    path: Assets/Shift/Scenes/Tutorial.unity
+    guid: c6c27f8b9df74431afa900358a6cbc6f
+  - enabled: 1
+    path: Assets/Shift/Scenes/Calibration.unity
+    guid: 4fc28224efce427bb1e5114a6d9ead11
+  - enabled: 1
+    path: Assets/Shift/Scenes/TutorialLoading.unity
+    guid: 0e9fdee6fc2b40f7bd5153f66d4474eb
+  - enabled: 1
+    path: Assets/Shift/Scenes/StageEntry.unity
+    guid: 9a67f0cba75e4ade86fef45f01150692
+  - enabled: 1
+    path: Assets/Shift/Scenes/StageLoading.unity
+    guid: 035d3115b152471abe2f937391ee3db3
+  - enabled: 1
+    path: Assets/Shift/Scenes/Gameplay.unity
+    guid: f5ba16f55bca4d598ad77cb9adf6b935
+  - enabled: 1
+    path: Assets/Shift/Scenes/Pause.unity
+    guid: f77720ef0b6a43e798f47916b463549c
+  - enabled: 1
+    path: Assets/Shift/Scenes/StageResults.unity
+    guid: b2b07e0d4b324beeacfb0ca3abf725b4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 67f35c3c6aaf453eaec1d5323f6e3e26, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -9,138 +9,88 @@ namespace Shift
         private enum Phase { Waiting, LeaningIn, Rattling, Settling, OpeningLids, Rising, Finished }
 
         private static readonly float[] ShakePoses = { -0.5f, -1f, -0.5f, 0.5f, 1f, 0.5f, 0f };
-        private const int LidOpeningFrames = 5;
+        [SerializeField, Tooltip("아트가 배치된 16:9 기준 프레임입니다.")]
+        private RectTransform frame;
+        [SerializeField, Tooltip("흔들리는 종이 상자와 클릭 영역입니다.")]
+        private RectTransform boxMotion, boxHitArea;
+        [SerializeField, Tooltip("공장 배경으로 넘어갈 때 사라지는 배경 종이와 상자 그림입니다.")]
+        private CanvasGroup openingPaper, boxArtwork;
+        [SerializeField, Tooltip("상자가 흔들릴 때 보이는 종이 표시입니다.")]
+        private GameObject shakeMarks;
+        [SerializeField, Tooltip("상자의 경첩을 기준으로 펼쳐지는 좌우 종이 뚜껑입니다.")]
+        private RhythmPaperLid leftLid, rightLid;
+        [SerializeField, Tooltip("타이틀을 가리는 상자 앞면의 윗선입니다.")]
+        private RectTransform boxRim;
 
-        [Header("오프닝 카메라")]
-        [SerializeField] private Camera openingCamera, gameplayCamera;
-        [SerializeField, Tooltip("첫 Space 뒤에 카메라가 가까이 이동해 바라보는 위치와 각도입니다.")]
-        private Transform closeView;
-        [SerializeField, Range(15f, 65f), Tooltip("가까이 들여다볼 때의 시야각입니다.")]
-        private float closeFieldOfView = 39f;
-        [SerializeField, Min(0f), Tooltip("타이틀이 올라오는 동안 카메라가 정속으로 이동하는 월드 Y 거리입니다.")]
-        private float cameraRiseHeight = 3.55f;
-
-        [Header("상자와 연출")]
-        [SerializeField, Tooltip("로컬 Z로 흔들리는 상자와 양쪽 뚜껑의 경첩입니다.")]
-        private Transform box, leftLid, rightLid;
-        [SerializeField, Tooltip("닫힌 상자를 클릭할 수 있는 영역의 로컬 너비, 높이, 깊이입니다.")]
-        private Vector3 boxClickSize = new Vector3(2.05f, 1.45f, 1.53f);
-        [SerializeField, Tooltip("상자가 열린 뒤 타이틀이 올라오기 시작하는 상자 안쪽 지점입니다.")]
-        private Transform titleOrigin;
-        [SerializeField, Tooltip("올라오는 타이틀을 가리는 상자 앞쪽 윗면입니다.")]
-        private Transform titleRevealEdge;
         [SerializeField, Min(0.1f), Tooltip("대기 중 상자가 흔들리는 간격입니다. 단위는 초입니다.")]
         private float idleShakeIntervalSeconds = 2f;
-        [SerializeField, Min(1f), Tooltip("상자의 7개 흔들림 자세를 재생하는 초당 프레임 수입니다.")]
+        [SerializeField, Min(1f), Tooltip("상자의 흔들림 자세를 재생하는 초당 프레임 수입니다.")]
         private float shakeFramesPerSecond = 20f;
-        [SerializeField, Min(0f), Tooltip("대기 중 상자가 로컬 Z축으로 기울어지는 최대 각도입니다.")]
+        [SerializeField, Min(0f), Tooltip("대기 중 상자가 기울어지는 최대 각도입니다.")]
         private float idleShakeDegrees = 5f;
-        [SerializeField, Min(0.05f), Tooltip("첫 Space 뒤 상자를 가까이 보는 데 걸리는 시간입니다.")]
+        [SerializeField, Min(0.05f), Tooltip("상자가 가까이 다가오는 데 걸리는 시간입니다.")]
         private float leanInSeconds = 0.42f;
-        [SerializeField, Min(0.05f), Tooltip("뚜껑이 열리기 전에 쉼 없이 흔들리는 시간입니다.")]
+        [SerializeField, Min(0.05f), Tooltip("상자가 열리기 전 쉼 없이 흔들리는 시간입니다.")]
         private float rapidShakeSeconds = 1f;
-        [SerializeField, Min(0f), Tooltip("상자를 선택한 뒤 연속으로 흔들릴 때의 로컬 Z축 최대 각도입니다.")]
+        [SerializeField, Min(0f), Tooltip("빠른 흔들림에서 상자가 기울어지는 최대 각도입니다.")]
         private float rapidShakeDegrees = 2f;
-        [SerializeField, Min(0f), Tooltip("흔들림이 끝나고 뚜껑을 열기 전까지 멈춰 있는 시간입니다. 단위는 초입니다.")]
+        [SerializeField, Min(0f), Tooltip("흔들림 뒤 뚜껑을 열기 전 멈춰 있는 시간입니다.")]
         private float stillSeconds = 1f;
-        [SerializeField, Range(0f, 170f), Tooltip("상자 뚜껑이 양쪽으로 활짝 열리는 각도입니다.")]
-        private float lidOpenDegrees = 126f;
-        [SerializeField, Min(0.05f), Tooltip("타이틀과 카메라가 최종 위치에 도달하는 데 걸리는 시간입니다.")]
+        [SerializeField, Min(0.05f), Tooltip("좌우 뚜껑을 닫힌 자세에서 완전히 여는 시간입니다. 단위는 초입니다.")]
+        private float lidOpenSeconds = 0.76f;
+        [SerializeField, Min(0.05f), Tooltip("타이틀이 종이 상자에서 올라오는 시간입니다.")]
         private float riseSeconds = 0.92f;
 
         private Phase phase;
         private double phaseStartedAt, nextShakeAt, nextShakePoseAt;
-        private int phaseStartFrame, shakePose;
-        private Vector3 widePosition, boxPosition;
-        private Quaternion wideRotation, boxRotation, leftRotation, rightRotation;
-        private float wideFieldOfView, roll, beforeLeanRoll, boxHalfWidth;
-        private bool visible, gameplayCameraWasEnabled;
+        private int shakePose;
+        private Vector2 boxPosition;
+        private Vector3 boxScale;
+        private Quaternion boxRotation;
+        private RhythmTitleView title;
 
-        private bool IsWaiting => phase == Phase.Waiting;
-        internal bool TitleVisible => phase is Phase.Rising or Phase.Finished;
-        internal float RiseProgress { get; private set; }
-
-        internal void Capture()
+        internal void Bind(RhythmTitleView titleView)
         {
-            Transform cameraTransform = openingCamera.transform;
-            widePosition = cameraTransform.position;
-            wideRotation = cameraTransform.rotation;
-            wideFieldOfView = openingCamera.fieldOfView;
-            boxPosition = box.localPosition;
-            boxRotation = box.localRotation;
-            boxHalfWidth = Mathf.Abs(rightLid.localPosition.x - leftLid.localPosition.x) * 0.5f;
-            leftRotation = leftLid.localRotation;
-            rightRotation = rightLid.localRotation;
+            boxPosition = boxMotion.anchoredPosition;
+            boxScale = boxMotion.localScale;
+            boxRotation = boxMotion.localRotation;
+            title = titleView;
         }
 
-        internal void SetVisible(bool value)
+        internal void Show(FoldingMode mode)
         {
-            if (visible == value)
+            if (mode != FoldingMode.Opening)
                 return;
 
-            visible = value;
-            if (value)
-            {
-                gameplayCameraWasEnabled = gameplayCamera.enabled;
-                gameplayCamera.enabled = false;
-                gameObject.SetActive(true);
-                openingCamera.enabled = true;
-            }
-            else
-            {
-                openingCamera.enabled = false;
-                gameplayCamera.enabled = gameplayCameraWasEnabled;
-                gameObject.SetActive(false);
-            }
-        }
-
-        internal void ResetOpening(double now)
-        {
             phase = Phase.Waiting;
-            nextShakeAt = now + idleShakeIntervalSeconds;
+            nextShakeAt = Time.unscaledTimeAsDouble + idleShakeIntervalSeconds;
             shakePose = ShakePoses.Length;
-            RiseProgress = 0f;
-            SetRoll(0f);
+            boxMotion.anchoredPosition = boxPosition;
+            boxMotion.localScale = boxScale;
+            openingPaper.alpha = 1f;
+            boxArtwork.alpha = 1f;
             SetLids(0f);
-            openingCamera.transform.SetPositionAndRotation(widePosition, wideRotation);
-            openingCamera.fieldOfView = wideFieldOfView;
+            SetRoll(0f);
         }
 
-        internal void Begin(double now)
+        internal void BeginOpening()
         {
-            if (!IsWaiting)
+            if (phase != Phase.Waiting)
                 return;
 
             phase = Phase.LeaningIn;
-            phaseStartedAt = now;
-            beforeLeanRoll = roll;
+            phaseStartedAt = Time.unscaledTimeAsDouble;
         }
 
-        internal void BeginAt(Vector2 screenPoint, double now)
+        internal void BeginOpeningAt(Vector2 screenPoint)
         {
-            if (!IsWaiting || !openingCamera.pixelRect.Contains(screenPoint))
-                return;
-
-            Ray ray = openingCamera.ScreenPointToRay(screenPoint);
-            var localRay = new Ray(box.InverseTransformPoint(ray.origin), box.InverseTransformVector(ray.direction));
-            var closedBox = new Bounds(Vector3.up * (boxClickSize.y * 0.5f), boxClickSize);
-            if (closedBox.IntersectRay(localRay))
-                Begin(now);
+            if (RectTransformUtility.RectangleContainsScreenPoint(boxHitArea, screenPoint))
+                BeginOpening();
         }
 
-        internal Vector2 ProjectTitleOrigin(RectTransform layout) => ProjectInLayout(titleOrigin, layout);
-
-        internal float ProjectTitleEdge(RectTransform layout) => ProjectInLayout(titleRevealEdge, layout).y;
-
-        private Vector2 ProjectInLayout(Transform point, RectTransform layout)
+        internal bool Present()
         {
-            Vector3 screenPoint = openingCamera.WorldToScreenPoint(point.position);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(layout, screenPoint, null, out Vector2 localPoint);
-            return localPoint;
-        }
-
-        internal bool Present(double now, int frame)
-        {
+            double now = Time.unscaledTimeAsDouble;
             switch (phase)
             {
                 case Phase.Waiting:
@@ -149,17 +99,12 @@ namespace Shift
                         nextShakeAt = now + idleShakeIntervalSeconds;
                         StartShake(now, idleShakeDegrees);
                     }
-                    else
-                        AdvanceShake(now, idleShakeDegrees, false);
+                    else AdvanceShake(now, idleShakeDegrees, false);
                     break;
                 case Phase.LeaningIn:
                     float lean = Progress(now, leanInSeconds);
-                    float eased = Mathf.SmoothStep(0f, 1f, lean);
-                    openingCamera.transform.SetPositionAndRotation(
-                        Vector3.Lerp(widePosition, closeView.position, eased),
-                        Quaternion.Slerp(wideRotation, closeView.rotation, eased));
-                    openingCamera.fieldOfView = Mathf.Lerp(wideFieldOfView, closeFieldOfView, eased);
-                    SetRoll(Mathf.Lerp(beforeLeanRoll, 0f, eased));
+                    boxMotion.localScale = boxScale * Mathf.SmoothStep(1f, 1.12f, lean);
+                    SetRoll(0f);
                     if (lean >= 1f)
                     {
                         phase = Phase.Rattling;
@@ -169,9 +114,7 @@ namespace Shift
                     break;
                 case Phase.Rattling:
                     if (now - phaseStartedAt < rapidShakeSeconds)
-                    {
                         AdvanceShake(now, rapidShakeDegrees, true);
-                    }
                     else
                     {
                         phase = Phase.Settling;
@@ -183,28 +126,40 @@ namespace Shift
                     if (now - phaseStartedAt >= stillSeconds)
                     {
                         phase = Phase.OpeningLids;
-                        phaseStartFrame = frame;
-                        SetLids(1f / LidOpeningFrames);
+                        phaseStartedAt = now;
+                        SetLids(0f);
                     }
                     break;
                 case Phase.OpeningLids:
-                    float lidProgress = Mathf.Clamp01((frame - phaseStartFrame + 1f) / LidOpeningFrames);
-                    SetLids(lidProgress);
-                    if (lidProgress >= 1f)
+                    float lid = Progress(now, lidOpenSeconds);
+                    SetLids(Mathf.SmoothStep(0f, 1f, lid));
+                    if (lid >= 1f)
                     {
                         phase = Phase.Rising;
                         phaseStartedAt = now;
+                        PresentRise(0f);
                     }
                     break;
                 case Phase.Rising:
-                    RiseProgress = Progress(now, riseSeconds);
-                    openingCamera.transform.position = closeView.position + Vector3.up * (cameraRiseHeight * RiseProgress);
-                    if (RiseProgress >= 1f)
+                    float rise = Progress(now, riseSeconds);
+                    PresentRise(rise);
+                    if (rise >= 1f)
                         phase = Phase.Finished;
                     break;
             }
 
             return phase == Phase.Finished;
+        }
+
+        private void PresentRise(float progress)
+        {
+            float height = frame.rect.height;
+            boxMotion.localScale = boxScale * Mathf.Lerp(1.12f, 1f, progress);
+            boxMotion.anchoredPosition = boxPosition - Vector2.up * (height * 0.48f * progress);
+            float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 1f, progress));
+            openingPaper.alpha = 1f - fade;
+            boxArtwork.alpha = 1f - fade;
+            title.PresentRise(progress, boxRim.position);
         }
 
         private float Progress(double now, float duration) => Mathf.Clamp01((float)((now - phaseStartedAt) / Math.Max(0.001, duration)));
@@ -230,17 +185,14 @@ namespace Shift
 
         private void SetRoll(float degrees)
         {
-            roll = degrees;
-            box.localRotation = boxRotation * Quaternion.AngleAxis(degrees, Vector3.forward);
-            float lift = boxHalfWidth * Mathf.Abs(Mathf.Sin(degrees * Mathf.Deg2Rad));
-            box.localPosition = boxPosition + Vector3.up * lift;
+            boxMotion.localRotation = boxRotation * Quaternion.AngleAxis(degrees, Vector3.forward);
+            shakeMarks.SetActive(degrees != 0f);
         }
 
         private void SetLids(float progress)
         {
-            float degrees = lidOpenDegrees * progress;
-            leftLid.localRotation = leftRotation * Quaternion.AngleAxis(degrees, Vector3.forward);
-            rightLid.localRotation = rightRotation * Quaternion.AngleAxis(-degrees, Vector3.forward);
+            leftLid.Present(progress);
+            rightLid.Present(progress);
         }
     }
 }

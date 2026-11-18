@@ -5,36 +5,42 @@ using UnityEngine.UI;
 
 namespace Shift
 {
-    [DisallowMultipleComponent, RequireComponent(typeof(Button))]
+    [DisallowMultipleComponent, RequireComponent(typeof(Button), typeof(CanvasGroup))]
     public sealed class RhythmTitleButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         private enum Decoration { Gear, Box, ExitSign }
 
-        private const float SelectedScale = 1.1f;
-        private const float BoxOpenDegrees = 118f;
-        private const float GearTurnDegrees = 11.25f;
-
         [SerializeField, Tooltip("선택했을 때 움직일 아이콘 종류입니다.")]
         private Decoration decoration;
-        [SerializeField, Tooltip("선택하면 X와 Y가 1.1배로 커지는 아이콘 전체입니다.")]
+        [SerializeField, Tooltip("에디터에서 기본 크기를 정하는 아이콘 전체입니다.")]
         private RectTransform icon;
-        [SerializeField, Tooltip("서로 반대 방향으로 회전하는 큰 톱니바퀴와 작은 톱니바퀴입니다.")]
-        private RectTransform largeGear, smallGear;
-        [SerializeField, Tooltip("상자 아이콘의 왼쪽과 오른쪽 뚜껑입니다.")]
-        private RectTransform leftFlap, rightFlap;
-        [SerializeField, Tooltip("종료 표지판에 불이 들어오는 부분입니다.")]
-        private Image lamp;
-        [SerializeField, Tooltip("점등과 함께 밝기가 바뀌는 EXIT 글자입니다.")]
-        private Text lampLabel;
-        [SerializeField] private Color lampOn = new Color32(116, 253, 153, 255);
+        [SerializeField, Min(1f), Tooltip("선택하면 아이콘의 X와 Y에 곱하는 배율입니다.")]
+        private float selectedScale = 1.25f;
+        [SerializeField, Min(0.01f), Tooltip("아이콘 크기가 바뀌는 시간입니다. 단위는 초입니다.")]
+        private float scaleSeconds = 0.20f;
+        [SerializeField, Tooltip("설정 버튼 위에서 회전하는 한 개의 톱니바퀴입니다.")]
+        private RectTransform gear;
+        [SerializeField, Tooltip("톱니바퀴의 회전 속도입니다. 단위는 초당 각도입니다.")]
+        private float gearDegreesPerSecond = 80f;
+        [SerializeField, Tooltip("경첩을 기준으로 펼쳐지는 시작 아이콘의 왼쪽과 오른쪽 뚜껑입니다.")]
+        private RhythmPaperLid leftLid, rightLid;
+        [SerializeField, Min(0.01f), Tooltip("시작 아이콘의 상자가 열리거나 닫히는 시간입니다. 단위는 초입니다.")]
+        private float boxMotionSeconds = 0.62f;
+        [SerializeField, Tooltip("종료 표지판에서 밝기가 바뀌는 종이 화살표입니다.")]
+        private Graphic lamp;
+        [SerializeField] private Color lampOn = new Color32(255, 236, 159, 255);
         [SerializeField, Min(0.05f), Tooltip("EXIT 점등 애니메이션 한 프레임의 길이입니다. 단위는 초입니다.")]
         private float lampFrameSeconds = 0.1f;
 
-        private Quaternion largeGearRotation, smallGearRotation, leftRotation, rightRotation;
-        private Vector3 iconScale;
-        private Color lampOff, lampLabelOff;
+        private RectTransform tile;
+        private CanvasGroup tileGroup;
+        private Vector2 tilePosition;
+        private Vector3 tileScale, iconScale;
+        private Quaternion gearRest, gearStart;
+        private Color lampOff;
         private bool selected;
         private int lampFrame;
+        private float scaleAmount, scaleStartAmount, boxAmount, boxStartAmount;
         private double selectionStartedAt, nextLampFrameAt;
         private Action<RhythmTitleButton, bool> pointerChanged;
 
@@ -44,51 +50,62 @@ namespace Shift
         {
             Control = GetComponent<Button>();
             pointerChanged = onPointerChanged;
+            tile = (RectTransform)transform;
+            tileGroup = GetComponent<CanvasGroup>();
+            tilePosition = tile.anchoredPosition;
+            tileScale = tile.localScale;
             iconScale = icon.localScale;
-            if (largeGear != null) largeGearRotation = largeGear.localRotation;
-            if (smallGear != null) smallGearRotation = smallGear.localRotation;
-            if (leftFlap != null) leftRotation = leftFlap.localRotation;
-            if (rightFlap != null) rightRotation = rightFlap.localRotation;
+            if (gear != null) gearStart = gearRest = gear.localRotation;
             if (lamp != null)
-            {
                 lampOff = lamp.color;
-                if (lampLabel == null)
-                    lampLabel = icon.GetComponentInChildren<Text>(true);
-            }
-            if (lampLabel != null) lampLabelOff = lampLabel.color;
         }
 
         public void OnPointerEnter(PointerEventData eventData) => pointerChanged?.Invoke(this, true);
         public void OnPointerExit(PointerEventData eventData) => pointerChanged?.Invoke(this, false);
+
+        internal void RevealFrom(Vector2 origin, float amount)
+        {
+            float travel = Mathf.SmoothStep(0f, 1f, amount);
+            tile.anchoredPosition = Vector2.Lerp(origin, tilePosition, travel);
+            tile.localScale = tileScale * Mathf.Lerp(0.16f, 1f, travel);
+            tileGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.48f, amount));
+        }
 
         internal void SetSelected(bool value, bool reduceFlash)
         {
             if (selected == value)
                 return;
 
+            scaleStartAmount = scaleAmount;
+            boxStartAmount = boxAmount;
+            if (gear != null)
+                gearStart = gear.localRotation;
             selected = value;
             selectionStartedAt = Time.unscaledTimeAsDouble;
             lampFrame = 0;
             nextLampFrameAt = selectionStartedAt + lampFrameSeconds;
-            icon.localScale = selected ? new Vector3(iconScale.x * SelectedScale, iconScale.y * SelectedScale, iconScale.z) : iconScale;
             Present(reduceFlash);
         }
 
         internal void Present(bool reduceFlash)
         {
             double now = Time.unscaledTimeAsDouble;
-            double elapsed = now - selectionStartedAt;
-            bool actionPose = selected && (int)(elapsed * 6.0) % 2 == 0;
+            float elapsed = (float)(now - selectionStartedAt);
+            float scaleProgress = Mathf.Clamp01(elapsed / scaleSeconds);
+            scaleAmount = Mathf.SmoothStep(scaleStartAmount, selected ? 1f : 0f, scaleProgress);
+            float scale = Mathf.Lerp(1f, selectedScale, scaleAmount);
+            icon.localScale = new Vector3(iconScale.x * scale, iconScale.y * scale, iconScale.z);
             switch (decoration)
             {
                 case Decoration.Gear:
-                    float angle = actionPose ? GearTurnDegrees : 0f;
-                    largeGear.localRotation = largeGearRotation * Quaternion.AngleAxis(angle, Vector3.forward);
-                    smallGear.localRotation = smallGearRotation * Quaternion.AngleAxis(-angle, Vector3.forward);
+                    gear.localRotation = selected
+                        ? gearStart * Quaternion.AngleAxis(elapsed * gearDegreesPerSecond % 360f, Vector3.forward)
+                        : Quaternion.Slerp(gearStart, gearRest, Mathf.SmoothStep(0f, 1f, scaleProgress));
                     break;
                 case Decoration.Box:
-                    leftFlap.localRotation = leftRotation * Quaternion.AngleAxis(actionPose ? BoxOpenDegrees : 0f, Vector3.forward);
-                    rightFlap.localRotation = rightRotation * Quaternion.AngleAxis(actionPose ? -BoxOpenDegrees : 0f, Vector3.forward);
+                    boxAmount = Mathf.SmoothStep(boxStartAmount, selected ? 1f : 0f, elapsed / boxMotionSeconds);
+                    leftLid.Present(boxAmount);
+                    rightLid.Present(boxAmount);
                     break;
                 case Decoration.ExitSign:
                     if (selected && lampFrame < 6 && now >= nextLampFrameAt)
@@ -99,8 +116,6 @@ namespace Shift
                     bool lit = selected && (lampFrame == 0 || lampFrame == 2 || lampFrame == 6);
                     float brightness = lit ? (reduceFlash ? 0.60f : 1f) : 0f;
                     lamp.color = Color.Lerp(lampOff, lampOn, brightness);
-                    if (lampLabel != null)
-                        lampLabel.color = Color.Lerp(lampLabelOff, Color.white, brightness);
                     break;
             }
         }
