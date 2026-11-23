@@ -27,7 +27,7 @@ settings.music	배경 음악	Music	BGM	背景音乐
 settings.effects	효과음	Sound effects	効果音	音效
 settings.left	왼쪽 날개 접기	Fold left flap	左フラップを折る	折上左侧箱盖
 settings.right	오른쪽 날개 접기	Fold right flap	右フラップを折る	折上右侧箱盖
-settings.tape	테이프	Tape	テープ	胶带
+settings.stamp	발도장·쳐내기	Stamp / Swipe	スタンプ・箱はじき	盖爪印 / 拍出
 settings.preset	대체 키 F / J	Toggle F / J keys	F / J キー切り替え	切换 F / J 键位
 settings.flash	번쩍임 줄이기	Reduce flashing	点滅を抑える	减少画面闪烁
 settings.on	켜짐	On	オン	开启
@@ -55,7 +55,7 @@ stage.start	근무 시작 →	Start shift →	作業開始 →	开始班次 →
 stage.back	ESC 뒤로	ESC Back	ESC 戻る	ESC 返回
 stage.tutorial	T  튜토리얼 다시 보기	T  Replay tutorial	T  チュートリアルをもう一度	T  重玩教程
 stage.boss	보스	BOSS	ボス	BOSS
-stage.name.0	튜토리얼	Tutorial	チュートリアル	教程
+tutorial.name	튜토리얼	Tutorial	チュートリアル	教程
 stage.name.1	첫 출근	First Shift	初出勤	初次上岗
 stage.name.2	손에 익게	Getting the Hang of It	慣らし作業	熟悉工序
 stage.name.3	속도를 올려!	Pick Up the Pace!	ペースアップ！	加快速度！
@@ -68,18 +68,18 @@ stage.desc.4	시작 {0} BPM · 섞여 나오는 상자와 빠른 박자\n납품�
 stage.desc.5	시작 {0} BPM · 보스 근무, 가속과 정전\n납품률 80% 이상이면 완료	Starts at {0} BPM · Boss shift with acceleration and a blackout\nDeliver at least 80% to clear	開始 {0} BPM · ボス戦、テンポアップと停電\n納品率80%以上でクリア	起始 {0} BPM · 最终挑战，节拍加快且途中停电\n交货率达到 80% 即可通过
 load.heading	다음 근무를 준비해요	Getting the next shift ready	次のシフトを準備中	正在准备下一班
 load.status	작업대 준비 중…	Preparing the workstation…	作業台を準備中…	正在准备工作台…
-load.hint	셋에 누르고, 넷에 떼세요.	Press on beat 3. Release on beat 4.	3拍目で押し、4拍目で離そう。	第 3 拍按下，第 4 拍松开。
+load.hint	3박에 눌러 발도장을 찍고, 4박에 떼서 상자를 쳐내요.	Press on beat 3 to stamp. Release on beat 4 to swipe the box left.	3拍目にキーを押して肉球のスタンプを押し、4拍目に離して箱を左へはじこう。	第 3 拍按键盖爪印，第 4 拍松开，把箱子向左拍出。
 lesson.tab0	1  박자 보정	1  Timing	1  調整	1  节拍校准
 lesson.tab1	2  상자 접기	2  Folding	2  折り方	2  折箱
 lesson.tab2	3  연속 납품	3  Delivery streak	3  連続納品	3  连续交货
 lesson.0.title	소리와 손의 박자를 맞춰요	Sync your taps to the beat	音に合わせてキーを押そう	让按键跟上节拍
 lesson.0.body	준비 박자 4번이 지나면 클릭에 맞춰 SPACE를 눌러요.\n8번 중 4번 이상 입력하면 타이밍을 보정합니다.	After four count-in beats, tap SPACE with each click.\nTap on at least 4 of the 8 beats to calibrate.	最初の4拍を聴いてから、クリック音に合わせてSPACEを押そう。\n8拍のうち4拍以上で入力すると、ずれを補正します。	听完 4 下预备拍，跟着节拍器按空格键。\n接下来的 8 拍中至少按 4 次即可校准。
 lesson.1.title	하나, 둘은 접고!	Fold on one and two!	1、2拍目で折ろう！	第 1、2 拍折箱盖！
-lesson.fold.body	1박 {0} · 2박 {1}로 접어요.\n3박에 {2}를 누르고 4박에 떼세요.	Fold with {0} on beat 1 and {1} on beat 2.\nPress {2} on beat 3 and release it on beat 4.	1拍目は{0}、2拍目は{1}で折ろう。\n3拍目で{2}を押し、4拍目で離そう。	第 1 拍按 {0}，第 2 拍按 {1} 折叠。\n第 3 拍按下 {2}，第 4 拍松开。
+lesson.fold.body	1박에 {0}, 2박에 {1}로 상자를 접어요.\n3박에 {2}를 눌러 발도장을 찍고, 4박에 떼서 상자를 쳐내요.	Fold with {0} on beat 1 and {1} on beat 2.\nPress {2} on beat 3 to stamp, then release it on beat 4 to swipe the box left.	1拍目に{0}、2拍目に{1}で箱を折ろう。\n3拍目に{2}を押して肉球のスタンプを押し、4拍目に離して箱を左へはじこう。	第 1 拍按 {0}、第 2 拍按 {1} 折好箱盖。\n第 3 拍按下 {2} 盖爪印，第 4 拍松开，把箱子向左拍出。
 lesson.2.title	상자 3개를 연속으로 납품해요	Deliver three boxes in a row	箱を3個続けて納品しよう	连续交货 3 箱
 lesson.2.body	한 상자에 실패가 1번까지면 납품할 수 있어요.\n실패가 2번 이상이면 반려되고 연속 기록이 끊깁니다.	A box can be delivered with one timing error or less.\nTwo or more timing errors reject the box and reset the streak.	入力ミスが1回までなら納品できます。\n2回以上ミスすると箱が差し戻され、連続記録が途切れます。	每个箱子最多允许失误 1 次。\n失误达到 2 次就会被退回，连续记录也会中断。
 lesson.practice	연습 시작	Start practice	練習開始	开始练习
-lesson.skip	ESC 건너뛰기	ESC Skip	ESC スキップ	ESC 跳过
+lesson.skip	ESC 중단	ESC Quit tutorial	ESC チュートリアル中断	ESC 退出教程
 lesson.streak	연속 납품 {0}/{1}	Delivery streak {0}/{1}	連続納品 {0}/{1}	连续交货 {0}/{1}
 cal.start	보정 시작	Start calibration	調整を始める	开始校准
 cal.title	소리와 손의 박자를 맞춰요	Sync your taps to the beat	音に合わせてキーを押そう	让按键跟上节拍
@@ -93,13 +93,13 @@ audio.unavailable	오디오 설정을 확인하고 다시 시도해 주세요.	C
 game.title	리듬 머신	Rhythm Machine	リズムマシン	节拍机器
 game.delivered	납품	Delivered	納品	已交货
 game.rejected	반려	Rejected	差し戻し	已退回
-game.hint	ESC 일시정지     ENTER 다시 시작     3박에 누르고 4박에 떼기	ESC Pause     ENTER Restart     Press on 3, release on 4	ESC 一時停止     ENTER やり直し     3拍目で押し、4拍目で離す	ESC 暂停     ENTER 重来     第 3 拍按下，第 4 拍松开
-game.hint.lesson	ESC 건너뛰기     ENTER 다시 시작     3박에 누르고 4박에 떼기	ESC Skip     ENTER Restart     Press on 3, release on 4	ESC スキップ     ENTER やり直し     3拍目で押し、4拍目で離す	ESC 跳过     ENTER 重来     第 3 拍按下，第 4 拍松开
+game.hint	ESC 일시정지     ENTER 다시 시작     3박 눌러 발도장 · 4박 떼서 쳐내기	ESC Pause     ENTER Restart     3 Press to stamp · 4 Release to swipe	ESC 一時停止     ENTER やり直し     3拍目：押してスタンプ・4拍目：離してはじく	ESC 暂停     ENTER 重来     第 3 拍按下盖印 · 第 4 拍松开拍出
+game.hint.lesson	ESC 중단     ENTER 다시 시작     3박 눌러 발도장 · 4박 떼서 쳐내기	ESC Quit tutorial     ENTER Restart     3 Press to stamp · 4 Release to swipe	ESC チュートリアル中断     ENTER やり直し     3拍目：押してスタンプ・4拍目：離してはじく	ESC 退出教程     ENTER 重来     第 3 拍按下盖印 · 第 4 拍松开拍出
 game.blackout	정전 · 박자를 놓치지 마세요	Blackout · Keep the beat	停電 · 拍をキープしよう	停电了 · 保持节奏
 game.countin	준비 박자 {0}/4	Count-in {0}/4	カウント {0}/4	预备拍 {0}/4
 game.box	{0}   ·   상자 {1}/{2}	{0}   ·   Box {1}/{2}	{0}   ·   箱 {1}/{2}	{0}   ·   箱子 {1}/{2}
 game.foreman	작업반장	Foreman	班長	工头
-game.foremanline	자, 벨트 멈추지 않게 계속해요!	Keep that belt moving!	さあ、ベルトを止めずに続けよう！	加把劲，别让传送带停下来！
+game.foremanline	자, 손 멈추지 말고 박자에 맞춰요!	Keep those paws moving. Stay on the beat!	さあ、手を止めずに拍に合わせよう！	动作别停，跟上节拍！
 game.beat1	1박	BEAT 1	1拍目	第 1 拍
 game.beat2	2박	BEAT 2	2拍目	第 2 拍
 game.beat3	3박	BEAT 3	3拍目	第 3 拍
@@ -110,8 +110,8 @@ pattern.right	오른쪽 날개 열림	Right flap open	右フラップが開い�
 pattern.closed	양쪽 날개 닫힘	Both flaps closed	両フラップが閉じている	两侧箱盖合上
 beat.foldleft	왼쪽 날개 접기	Fold left flap	左フラップを折る	折上左侧箱盖
 beat.foldright	오른쪽 날개 접기	Fold right flap	右フラップを折る	折上右侧箱盖
-beat.hold	누르고 유지	Press and hold	押したまま	按住
-beat.release	박자에 맞춰 떼기	Release on the beat	拍に合わせて離す	跟拍松开
+beat.stamp	눌러 발도장 찍기	Press to stamp	押してスタンプ	按下盖爪印
+beat.swipe	떼서 상자 쳐내기	Release to swipe	離して箱をはじく	松开拍出箱子
 beat.rest	쉬는 박	REST	休み	休止
 beat.wait	이번 박은 기다리기	Wait one beat	この拍は待つ	这一拍不按
 judge.perfect	완벽	PERFECT	パーフェクト	完美
@@ -137,9 +137,8 @@ result.full	모든 상자를 납품했어요!	Every box made it!	すべての箱
 result.good	잘했어요. 이제 손에 익었네요!	Nice work. You're getting the hang of it!	上手だね。だいぶ慣れてきたね！	干得漂亮，已经上手了！
 result.ok	오늘 근무를 마쳤어요.	You cleared the shift.	今日のシフトはクリアです。	已通过本班次。
 result.reject	납품률이 80%에 못 미쳤어요.	The delivery rate fell below 80%.	納品率が80%に届きませんでした。	交货率未达到 80%。
-result.keys	Enter 재도전     Backspace 근무 선택	Enter Retry     Backspace Shift select	Enter やり直し     Backspace シフト選択	Enter 重试     Backspace 选择班次
+result.keys	Enter 재도전     Backspace 스테이지 선택	Enter Retry     Backspace Stage select	Enter 再挑戦     Backspace ステージ選択	Enter 重试     Backspace 选择关卡
 result.settingskeys	Enter 재도전     Esc 설정 돌아가기	Enter Retry     Esc Back to settings	Enter やり直し     Esc 設定に戻る	Enter 重试     Esc 返回设置
-result.nextkeys	N 다음 근무     Enter 재도전\nBackspace 근무 선택	N Next shift     Enter Retry\nBackspace Shift select	N 次のシフト     Enter やり直し\nBackspace シフト選択	N 下一班     Enter 重试\nBackspace 选择班次
 factory.chapter	알바	Temp Worker	アルバイト	临时工
 factory.rank	현재 등급  {0}	Current rank  {0}	現在の等級　{0}	当前等级　{0}
 factory.stage	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}
@@ -149,7 +148,7 @@ box.chapter	[{0}] -{1}	[{0}] -{1}	［{0}］-{1}	［{0}］-{1}
 box.song	노래 - {0} ♪	Song - {0} ♪	曲 - {0} ♪	歌曲 - {0} ♪
 box.difficulty	난이도 - {0}	Difficulty - {0}	難易度 - {0}	难度 - {0}
 box.tip	TIP : {0}	TIP: {0}	ヒント：{0}	提示：{0}
-box.tip.wrap	상자의 양 날개를 접고, 테이프 표시에서 {0} 키를 눌렀다 떼세요.	Fold both flaps. Press and release {0} on the tape beats.	両側のフラップを折り、テープの拍に合わせて {0} キーを押して離しましょう。	折好两侧箱盖，跟着封箱节拍按下并松开 {0} 键。
+box.tip.stamp	3박에 {0} 키를 눌러 발도장을 찍고, 4박에 떼서 상자를 왼쪽으로 쳐내세요.	Press {0} on beat 3 to stamp, then release it on beat 4 to swipe the box left.	3拍目に{0}キーを押して肉球のスタンプを押し、4拍目に離して箱を左へはじこう。	第 3 拍按下 {0} 键盖爪印，第 4 拍松开，把箱子向左拍出。
 box.tip.foreman	작업반장이 말을 걸어도 메트로놈의 박자를 따라가세요.	Follow the metronome even when the foreman speaks.	班長に話しかけられても、メトロノームの拍に合わせましょう。	即使领班说话，也要跟着节拍器的节奏。
 box.tip.blackout	정전 중에도 박자는 계속됩니다. 메트로놈 소리에 집중하세요.	The beat keeps going during the blackout. Listen to the metronome.	停電中も拍は続きます。メトロノームの音を頼りにしましょう。	停电时节拍仍在继续。留意节拍器的声音。
 box.escape	ESC - 스테이지 메뉴	ESC - Stage menu	ESC - ステージ選択	ESC - 关卡选择
@@ -162,7 +161,7 @@ receipt.comment.A+	김: 전부 완벽하게 포장했어요!\n나: 이 박자 �
 receipt.comment.A	김: 상자를 전부 납품했네요.\n나: 다음엔 접는 박자도 맞춰 봐요.	Kim: Every box made it.\nNa: Try hitting each fold right on the beat next time.	キム：全箱を納品できたね。\nナ：次は折るタイミングも合わせてみよう。	金：每个箱子都交出去了。\n罗：下次试试踩准折箱的拍子。
 receipt.comment.B+	김: 대부분 제시간에 나갔어요.\n나: 포장 마무리만 더 다듬어 봐요.	Kim: Most boxes went out on time.\nNa: Work on that last sealing step.	キム：ほとんど時間どおりに出せたね。\nナ：最後のテープ留めをもう少し練習しよう。	金：大部分箱子都按时交出去了。\n罗：再练一下最后的封箱步骤。
 receipt.comment.B	김: 오늘 목표는 채웠어요.\n나: 다음 근무도 박자부터 잡아 봐요.	Kim: We met today's target.\nNa: Find the beat first on the next shift.	キム：今日の目標は達成したよ。\nナ：次のシフトもまず拍をつかもう。	金：今天的目标达成了。\n罗：下个班次也先找准拍子。
-receipt.comment.C	김: 납품률 80%가 목표예요.\n나: 접기와 테이프 박자를 다시 맞춰 봐요.	Kim: Aim to deliver 80% of the boxes.\nNa: Listen for the fold and tape beats.	キム：納品率80%を目指そう。\nナ：折る拍とテープの拍をもう一度聞いてみよう。	金：目标是交出八成的箱子。\n罗：再听听折箱和封箱的拍子。
+receipt.comment.C	김: 납품률 80%가 목표예요.\n나: 접고, 찍고, 쳐내는 박자를 다시 맞춰 봐요.	Kim: Aim to deliver 80% of the boxes.\nNa: Listen for the fold, stamp, and swipe beats.	キム：納品率80%を目指そう。\nナ：折る、印を押す、はじく。それぞれの拍をもう一度よく聞こう。	金：目标是交出八成的箱子。\n罗：再听听折箱、盖印和拍出的节拍。
 receipt.retry	테이프 클릭 · 재도전	Click the tape to retry	テープをクリックして再挑戦	点击胶带重试
 paper.hand.left	왼손	Left hand	左手	左手
 paper.hand.center	가운데	Center	中央	中间
@@ -185,3 +184,7 @@ paper.receipt.perfect	완벽한 납품	Perfect deliveries	完璧な納品	完美
 paper.receipt.miss	망가진 상자	Damaged boxes	破損した箱	破损纸箱
 paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
 paper.retry	다시하기	Retry	もう一度	重试
+lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop the tutorial and return to stage select?	チュートリアルを中断してステージ選択に戻りますか？	要退出教程并返回关卡选择吗？
+lesson.exit.yes	예	Yes	はい	是
+lesson.exit.no	아니요	No	いいえ	否
+lesson.complete	튜토리얼 완료	Tutorial complete	チュートリアル完了	教程完成

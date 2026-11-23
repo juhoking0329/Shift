@@ -25,20 +25,42 @@ namespace Shift
         private CurtainStyle curtainStyle;
         [SerializeField] private RectTransform curtainRoot, paperLeft, paperRight;
         [SerializeField] private Image pixelCurtain, simpleCurtain;
+        [SerializeField, Tooltip("튜토리얼을 중단하기 전에 표시하는 확인창입니다.")]
+        private GameObject tutorialExitDialog;
+        [SerializeField, Tooltip("중단 확인 문구와 예, 아니요 버튼에 표시하는 글자입니다.")]
+        private Text tutorialExitQuestion, tutorialExitYesLabel, tutorialExitNoLabel;
+        [SerializeField, Tooltip("튜토리얼 중단을 확정하거나 취소하는 버튼입니다.")]
+        private Button tutorialExitYes, tutorialExitNo;
 
         private Material pixelMaterial;
 
         internal RhythmWords Words { get; private set; }
         internal EventSystem Events => eventSystem;
 
-        internal void Bind()
+        internal void Bind(System.Action confirmTutorialExit, System.Action cancelTutorialExit)
         {
             Words = new RhythmWords(translations);
+            tutorialExitYes.onClick.AddListener(() => confirmTutorialExit());
+            tutorialExitNo.onClick.AddListener(() => cancelTutorialExit());
             if (pixelCurtain.material.HasProperty("_Coverage"))
             {
                 pixelMaterial = new Material(pixelCurtain.material);
                 pixelCurtain.material = pixelMaterial;
             }
+        }
+
+        internal void ShowTutorialExit(bool visible)
+        {
+            if (visible)
+            {
+                Font font = LanguageFont(Words.Language);
+                if (font != null)
+                    tutorialExitQuestion.font = tutorialExitYesLabel.font = tutorialExitNoLabel.font = font;
+                tutorialExitQuestion.text = Words.Get("lesson.exit.question");
+                tutorialExitYesLabel.text = Words.Get("lesson.exit.yes");
+                tutorialExitNoLabel.text = Words.Get("lesson.exit.no");
+            }
+            Set(tutorialExitDialog, visible);
         }
 
         internal Font ApplyLanguage(RhythmLanguage language, RhythmScenes scenes)

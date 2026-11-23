@@ -8,6 +8,7 @@ namespace Shift
         private const string Prefix = "Shift.Options.";
         private const string LegacyTimingKey = "Shift.Prototype.TimingOffsetMs";
         private const string TimingKey = Prefix + "TimingOffsetTenthsMs";
+        private const string LegacyStampBinding = "Tape";
 
         public int Master = 80;
         public int Music = 70;
@@ -19,11 +20,11 @@ namespace Shift
             get => timingTenths / 10.0;
             set => timingTenths = Mathf.Clamp((int)System.Math.Round(value * 10), -3000, 3000);
         }
-        public RhythmLanguage Language;
+        public RhythmLanguage Language = RhythmLanguage.English;
         public bool ReduceFlash = true;
         public Key Left = Key.LeftShift;
         public Key Right = Key.RightShift;
-        public Key Tape = Key.Space;
+        public Key Stamp = Key.Space;
 
         public RhythmOptions Copy() => (RhythmOptions)MemberwiseClone();
 
@@ -44,7 +45,7 @@ namespace Shift
                 case RhythmSettingsTab.Input:
                     Left = defaults.Left;
                     Right = defaults.Right;
-                    Tape = defaults.Tape;
+                    Stamp = defaults.Stamp;
                     break;
                 case RhythmSettingsTab.Other:
                     Language = defaults.Language;
@@ -63,12 +64,13 @@ namespace Shift
             options.timingTenths = Mathf.Clamp(PlayerPrefs.GetInt(TimingKey, legacyTiming * 10), -3000, 3000);
             options.mutedChannels = PlayerPrefs.GetInt(Prefix + "MutedChannels", 0);
             options.ReduceFlash = PlayerPrefs.GetInt(Prefix + "ReduceFlash", 1) != 0;
-            int language = PlayerPrefs.GetInt(Prefix + "Language", 0);
-            options.Language = language >= 0 && language < 4 ? (RhythmLanguage)language : RhythmLanguage.Korean;
+            int language = PlayerPrefs.GetInt(Prefix + "Language", (int)options.Language);
+            if (language >= 0 && language < 4)
+                options.Language = (RhythmLanguage)language;
             options.Left = ReadKey("Left", options.Left);
             options.Right = ReadKey("Right", options.Right);
-            options.Tape = ReadKey("Tape", options.Tape);
-            if (options.Left == options.Right || options.Left == options.Tape || options.Right == options.Tape)
+            options.Stamp = ReadKey(LegacyStampBinding, options.Stamp);
+            if (options.Left == options.Right || options.Left == options.Stamp || options.Right == options.Stamp)
                 options.SetFoldingPreset(false);
 
             return options;
@@ -85,21 +87,21 @@ namespace Shift
             PlayerPrefs.SetInt(Prefix + "Language", (int)Language);
             PlayerPrefs.SetInt(Prefix + "Left", (int)Left);
             PlayerPrefs.SetInt(Prefix + "Right", (int)Right);
-            PlayerPrefs.SetInt(Prefix + "Tape", (int)Tape);
+            PlayerPrefs.SetInt(Prefix + LegacyStampBinding, (int)Stamp);
             PlayerPrefs.Save();
         }
 
         public bool TryBind(int slot, Key key)
         {
             if (!AvailableKey(key) || (slot != 0 && key == Left)
-                || (slot != 1 && key == Right) || (slot != 2 && key == Tape))
+                || (slot != 1 && key == Right) || (slot != 2 && key == Stamp))
                 return false;
 
             switch (slot)
             {
                 case 0: Left = key; break;
                 case 1: Right = key; break;
-                case 2: Tape = key; break;
+                case 2: Stamp = key; break;
                 default: return false;
             }
             return true;
@@ -119,8 +121,8 @@ namespace Shift
         {
             Left = alternate ? Key.F : Key.LeftShift;
             Right = alternate ? Key.J : Key.RightShift;
-            if (Tape == Left || Tape == Right)
-                Tape = Key.Space;
+            if (Stamp == Left || Stamp == Right)
+                Stamp = Key.Space;
         }
 
         private static Key ReadKey(string name, Key fallback)

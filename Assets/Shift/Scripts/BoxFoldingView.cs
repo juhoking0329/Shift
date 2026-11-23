@@ -118,7 +118,8 @@ namespace Shift
                 : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
-            line.Present(run, box, time, preview);
+            int visibleBoxes = tutorial && run.DeliveryStreak >= tutorialGoal ? run.Delivered + run.Rejected : run.TotalBoxes;
+            line.Present(run, visibleBoxes, preview ? 0d : time, options.TimingOffset / 1000d);
             PresentResult(run);
             bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
@@ -128,6 +129,9 @@ namespace Shift
                     activeBeatColor, successColor, failureColor, words, options);
             }
         }
+
+        internal bool HasFinishedShowing(BoxFoldingRun run, double time) =>
+            line.HasDeparted(run, run.Delivered + run.Rejected - 1, time, options.TimingOffset / 1000d);
 
         internal void ShowLiveLesson(bool visible, int step)
         {
@@ -207,7 +211,7 @@ namespace Shift
                 {
                     FoldingAction.FoldLeft => RhythmWords.KeyName(options.Left),
                     FoldingAction.FoldRight => RhythmWords.KeyName(options.Right),
-                    FoldingAction.TapePress or FoldingAction.TapeRelease => RhythmWords.KeyName(options.Tape),
+                    FoldingAction.StampPress or FoldingAction.SwipeRelease => RhythmWords.KeyName(options.Stamp),
                     _ => words.Get("beat.rest")
                 };
 
@@ -217,8 +221,8 @@ namespace Shift
                     {
                         FoldingAction.FoldLeft => "beat.foldleft",
                         FoldingAction.FoldRight => "beat.foldright",
-                        FoldingAction.TapePress => "beat.hold",
-                        FoldingAction.TapeRelease => "beat.release",
+                        FoldingAction.StampPress => "beat.stamp",
+                        FoldingAction.SwipeRelease => "beat.swipe",
                         _ => "beat.wait"
                     });
                     judgement.color = judgementTint;

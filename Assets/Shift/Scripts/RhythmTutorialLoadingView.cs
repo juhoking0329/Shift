@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,15 +7,29 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmTutorialLoadingView : MonoBehaviour
     {
-        [SerializeField, Tooltip("튜토리얼 로딩의 이름과 진행 바입니다.")]
+        [SerializeField, Tooltip("상자 뚜껑과 테이프, 커터칼을 움직이는 컴포넌트입니다.")]
+        private RhythmStageBoxView cover;
+        [SerializeField, Tooltip("상자가 열리기 전까지 뚜껑 위에 표시하는 로딩 문구입니다.")]
+        private GameObject loadingText;
+        [SerializeField, Tooltip("튜토리얼 로딩에 이름을 쓰는 곳입니다.")]
         private Text loadingStage;
-        [SerializeField] private Image loadingProgress;
 
-        internal void ShowLoading(string stage, float fraction)
+        internal void Bind() => cover.Bind();
+
+        internal void Prepare(string stage)
         {
             loadingStage.text = stage;
-            loadingProgress.rectTransform.localScale = new Vector3(Mathf.Clamp01(fraction), 1f, 1f);
+            loadingText.SetActive(true);
+            cover.ResetCover(true);
+            cover.ResetCutter(atTapeStart: true);
         }
 
+        internal IEnumerator CutTape() => cover.CutTape(approachTape: false);
+
+        internal IEnumerator Open()
+        {
+            loadingText.SetActive(false);
+            yield return cover.OpenCover();
+        }
     }
 }

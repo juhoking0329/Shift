@@ -24,7 +24,7 @@
           "initialStateCheck": false
         },
         {
-          "name": "TapePress",
+          "name": "StampPress",
           "type": "Button",
           "id": "b01a0f9c-c853-4261-81b5-68b1790894b5",
           "expectedControlType": "Button",
@@ -33,7 +33,7 @@
           "initialStateCheck": false
         },
         {
-          "name": "TapeRelease",
+          "name": "SwipeRelease",
           "type": "Button",
           "id": "7a094709-7b3f-4b30-8f63-abdf3d872db5",
           "expectedControlType": "Button",
@@ -72,7 +72,7 @@
           "interactions": "",
           "processors": "",
           "groups": "",
-          "action": "TapePress",
+          "action": "StampPress",
           "isComposite": false,
           "isPartOfComposite": false
         },
@@ -83,7 +83,7 @@
           "interactions": "",
           "processors": "",
           "groups": "",
-          "action": "TapeRelease",
+          "action": "SwipeRelease",
           "isComposite": false,
           "isPartOfComposite": false
         }

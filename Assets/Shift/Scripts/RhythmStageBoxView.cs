@@ -15,6 +15,8 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmStageBoxView : MonoBehaviour
     {
+        private const float CuttingScale = 0.72f;
+
         [Serializable]
         private sealed class Note
         {
@@ -30,6 +32,15 @@ namespace Shift
                 reveal.gameObject.SetActive(amount > 0f);
                 reveal.padding = new Vector4(0f, 0f, reveal.rectTransform.rect.width * (1f - amount), 0f);
             }
+        }
+
+        [Serializable]
+        private sealed class GradeArtwork
+        {
+            [SerializeField, Tooltip("결과로 표시하는 등급입니다. 예를 들면 A+ 또는 B입니다.")]
+            internal string grade;
+            [SerializeField, Tooltip("이 등급의 도장에 사용할 스프라이트입니다.")]
+            internal Sprite artwork;
         }
 
         [Header("뚜껑과 테이프")]
@@ -49,9 +60,10 @@ namespace Shift
         private float tapeSeconds = 0.34f;
         [SerializeField, Tooltip("로딩 중 테이프를 가르는 커터칼과 절개선입니다.")]
         private RectTransform cutter, cutLine;
-        [SerializeField, Tooltip("시작 버튼과 테이프를 자르는 양 끝의 위치입니다.")]
+        [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
         private Button startButton;
-        [SerializeField] private RectTransform cutStart, cutEnd;
+        [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
+        private RectTransform cutStart, cutEnd;
         [SerializeField, Min(0.01f), Tooltip("커터칼이 테이프의 위에서 아래까지 내려가는 시간입니다. 단위는 초입니다.")]
         private float cutSeconds = 5f;
 
@@ -79,6 +91,10 @@ namespace Shift
         private RectTransform stamp;
         [SerializeField, Tooltip("도장에 찍힐 등급과 직원 평가 문구입니다.")]
         private Text stampGrade, stampCaption;
+        [SerializeField, Tooltip("결과 도장에 스프라이트를 표시할 위치입니다.")]
+        private RhythmArtworkSlot stampArtwork;
+        [SerializeField, Tooltip("결과 등급마다 사용할 도장입니다. 비워 두면 기본 글자 도장을 사용합니다.")]
+        private GradeArtwork[] gradeArtwork = Array.Empty<GradeArtwork>();
         [SerializeField, Tooltip("결과 연출 뒤 테이프를 눌러 재도전하는 버튼과 안내입니다.")]
         private Button retry;
         [SerializeField] private Text retryHint;
@@ -97,7 +113,8 @@ namespace Shift
                 cutterRest = cutter.anchoredPosition;
                 cutterScale = cutter.localScale;
                 cutLineScale = cutLine.localScale;
-                startButton.onClick.AddListener(RequestStart);
+                if (startButton != null)
+                    startButton.onClick.AddListener(RequestStart);
             }
             if (receipt != null)
             {
@@ -122,10 +139,7 @@ namespace Shift
             ResetCover(true);
             if (cutter != null)
             {
-                cutter.anchoredPosition = cutterRest;
-                cutter.localScale = cutterScale;
-                cutter.gameObject.SetActive(true);
-                cutLine.gameObject.SetActive(false);
+                ResetCutter();
                 startButton.gameObject.SetActive(false);
                 startRequested = false;
             }
@@ -161,7 +175,15 @@ namespace Shift
                 receiptShift.text = words.Get("paper.receipt.shift", stage, words.Get("factory.chapter"));
         }
 
-        internal IEnumerator Seal()
+        internal void ResetCutter(bool atTapeStart = false)
+        {
+            cutter.anchoredPosition = atTapeStart ? cutStart.anchoredPosition : cutterRest;
+            cutter.localScale = cutterScale * (atTapeStart ? CuttingScale : 1f);
+            cutter.gameObject.SetActive(true);
+            cutLine.gameObject.SetActive(false);
+        }
+
+        internal IEnumerator Seal(bool applyTape = true)
         {
             yield return Animate(lidSeconds, progress =>
             {
@@ -175,6 +197,8 @@ namespace Shift
                 float settle = Mathf.InverseLerp(0.64f, 1f, progress);
                 PresentLids(0f, angle, Mathf.SmoothStep(1f, 0f, settle));
             });
+            if (!applyTape)
+                yield break;
             if (closeHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(closeHoldSeconds);
             yield return Animate(tapeSeconds, SetTape);
@@ -204,13 +228,16 @@ namespace Shift
             startButton.gameObject.SetActive(false);
         }
 
-        internal IEnumerator CutTape()
+        internal IEnumerator CutTape(bool approachTape = true)
         {
-            yield return Animate(0.24f, progress =>
+            if (approachTape)
             {
-                cutter.anchoredPosition = Vector2.Lerp(cutterRest, cutStart.anchoredPosition, progress);
-                cutter.localScale = cutterScale * Mathf.Lerp(1f, 0.72f, progress);
-            });
+                yield return Animate(0.24f, progress =>
+                {
+                    cutter.anchoredPosition = Vector2.Lerp(cutterRest, cutStart.anchoredPosition, progress);
+                    cutter.localScale = cutterScale * Mathf.Lerp(1f, CuttingScale, progress);
+                });
+            }
             PresentCut(0f);
             cutLine.gameObject.SetActive(true);
             yield return Animate(cutSeconds, PresentCut);
@@ -222,7 +249,13 @@ namespace Shift
             foreach (Note note in notes)
                 note.Present(0f);
             badgeSlot.SetActive(false);
-            cutLine.gameObject.SetActive(false);
+            yield return OpenCover();
+        }
+
+        internal IEnumerator OpenCover()
+        {
+            if (cutLine != null)
+                cutLine.gameObject.SetActive(false);
             yield return Animate(lidSeconds, progress =>
             {
                 float angle = Mathf.SmoothStep(0f, openDegrees, progress);
@@ -242,6 +275,8 @@ namespace Shift
             evaluation.text = words.Get($"receipt.comment.{earned}");
             stampGrade.text = earned;
             stampCaption.text = words.Get(earned == "A+" || earned == "A" ? "paper.stamp.honors" : "paper.stamp.checked");
+            if (stampArtwork != null)
+                stampArtwork.SetArtwork(Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork);
             retryHint.text = words.Get("paper.retry");
 
             receipt.anchoredPosition = receiptRest + Vector2.up * receiptTravel;

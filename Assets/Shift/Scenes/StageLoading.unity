@@ -1934,7 +1934,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "TIP  셋에 누르고 넷에 떼세요.\n박자에 맞춰 테이프를 붙여요."
+  m_Text: "TIP  3박에 눌러 발도장을 찍고, 4박에 떼서 상자를 쳐내요."
 --- !u!1 &2142000109
 GameObject:
   m_ObjectHideFlags: 0

@@ -36,7 +36,7 @@ namespace Shift
         private CanvasGroup tileGroup;
         private Vector2 tilePosition;
         private Vector3 tileScale, iconScale;
-        private Quaternion gearRest, gearStart;
+        private Quaternion gearStart;
         private Color lampOff;
         private bool selected;
         private int lampFrame;
@@ -55,7 +55,6 @@ namespace Shift
             tilePosition = tile.anchoredPosition;
             tileScale = tile.localScale;
             iconScale = icon.localScale;
-            if (gear != null) gearStart = gearRest = gear.localRotation;
             if (lamp != null)
                 lampOff = lamp.color;
         }
@@ -98,9 +97,8 @@ namespace Shift
             switch (decoration)
             {
                 case Decoration.Gear:
-                    gear.localRotation = selected
-                        ? gearStart * Quaternion.AngleAxis(elapsed * gearDegreesPerSecond % 360f, Vector3.forward)
-                        : Quaternion.Slerp(gearStart, gearRest, Mathf.SmoothStep(0f, 1f, scaleProgress));
+                    if (selected)
+                        gear.localRotation = gearStart * Quaternion.AngleAxis(elapsed * gearDegreesPerSecond % 360f, Vector3.forward);
                     break;
                 case Decoration.Box:
                     boxAmount = Mathf.SmoothStep(boxStartAmount, selected ? 1f : 0f, elapsed / boxMotionSeconds);

@@ -135,7 +135,7 @@ namespace Shift
             }
             keyValues[0].text = RhythmWords.KeyName(options.Left);
             keyValues[1].text = RhythmWords.KeyName(options.Right);
-            keyValues[2].text = RhythmWords.KeyName(options.Tape);
+            keyValues[2].text = RhythmWords.KeyName(options.Stamp);
             for (int index = 0; index < keyPrompts.Length; index++)
                 keyPrompts[index].text = words.Get(index == listeningSlot ? "settings.waitkey" : "settings.newkey");
             flashValue.text = words.Get(options.ReduceFlash ? "settings.on" : "settings.off");

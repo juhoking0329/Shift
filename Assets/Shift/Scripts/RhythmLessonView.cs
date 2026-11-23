@@ -14,6 +14,8 @@ namespace Shift
         private Button tutorialContinue, tutorialSkip;
 
         private RhythmWords words;
+        private RectTransform[] beatMarkers;
+        private Vector3[] beatMarkerScales;
 
         internal void Bind(BoxFoldingPrototype game, RhythmWords language, bool calibration)
         {
@@ -21,6 +23,16 @@ namespace Shift
             tutorialContinue.interactable = !calibration;
             tutorialContinue.onClick.AddListener(game.ContinueTutorial);
             tutorialSkip.onClick.AddListener(game.SkipTutorial);
+            if (calibration)
+            {
+                beatMarkers = new RectTransform[calibrationBeats.Length];
+                beatMarkerScales = new Vector3[calibrationBeats.Length];
+                for (int i = 0; i < beatMarkers.Length; i++)
+                {
+                    beatMarkers[i] = (RectTransform)calibrationBeats[i].transform.parent;
+                    beatMarkerScales[i] = beatMarkers[i].localScale;
+                }
+            }
         }
 
         internal void ShowLesson(int step, string title, string detail, string action)
@@ -33,13 +45,24 @@ namespace Shift
             tutorialSkipLabel.text = words.Get("lesson.skip");
         }
 
-        internal void ShowCalibration(int beat, int received, double currentOffset, bool countIn, bool standalone)
+        internal void ShowCalibration(int beat, double elapsed, int received, double currentOffset, bool countIn, bool standalone)
         {
             ShowLesson(0, words.Get("cal.title"), words.Get(countIn ? "cal.countin" : "cal.tap", received, currentOffset),
                 words.Get("cal.listening"));
             tutorialSkipLabel.text = words.Get(standalone ? "cal.cancel" : "lesson.skip");
             for (int i = 0; i < calibrationBeats.Length; i++)
-                calibrationBeats[i].color = i == beat ? new Color32(148, 68, 36, 255) : new Color32(110, 105, 88, 255);
+            {
+                bool current = i == beat;
+                calibrationBeats[i].color = current ? new Color32(148, 68, 36, 255) : new Color32(110, 105, 88, 255);
+                float pulse = current && !standalone ? 1f - Mathf.Abs(Mathf.Clamp((float)(elapsed / 0.1), 0f, 2f) - 1f) : 0f;
+                beatMarkers[i].localScale = beatMarkerScales[i] * Mathf.SmoothStep(1f, 1.2f, pulse);
+            }
+        }
+
+        internal void BeginCalibration(bool standalone)
+        {
+            foreach (Text label in lessonLabels)
+                label.transform.parent.gameObject.SetActive(!standalone);
         }
 
     }

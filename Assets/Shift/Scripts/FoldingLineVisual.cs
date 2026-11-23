@@ -5,14 +5,20 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class FoldingLineVisual : MonoBehaviour
     {
+        private const float StampContact = 0.21f;
+        private const float SwipeContact = 0.20f;
+
         [Header("상자와 컨베이어")]
-        [SerializeField, Tooltip("상자 본체입니다. 씬에서 지정한 위치가 대기 화면에 사용됩니다.")]
+        [SerializeField, Tooltip("날개와 발도장을 포함해 함께 움직이는 상자입니다.")]
         private Transform box;
 
-        [SerializeField, Tooltip("상자가 이동을 시작하는 위치입니다.")]
+        [SerializeField, Tooltip("상자가 멈춰서 접기와 도장을 하는 작업 위치입니다.")]
+        private Transform workPosition;
+
+        [SerializeField, Tooltip("다음 상자가 날아오기 시작하는 화면 오른쪽 위치입니다.")]
         private Transform boxEntry;
 
-        [SerializeField, Tooltip("상자가 컨베이어를 빠져나가는 위치입니다.")]
+        [SerializeField, Tooltip("쳐낸 상자가 사라지는 화면 왼쪽 위치입니다.")]
         private Transform boxExit;
 
         [SerializeField, Tooltip("왼쪽 날개 회전축입니다. 닫힌 자세가 되도록 날개 메시를 피벗 안쪽에 배치합니다.")]
@@ -21,17 +27,27 @@ namespace Shift
         [SerializeField, Tooltip("오른쪽 날개 회전축입니다.")]
         private Transform rightHinge;
 
-        [SerializeField, Tooltip("누르고 있는 동안 앞에서 뒤로 길어지는 테이프입니다.")]
-        private Transform tape;
-
-        [SerializeField, Tooltip("컨베이어 위에서 일정 간격으로 반복되는 가로 줄의 부모 오브젝트입니다.")]
-        private Transform slats;
-
-        [SerializeField, Min(0.01f), Tooltip("벨트 줄 사이의 씬 단위 간격입니다.")]
-        private float slatSpacing = 0.58f;
-
         [SerializeField, Range(90, 180), Tooltip("열린 날개의 각도입니다. 180도에 가까울수록 좌우로 넓게 펼쳐집니다.")]
         private float openAngle = 145f;
+
+        [Header("발도장과 쳐내기")]
+        [SerializeField, Tooltip("3박에 내리찍는 앞발입니다. 씬에 놓인 위치가 상자에 닿는 자세입니다.")]
+        private Transform stampPaw;
+
+        [SerializeField, Tooltip("4박에 상자를 오른쪽에서 왼쪽으로 쳐내는 앞발입니다. 씬에 놓인 위치가 상자에 닿는 자세입니다.")]
+        private Transform swipePaw;
+
+        [SerializeField, Tooltip("상자에 남아 상자와 함께 이동하는 발도장입니다.")]
+        private Transform pawPrint;
+
+        [SerializeField, Min(0.01f), Tooltip("앞발이 내려와 도장을 찍고 올라가는 시간입니다. 단위는 초입니다.")]
+        private float stampSeconds = 0.28f;
+
+        [SerializeField, Min(0.01f), Tooltip("상자를 쳐서 왼쪽으로 보내는 최대 시간입니다. 다음 박자에 맞춰 줄어듭니다. 단위는 초입니다.")]
+        private float swipeSeconds = 0.22f;
+
+        [SerializeField, Min(0.01f), Tooltip("다음 상자가 오른쪽에서 작업 위치까지 날아오는 최대 시간입니다. 단위는 초입니다.")]
+        private float arrivalSeconds = 0.29f;
 
         [Header("판정 연출")]
         [SerializeField, Tooltip("판정 실패 시 색이 바뀌는 왼쪽 날개 메시입니다.")]
@@ -40,13 +56,10 @@ namespace Shift
         [SerializeField, Tooltip("판정 실패 시 색이 바뀌는 오른쪽 날개 메시입니다.")]
         private MeshRenderer rightFlap;
 
-        [SerializeField, Tooltip("테이프의 색을 표시하는 메시입니다.")]
-        private MeshRenderer tapeSurface;
-
         [SerializeField, Tooltip("최근 상자의 납품 결과를 색으로 표시하는 작업대 신호등입니다.")]
         private MeshRenderer signal;
 
-        [SerializeField, Tooltip("실패한 날개나 테이프, 반려 신호등에 쓰는 색입니다.")]
+        [SerializeField, Tooltip("실패한 날개와 반려 신호등에 쓰는 색입니다.")]
         private Color failureColor = new Color(0.95f, 0.32f, 0.28f);
 
         [SerializeField, Tooltip("납품 신호등에 쓰는 색입니다.")]
@@ -54,38 +67,100 @@ namespace Shift
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private MaterialPropertyBlock tint;
-        private Vector3 previewPosition;
-        private Vector3 slatStart;
-        private Vector3 tapeScale;
-        private Quaternion previewRotation;
+        private Vector3 stampPawContact, swipePawContact;
+        private Vector3 swipePawScale, printScale;
 
         internal bool InitializeDisplay()
         {
-            if (box == null || boxEntry == null || boxExit == null || leftHinge == null || rightHinge == null
-                || tape == null || slats == null || leftFlap == null || rightFlap == null || tapeSurface == null || signal == null)
+            if (box == null || workPosition == null || boxEntry == null || boxExit == null || leftHinge == null || rightHinge == null
+                || stampPaw == null || swipePaw == null || pawPrint == null || leftFlap == null || rightFlap == null || signal == null)
             {
-                Debug.LogError("상자, 날개, 테이프와 컨베이어의 씬 참조를 확인해 주세요.", this);
+                Debug.LogError("Gameplay 씬의 상자, 작업 위치, 앞발과 도장 연결을 확인해 주세요.", this);
                 return false;
             }
 
-            previewPosition = box.position;
-            previewRotation = box.rotation;
-            tapeScale = tape.localScale;
-            slatStart = slats.localPosition;
+            stampPawContact = stampPaw.localPosition;
+            swipePawContact = swipePaw.localPosition;
+            swipePawScale = swipePaw.localScale;
+            printScale = pawPrint.localScale;
             tint = new MaterialPropertyBlock();
+            SetVisible(stampPaw, false);
+            SetVisible(swipePaw, false);
+            SetVisible(pawPrint, false);
             return true;
         }
 
-        internal void Present(BoxFoldingRun run, int boxIndex, double time, bool preview)
-        {
-            float progress = preview ? 0f : run.BoxProgress(boxIndex, time);
-            Vector3 position = preview ? previewPosition : Vector3.Lerp(boxEntry.position, boxExit.position, progress);
-            float reject = run.ResultAt(boxIndex) == BoxResult.Rejected ? Mathf.InverseLerp(0.83f, 1f, progress) : 0f;
-            position.y += Mathf.Sin(reject * Mathf.PI) * 0.42f;
-            box.SetPositionAndRotation(position, previewRotation * Quaternion.Euler(0, 0, 28f * reject));
+        internal bool HasDeparted(BoxFoldingRun run, int boxIndex, double time, double offsetSeconds) =>
+            time >= TransferAfter(run, boxIndex, offsetSeconds).OffscreenAt;
 
-            float beltShift = preview ? 0f : Mathf.Repeat((float)time * 1.65f, Mathf.Max(0.01f, slatSpacing));
-            slats.localPosition = slatStart - Vector3.right * beltShift;
+        internal void Present(BoxFoldingRun run, int boxCount, double time, double offsetSeconds)
+        {
+            int beat = run.NearestBeat(time - offsetSeconds);
+            int boxIndex = Mathf.Clamp(beat / BoxFoldingRun.BeatsPerBox, 0, boxCount - 1);
+            if (boxIndex > 0 && !HasDeparted(run, boxIndex - 1, time, offsetSeconds))
+                boxIndex--;
+
+            var transfer = TransferAfter(run, boxIndex, offsetSeconds);
+            if (time >= transfer.OffscreenAt && boxIndex + 1 < boxCount)
+            {
+                boxIndex++;
+                transfer = TransferAfter(run, boxIndex, offsetSeconds);
+            }
+
+            bool visible = time < transfer.OffscreenAt;
+            SetVisible(box, visible);
+            if (visible)
+            {
+                float arrival = 1f;
+                if (boxIndex > 0)
+                {
+                    var previous = TransferAfter(run, boxIndex - 1, offsetSeconds);
+                    arrival = Progress(time, previous.OffscreenAt, previous.ReadyAt);
+                }
+                float departure = Progress(time, transfer.SwipeAt, transfer.OffscreenAt);
+                PresentBox(run, boxIndex, time, arrival, departure);
+            }
+            else
+            {
+                SetVisible(stampPaw, false);
+                SetVisible(swipePaw, false);
+            }
+
+            int completed = run.Delivered + run.Rejected;
+            SetTint(signal, completed == 0 ? null
+                : run.ResultAt(completed - 1) == BoxResult.Rejected ? failureColor : successColor);
+        }
+
+        private (double SwipeAt, double OffscreenAt, double ReadyAt) TransferAfter(BoxFoldingRun run, int boxIndex, double offsetSeconds)
+        {
+            const int lastStep = BoxFoldingRun.BeatsPerBox - 1;
+            int beat = boxIndex * BoxFoldingRun.BeatsPerBox + lastStep;
+            FoldingBeat release = run.BeatAt(boxIndex, lastStep);
+            double swipeAt = release.HasInput ? release.InputTime : run.BeatDeadline(beat) + offsetSeconds;
+            float total = swipeSeconds + arrivalSeconds;
+            float available = (float)(run.TimeAt(beat + 1) + offsetSeconds - swipeAt) * 0.94f;
+            float duration = Mathf.Clamp(available, 0.01f, total);
+            return (swipeAt, swipeAt + duration * (swipeSeconds / total), swipeAt + duration);
+        }
+
+        private void PresentBox(BoxFoldingRun run, int boxIndex, double time, float arrival, float departure)
+        {
+            Vector3 position = workPosition.position;
+            Quaternion rotation = workPosition.rotation;
+            if (departure >= SwipeContact)
+            {
+                float flight = Mathf.InverseLerp(SwipeContact, 1f, departure);
+                position = Vector3.Lerp(position, boxExit.position, EaseOut(flight));
+                position.y += Mathf.Sin(flight * Mathf.PI) * 0.36f;
+                rotation *= Quaternion.Euler(0f, -16f * flight, 27f * flight);
+            }
+            else if (arrival < 1f)
+            {
+                position = Vector3.Lerp(boxEntry.position, position, EaseOut(arrival));
+                position.y += Mathf.Sin(arrival * Mathf.PI) * 0.29f;
+                rotation *= Quaternion.Euler(0f, 12f * (1f - arrival), 16f * (1f - arrival));
+            }
+            box.SetPositionAndRotation(position, rotation);
 
             BoxPattern pattern = run.PatternAt(boxIndex);
             FoldingBeat left = run.BeatAt(boxIndex, pattern == BoxPattern.LeftOpen ? 1 : 0);
@@ -93,28 +168,48 @@ namespace Shift
             UpdateFlap(leftHinge, leftFlap, left, pattern is BoxPattern.BothOpen or BoxPattern.LeftOpen, openAngle, time);
             UpdateFlap(rightHinge, rightFlap, right, pattern is BoxPattern.BothOpen or BoxPattern.RightOpen, -openAngle, time);
 
-            FoldingBeat press = run.BeatAt(boxIndex, 2);
-            FoldingBeat release = run.BeatAt(boxIndex, 3);
-            float length = release.HasInput ? 1f : 0f;
-            if (press.HasInput && !release.HasInput)
-            {
-                int beat = boxIndex * BoxFoldingRun.BeatsPerBox + 2;
-                float hold = Mathf.Clamp01((float)((time - press.InputTime) / run.BeatLengthAt(beat)));
-                length = Mathf.Lerp(0.1f, 0.85f, hold);
-            }
+            PresentStamp(run.BeatAt(boxIndex, 2), time, departure > 0f);
+            PresentSwipe(departure, run.BeatAt(boxIndex, 3).HasInput);
+        }
 
-            tape.localScale = new Vector3(tapeScale.x, tapeScale.y, tapeScale.z * length);
-            SetTint(tapeSurface, Failed(press) || Failed(release) ? failureColor : null);
+        private void PresentStamp(FoldingBeat press, double time, bool departing)
+        {
+            bool pressed = press.HasInput && time >= press.InputTime;
+            float progress = Progress(time, press.InputTime, press.InputTime + stampSeconds);
+            bool landed = pressed && (progress >= StampContact || departing);
+            SetVisible(pawPrint, landed);
+            if (landed)
+                pawPrint.localScale = printScale * Mathf.SmoothStep(1.23f, 1f, Mathf.InverseLerp(StampContact, 0.58f, progress));
 
-            int completed = run.Delivered + run.Rejected;
-            if (completed == 0)
-            {
-                SetTint(signal, null);
+            bool showPaw = pressed && !departing && progress < 1f;
+            SetVisible(stampPaw, showPaw);
+            if (!showPaw)
                 return;
-            }
 
-            BoxResult outcome = run.ResultAt(completed - 1);
-            SetTint(signal, outcome == BoxResult.Rejected ? failureColor : successColor);
+            float lift = progress < StampContact
+                ? Mathf.SmoothStep(1f, 0f, progress / StampContact)
+                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.41f, 1f, progress));
+            stampPaw.localPosition = stampPawContact + new Vector3(0f, 1.2f, -0.20f) * lift;
+        }
+
+        private void PresentSwipe(float departure, bool hasInput)
+        {
+            bool swiping = hasInput && departure > 0f;
+            SetVisible(swipePaw, swiping);
+            if (!swiping)
+                return;
+
+            if (departure < SwipeContact)
+            {
+                swipePaw.localPosition = swipePawContact + Vector3.right * Mathf.SmoothStep(1.7f, 0f, departure / SwipeContact);
+                swipePaw.localScale = swipePawScale * Mathf.SmoothStep(0.4f, 1f, departure / SwipeContact);
+            }
+            else
+            {
+                float follow = Mathf.InverseLerp(SwipeContact, 1f, departure);
+                swipePaw.localPosition = swipePawContact + new Vector3(-1.45f, 0.34f, -0.14f) * EaseOut(follow);
+                swipePaw.localScale = swipePawScale * Mathf.SmoothStep(1f, 0.10f, Mathf.InverseLerp(0.35f, 1f, follow));
+            }
         }
 
         private void UpdateFlap(Transform hinge, MeshRenderer surface, FoldingBeat beat, bool startsOpen, float angle, double time)
@@ -128,6 +223,15 @@ namespace Shift
         }
 
         private static bool Failed(FoldingBeat beat) => beat.HasInput && !beat.Passed;
+
+        private static float Progress(double time, double start, double end) => Mathf.Clamp01((float)((time - start) / (end - start)));
+        private static float EaseOut(float progress) => 1f - (1f - progress) * (1f - progress);
+
+        private static void SetVisible(Transform element, bool visible)
+        {
+            if (element.gameObject.activeSelf != visible)
+                element.gameObject.SetActive(visible);
+        }
 
         private void SetTint(MeshRenderer surface, Color? color)
         {

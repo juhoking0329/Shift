@@ -32,11 +32,11 @@ namespace Shift
         [SerializeField, Min(0.05f), Tooltip("타이틀을 눌렀을 때 줄어들며 위로 올라가는 시간입니다. 단위는 초입니다.")]
         private float logoSlideSeconds = 0.92f;
         [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 첫 버튼이 나오기까지의 시간입니다. 단위는 초입니다.")]
-        private float firstButtonDelay = 0.30f;
+        private float firstButtonDelay = 0.24f;
         [SerializeField, Min(0f), Tooltip("앞 버튼이 출발한 뒤 다음 버튼이 출발하기까지의 시간입니다. 단위는 초입니다.")]
-        private float buttonStagger = 0.18f;
+        private float buttonStagger = 0.144f;
         [SerializeField, Min(0.05f), Tooltip("각 버튼이 타이틀 뒤에서 자기 위치까지 나오는 시간입니다. 단위는 초입니다.")]
-        private float buttonTravelSeconds = 0.60f;
+        private float buttonTravelSeconds = 0.48f;
 
         private Vector2 menuLogoPosition;
         private Vector3 logoScale, layoutScale;

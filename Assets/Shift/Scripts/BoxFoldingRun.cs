@@ -16,8 +16,8 @@ namespace Shift
         Rest,
         FoldLeft,
         FoldRight,
-        TapePress,
-        TapeRelease
+        StampPress,
+        SwipeRelease
     }
 
     internal enum BoxResult
@@ -99,8 +99,8 @@ namespace Shift
                     BoxPattern.LeftOpen => FoldingAction.FoldLeft,
                     _ => FoldingAction.Rest
                 });
-                beats[start + 2] = new FoldingBeat(FoldingAction.TapePress);
-                beats[start + 3] = new FoldingBeat(FoldingAction.TapeRelease);
+                beats[start + 2] = new FoldingBeat(FoldingAction.StampPress);
+                beats[start + 3] = new FoldingBeat(FoldingAction.SwipeRelease);
             }
         }
 
@@ -124,6 +124,7 @@ namespace Shift
         public int SampleAt(int beat) => beat < 0 ? beatSamples[0] + beat * countInStride : beatSamples[beat];
         public double TimeAt(int beat) => (double)SampleAt(beat) / SampleRate;
         public double BeatLengthAt(int beat) => TimeAt(beat + 1) - TimeAt(beat);
+        public double BeatDeadline(int beat) => Math.Min(TimeAt(beat) + judgement.RecognitionWindowMs / 1000d, Midpoint(beat));
 
         public int CountInNumber(double time)
         {
@@ -182,9 +183,7 @@ namespace Shift
         public void Advance(double time)
         {
             // Assign each input to one beat, including when a large window overlaps the next beat.
-            double closingWindow = judgement.RecognitionWindowMs / 1000d;
-            while (nextBeatToClose < beats.Length
-                && time > Math.Min(TimeAt(nextBeatToClose) + closingWindow, Midpoint(nextBeatToClose)))
+            while (nextBeatToClose < beats.Length && time > BeatDeadline(nextBeatToClose))
             {
                 ref FoldingBeat beat = ref beats[nextBeatToClose];
                 if (!beat.Resolved && beat.Action != FoldingAction.Rest)

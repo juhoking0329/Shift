@@ -209,7 +209,7 @@ MonoBehaviour:
   - label: {fileID: 2142000456}
     key: settings.currentkey
   - label: {fileID: 2142000460}
-    key: settings.tape
+    key: settings.stamp
   - label: {fileID: 2142000506}
     key: paper.hand.right
   - label: {fileID: 2142000512}
@@ -9714,7 +9714,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "테이프"
+  m_Text: "발도장·쳐내기"
 --- !u!1 &2142000461
 GameObject:
   m_ObjectHideFlags: 0
