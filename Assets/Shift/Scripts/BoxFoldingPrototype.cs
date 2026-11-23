@@ -117,6 +117,7 @@ namespace Shift
         private double origin, previousTime, frozenTime, resumeAt;
         private bool audioPaused;
         private Coroutine transition;
+        private bool returningToStages;
         private string settingsNotice;
         private readonly double?[] calibrationOffsets = new double?[CalibrationTaps];
         private int calibrationCount;
@@ -285,6 +286,7 @@ namespace Shift
             if (transition != null)
                 StopCoroutine(transition);
             transition = null;
+            returningToStages = false;
             tutorialExitOpenedAt = null;
             menu.ShowTutorialExit(false);
             rebindSlot = -1;
@@ -308,7 +310,7 @@ namespace Shift
 
         private void Update()
         {
-            if (!ready)
+            if (!ready || returningToStages)
                 return;
 
             double now = AudioSettings.dspTime;
@@ -324,10 +326,8 @@ namespace Shift
             if ((mode == FoldingMode.StageLoading || (mode == FoldingMode.Results && !IsTutorial))
                 && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (transition != null)
-                    StopCoroutine(transition);
-                transition = null;
-                OpenStages();
+                ReturnToStages();
+                return;
             }
             else if (mode == FoldingMode.StageLoading)
             {
@@ -438,7 +438,7 @@ namespace Shift
                     }
                     break;
                 case FoldingMode.Paused:
-                    if (back) OpenStages();
+                    if (back) ReturnToStages();
                     else if (escape || confirm)
                     {
                         resumeAt = now + 3;
@@ -446,14 +446,14 @@ namespace Shift
                     }
                     break;
                 case FoldingMode.Resuming:
-                    if (back) OpenStages();
+                    if (back) ReturnToStages();
                     else if (escape) SetMode(FoldingMode.Paused);
                     break;
                 case FoldingMode.Results:
                     if (escape || back)
                     {
                         if (IsTutorial) LeaveTutorial();
-                        else OpenStages();
+                        else ReturnToStages();
                     }
                     else if (!IsTutorial && Cleared && keyboard.nKey.wasPressedThisFrame)
                     {
@@ -466,8 +466,9 @@ namespace Shift
                     }
                     else if (confirm)
                     {
-                        if (IsTutorial) QueueTutorialRound(retry: true);
-                        else QueueRound(activeStage);
+                        if (!IsTutorial) QueueRound(activeStage);
+                        else if (FoldingLesson && Cleared) QueueTutorialRound(nextLesson: true);
+                        else QueueTutorialRound(retry: true);
                     }
                     break;
             }
@@ -526,6 +527,17 @@ namespace Shift
         {
             if (transition != null) return;
             ShowStages();
+        }
+
+        private void ReturnToStages()
+        {
+            if (transition != null) StopCoroutine(transition);
+            returningToStages = true;
+            transition = StartCoroutine(FadeToScreen(() =>
+            {
+                ShowStages();
+                returningToStages = false;
+            }));
         }
 
         private void ShowStages()
@@ -683,7 +695,10 @@ namespace Shift
         private void ShowSettingsTab()
         {
             settings.ShowSettingsTab(settingsTab);
-            StopAudio();
+            if (settingsTab == RhythmSettingsTab.Timing)
+                StopAudio();
+            else if (settingsBeatSeconds > 0)
+                StopMetronome();
             RefreshSettings();
             if (settingsTab != RhythmSettingsTab.Timing)
             {
@@ -1141,8 +1156,6 @@ namespace Shift
         {
             frozenTime = previousTime;
             StopAudio();
-            if (FoldingLesson && Cleared && QueueTutorialRound(nextLesson: true))
-                return;
             if (IsTutorial)
             {
                 if (!FoldingLesson && Cleared) RhythmProgress.FinishTutorial(true);
@@ -1254,8 +1267,16 @@ namespace Shift
                     break;
                 case FoldingMode.Results:
                     string detail = Words.Get("lesson.streak", run.DeliveryStreak, FoldingLesson ? 1 : TutorialGoal);
-                    roundPanel.Present(mode, Words.Get(Cleared ? "lesson.complete" : "result.fail"), detail,
-                        Words.Get(replayFromSettings ? "result.settingskeys" : "result.keys"));
+                    if (FoldingLesson && Cleared)
+                    {
+                        roundPanel.Present(mode, Words.Get("lesson.fold.complete"), detail,
+                            Words.Get(replayFromSettings ? "lesson.fold.next.settings" : "lesson.fold.next.stages"));
+                    }
+                    else
+                    {
+                        roundPanel.Present(mode, Words.Get(Cleared ? "lesson.complete" : "result.fail"), detail,
+                            Words.Get(replayFromSettings ? "result.settingskeys" : "result.keys"));
+                    }
                     break;
             }
         }
@@ -1319,14 +1340,19 @@ namespace Shift
         {
             if (paperEffects != null)
                 paperEffects.Stop();
-            metronome.Stop();
-            metronome.loop = false;
+            StopMetronome();
             musicSource.Stop();
-            metronome.clip = null;
             musicSource.clip = null;
             if (clickTrack != null) Destroy(clickTrack);
             if (roundMusic != null) Destroy(roundMusic);
             clickTrack = roundMusic = null;
+        }
+
+        private void StopMetronome()
+        {
+            metronome.Stop();
+            metronome.loop = false;
+            metronome.clip = null;
             settingsBeatSeconds = 0;
         }
     }

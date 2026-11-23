@@ -41,6 +41,10 @@ namespace Shift
         private GameObject liveLesson;
         [SerializeField] private Text liveLessonTitle;
         [SerializeField] private Button liveSkip;
+        [SerializeField, Tooltip("연속 납품 안내에서 상자 개수 문구를 둘러싸는 타원입니다.")]
+        private RectTransform deliveryHighlight;
+        [SerializeField, Min(0f), Tooltip("글자 양옆과 타원 사이의 여백입니다. 단위는 UI 좌표입니다.")]
+        private float deliveryHighlightPadding = 11f;
 
         [SerializeField, Tooltip("상자 진행 중 화면 일부를 가리는 작업반장 말풍선입니다.")]
         private GameObject foremanBubble;
@@ -147,8 +151,40 @@ namespace Shift
         internal void ShowLiveLesson(bool visible, int step)
         {
             SetVisible(liveLesson, visible);
-            if (visible)
-                liveLessonTitle.text = words.Get($"lesson.{step}.title");
+            if (!visible) return;
+
+            liveLessonTitle.text = words.Get($"lesson.{step}.title");
+            if (deliveryHighlight != null)
+                SetVisible(deliveryHighlight.gameObject, step == 2 && LayoutDeliveryHighlight());
+        }
+
+        private bool LayoutDeliveryHighlight()
+        {
+            string title = liveLessonTitle.text;
+            string phrase = words.Get("lesson.streak.highlight");
+            int start = title.IndexOf(phrase, StringComparison.Ordinal);
+            if (phrase.Length == 0 || start < 0) return false;
+
+            RectTransform label = liveLessonTitle.rectTransform;
+            TextGenerator generator = liveLessonTitle.cachedTextGenerator;
+            int end = start + phrase.Length - 1;
+            if (!generator.Populate(title, liveLessonTitle.GetGenerationSettings(label.rect.size))
+                || end >= generator.characters.Count) return false;
+
+            UICharInfo first = generator.characters[start];
+            UICharInfo last = generator.characters[end];
+            float unitsPerPixel = 1f / liveLessonTitle.pixelsPerUnit;
+            float left = first.cursorPos.x * unitsPerPixel;
+            float right = (last.cursorPos.x + last.charWidth) * unitsPerPixel;
+            if (right <= left) return false;
+
+            float centerX = (left + right) * 0.5f;
+            float localX = deliveryHighlight.parent.InverseTransformPoint(label.TransformPoint(Vector3.right * centerX)).x;
+            Vector3 position = deliveryHighlight.localPosition;
+            position.x = localX;
+            deliveryHighlight.localPosition = position;
+            deliveryHighlight.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, right - left + 2f * deliveryHighlightPadding);
+            return true;
         }
 
         private static void SetVisible(GameObject element, bool visible)

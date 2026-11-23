@@ -77,6 +77,10 @@ lesson.0.body	준비 박자 4번이 지나면 클릭에 맞춰 SPACE를 눌러�
 lesson.1.title	하나, 둘은 접고!	Fold on one and two!	1、2拍目で折ろう！	第 1、2 拍折箱盖！
 lesson.fold.body	1박에 {0}, 2박에 {1}로 상자를 접어요.\n3박에 {2}를 눌러 발도장을 찍고, 4박에 떼서 상자를 쳐내요.	Fold with {0} on beat 1 and {1} on beat 2.\nPress {2} on beat 3 to stamp, then release it on beat 4 to swipe the box left.	1拍目に{0}、2拍目に{1}で箱を折ろう。\n3拍目に{2}を押して肉球のスタンプを押し、4拍目に離して箱を左へはじこう。	第 1 拍按 {0}、第 2 拍按 {1} 折好箱盖。\n第 3 拍按下 {2} 盖爪印，第 4 拍松开，把箱子向左拍出。
 lesson.2.title	상자 3개를 연속으로 납품해요	Deliver three boxes in a row	箱を3個続けて納品しよう	连续交货 3 箱
+lesson.streak.highlight	상자 3개	three boxes	箱を3個	3 箱
+lesson.fold.complete	상자 접기 완료	Box folding complete	箱折り完了	折箱练习完成
+lesson.fold.next.stages	Enter / Space 다음 단계     Backspace 스테이지 선택	Enter / Space Next lesson     Backspace Stage select	Enter / Space 次のレッスン     Backspace ステージ選択	Enter / Space 下一步     Backspace 选择关卡
+lesson.fold.next.settings	Enter / Space 다음 단계     Esc 설정으로 돌아가기	Enter / Space Next lesson     Esc Back to settings	Enter / Space 次のレッスン     Esc 設定に戻る	Enter / Space 下一步     Esc 返回设置
 lesson.2.body	한 상자에 실패가 1번까지면 납품할 수 있어요.\n실패가 2번 이상이면 반려되고 연속 기록이 끊깁니다.	A box can be delivered with one timing error or less.\nTwo or more timing errors reject the box and reset the streak.	入力ミスが1回までなら納品できます。\n2回以上ミスすると箱が差し戻され、連続記録が途切れます。	每个箱子最多允许失误 1 次。\n失误达到 2 次就会被退回，连续记录也会中断。
 lesson.practice	연습 시작	Start practice	練習開始	开始练习
 lesson.skip	ESC 중단	ESC Quit tutorial	ESC チュートリアル中断	ESC 退出教程
