@@ -71,6 +71,12 @@ namespace Shift
         private float clickVolume = 0.55f;
         [SerializeField, Tooltip("메트로놈과 별도로 배경 음악을 재생합니다.")]
         private AudioSource musicSource;
+        [SerializeField, Tooltip("접기, 발도장, 발송과 결과 효과음을 재생하는 전용 출력입니다.")]
+        private AudioSource paperEffects;
+        [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장과 발송 효과음입니다.")]
+        private AudioClip foldLeftSound, foldRightSound, stampSound, sendSound;
+        [SerializeField, Tooltip("납품, 반려와 종이 버튼 선택 효과음입니다.")]
+        private AudioClip acceptedSound, rejectedSound, selectSound;
         [SerializeField, Tooltip("완벽·성공·입력 인식 범위를 밀리초로 설정합니다.")]
         private JudgementSettings judgement;
         [SerializeField, Tooltip("좌우 접기와 테이프 누르기·떼기를 정의합니다.")]
@@ -352,7 +358,16 @@ namespace Shift
 
             if (transition == null && mode == FoldingMode.Playing)
             {
+                int completedBefore = run.Delivered + run.Rejected;
                 run.Advance(previousTime - options.TimingOffset / 1000d);
+                int completed = run.Delivered + run.Rejected;
+                if (completed > completedBefore)
+                {
+                    if (run.ResultAt(completed - 1) == BoxResult.Rejected)
+                        PlayPaperSound(rejectedSound, 0.58f);
+                    else if (run.DeliveryStreak == 1 || run.DeliveryStreak % 4 == 0)
+                        PlayPaperSound(acceptedSound, 0.64f);
+                }
                 previousTime = now - origin;
                 bool allBoxesFinished = previousTime >= run.EndTime && run.Delivered + run.Rejected == run.TotalBoxes;
                 if ((allBoxesFinished || IsTutorial && Cleared) && view.HasFinishedShowing(run, previousTime))
@@ -503,6 +518,7 @@ namespace Shift
         internal void StartFromTitle()
         {
             if (mode != FoldingMode.Title || transition != null) return;
+            PlayPaperSound(selectSound, 0.66f);
             transition = StartCoroutine(FadeToScreen(ShowStages));
         }
 
@@ -652,6 +668,7 @@ namespace Shift
             settingsTab = RhythmSettingsTab.Timing;
             SetMode(FoldingMode.Settings);
             ShowSettingsTab();
+            PlayPaperSound(selectSound, 0.66f);
         }
 
         internal void SelectSettingsTab(RhythmSettingsTab tab)
@@ -1143,15 +1160,29 @@ namespace Shift
             PrepareStageBox(resultsBox, activeStage);
             SetMode(FoldingMode.Results);
             yield return resultsBox.WriteInformation();
-            yield return resultsBox.ShowReceipt(Words, run);
+            yield return resultsBox.ShowReceipt(Words, run, () =>
+            {
+                PlayPaperSound(stampSound, 0.82f);
+                PlayPaperSound(run.Cleared ? acceptedSound : rejectedSound, 0.52f);
+            });
             transition = null;
         }
 
         private void HandleFoldingInput(InputAction.CallbackContext context)
         {
             if (mode != FoldingMode.Playing || transition != null || tutorialExitOpenedAt.HasValue || !context.performed) return;
-            if (Enum.TryParse(context.action.name, out FoldingAction action))
-                run.RecordInput(action, SongTime(context.time), options.TimingOffset);
+            if (!Enum.TryParse(context.action.name, out FoldingAction action)
+                || !run.RecordInput(action, SongTime(context.time), options.TimingOffset)) return;
+
+            AudioClip clip = action switch
+            {
+                FoldingAction.FoldLeft => foldLeftSound,
+                FoldingAction.FoldRight => foldRightSound,
+                FoldingAction.StampPress => stampSound,
+                FoldingAction.SwipeRelease => sendSound,
+                _ => null
+            };
+            PlayPaperSound(clip, 0.92f);
         }
 
         private void HandleCalibrationInput(InputAction.CallbackContext context)
@@ -1216,14 +1247,14 @@ namespace Shift
             switch (mode)
             {
                 case FoldingMode.Paused:
-                    roundPanel.Present(Words.Get("pause.title"), Words.Get("pause.body"), Words.Get("pause.keys"));
+                    roundPanel.Present(mode, Words.Get("pause.title"), Words.Get("pause.body"), Words.Get("pause.keys"));
                     break;
                 case FoldingMode.Resuming:
-                    roundPanel.Present(Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), "", Words.Get("resume.keys"));
+                    roundPanel.Present(mode, Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), "", Words.Get("resume.keys"));
                     break;
                 case FoldingMode.Results:
                     string detail = Words.Get("lesson.streak", run.DeliveryStreak, FoldingLesson ? 1 : TutorialGoal);
-                    roundPanel.Present(Words.Get(Cleared ? "lesson.complete" : "result.fail"), detail,
+                    roundPanel.Present(mode, Words.Get(Cleared ? "lesson.complete" : "result.fail"), detail,
                         Words.Get(replayFromSettings ? "result.settingskeys" : "result.keys"));
                     break;
             }
@@ -1269,15 +1300,25 @@ namespace Shift
             musicSource.Play();
         }
 
+        private void PlayPaperSound(AudioClip sound, float gain)
+        {
+            if (paperEffects != null && sound != null)
+                paperEffects.PlayOneShot(sound, gain);
+        }
+
         private void ApplyVolume(RhythmOptions source)
         {
             float master = source.Muted(0) ? 0f : source.Master / 100f;
             metronome.volume = source.Muted(2) ? 0f : master * source.Effects / 100f * clickVolume;
             musicSource.volume = source.Muted(1) ? 0f : master * source.Music / 100f;
+            if (paperEffects != null)
+                paperEffects.volume = source.Muted(2) ? 0f : master * source.Effects / 100f;
         }
 
         private void StopAudio()
         {
+            if (paperEffects != null)
+                paperEffects.Stop();
             metronome.Stop();
             metronome.loop = false;
             musicSource.Stop();

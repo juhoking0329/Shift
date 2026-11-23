@@ -5,8 +5,18 @@ namespace Shift
     internal static class RhythmMusic
     {
         public const float MenuBeatSeconds = 0.6f;
-        // Two simple chord shapes keep the generated music subordinate to the click track.
-        private static readonly float[] Notes = { 130.81f, 164.81f, 196f, 220f, 110f, 130.81f, 164.81f, 196f };
+        private static WorkshopBand band;
+        private static int bandRate;
+
+        private static WorkshopBand Instruments(int rate)
+        {
+            if (band == null || rate != bandRate)
+            {
+                band = new WorkshopBand(rate);
+                bandRate = rate;
+            }
+            return band;
+        }
 
         public static AudioClip Track(BoxFoldingRun run, bool click)
         {
@@ -19,8 +29,7 @@ namespace Shift
                 if (click)
                     AddTone(samples, start, length, run.SampleRate, accent ? 1175f : 784f, 0.65f, 85f, 0.055f);
                 else if (beat >= 0)
-                    AddTone(samples, start, length, run.SampleRate, Notes[beat % Notes.Length],
-                        accent ? 0.24f : 0.17f, 7f, 0.34f);
+                    Instruments(run.SampleRate).WriteBeat(samples, start, length, beat, false);
             }
 
             return Create(click ? "Rhythm Machine Metronome" : "Rhythm Machine Work Loop", run.SampleRate, samples);
@@ -29,9 +38,10 @@ namespace Shift
         public static AudioClip Menu(int rate)
         {
             int stride = Mathf.RoundToInt(rate * MenuBeatSeconds);
-            float[] samples = new float[stride * Notes.Length];
-            for (int i = 0; i < Notes.Length; i++)
-                AddTone(samples, i * stride, stride, rate, Notes[i], 0.18f, 6f, 0.42f);
+            const int beats = 16;
+            float[] samples = new float[stride * beats];
+            for (int i = 0; i < beats; i++)
+                Instruments(rate).WriteBeat(samples, i * stride, stride, i, true);
             return Create("Rhythm Machine Menu Loop", rate, samples);
         }
 

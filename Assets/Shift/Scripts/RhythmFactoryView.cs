@@ -33,6 +33,8 @@ namespace Shift
 
         private RhythmFactoryStage[] stages;
         private Vector2 playerStart, routeStart;
+        private Vector3 playerScale;
+        private Quaternion playerRotation;
         private int focusedStage;
 
         internal string PlayerName(RhythmWords words) =>
@@ -45,6 +47,8 @@ namespace Shift
                 return false;
 
             playerStart = player.anchoredPosition;
+            playerScale = player.localScale;
+            playerRotation = player.localRotation;
             routeStart = route.anchoredPosition;
             tutorial.onClick.AddListener(() => openTutorial());
 
@@ -135,6 +139,8 @@ namespace Shift
         internal void ResetPlayer()
         {
             player.anchoredPosition = playerStart;
+            player.localRotation = playerRotation;
+            player.localScale = playerScale;
             playerVisibility.alpha = 1f;
             route.anchoredPosition = routeStart;
         }
@@ -158,15 +164,24 @@ namespace Shift
         private IEnumerator WalkTo(Vector2 target, float? duration = null, Action<float> onProgress = null)
         {
             Vector2 start = player.anchoredPosition;
-            float seconds = duration ?? Vector2.Distance(start, target) / walkSpeed;
+            float distance = Vector2.Distance(start, target);
+            float seconds = duration ?? distance / walkSpeed;
+            float strides = Mathf.Max(1f, Mathf.Round(distance / 75f));
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
                 float progress = elapsed / seconds;
-                player.anchoredPosition = Vector2.Lerp(start, target, progress);
+                float stride = progress * strides * Mathf.PI;
+                float lift = Mathf.Abs(Mathf.Sin(stride));
+                float travel = Mathf.SmoothStep(0f, 1f, progress);
+                player.anchoredPosition = Vector2.Lerp(start, target, travel) + Vector2.up * (13f * lift);
+                player.localRotation = playerRotation * Quaternion.AngleAxis(Mathf.Sin(stride * 2f) * 6f, Vector3.forward);
+                player.localScale = Vector3.Scale(playerScale, new Vector3(1f - 0.035f * lift, 1f + 0.045f * lift, 1f));
                 onProgress?.Invoke(progress);
                 yield return null;
             }
             player.anchoredPosition = target;
+            player.localRotation = playerRotation;
+            player.localScale = playerScale;
             onProgress?.Invoke(1f);
         }
     }

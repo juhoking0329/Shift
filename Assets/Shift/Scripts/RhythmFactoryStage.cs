@@ -29,7 +29,7 @@ namespace Shift
         {
             incomingPath.SetActive(index > 1);
             number.text = index.ToString();
-            title.text = words.Get("paper.stage", index);
+            title.text = words.GetOrDefault($"stage.name.{index}", words.Get("paper.stage", index));
             lockLabel.text = words.Get("stage.locked");
             if (font != null)
             {

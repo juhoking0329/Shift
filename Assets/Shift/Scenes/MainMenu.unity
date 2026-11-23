@@ -7022,31 +7022,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.129688, y: 0.066667, width: 0.256771, height: 0.486111}
-  outline:
-  - {x: 0.01217, y: 0.31619}
-  - {x: 0.523327, y: 0.965714}
-  - {x: 0.578093, y: 0.990476}
-  - {x: 0.902637, y: 1}
-  - {x: 0.971602, y: 0.961905}
-  - {x: 1, y: 0.906667}
-  - {x: 0.959432, y: 0.622857}
-  - {x: 0.868154, y: 0.158095}
-  - {x: 0.819473, y: 0.060952}
-  - {x: 0.756592, y: 0.015238}
-  - {x: 0.616633, y: 0}
-  - {x: 0.20284, y: 0.055238}
-  - {x: 0.075051, y: 0.106667}
-  - {x: 0.020284, y: 0.167619}
-  - {x: 0, y: 0.253333}
+  m_Texture: {fileID: 2800000, guid: e1d44ce016634bd0a2eb842ff26ae7d7, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000356
 MonoBehaviour:
@@ -7156,7 +7141,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000358}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -7238,7 +7223,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000362}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -7435,49 +7420,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.232758, y: 0.269347, width: 0.114693, height: 0.203898}
-  outline:
-  - {x: 0.858166, y: 0.63592}
-  - {x: 0.879191, y: 0.554515}
-  - {x: 1, y: 0.563884}
-  - {x: 0.99527, y: 0.406249}
-  - {x: 0.875239, y: 0.422846}
-  - {x: 0.849372, y: 0.342848}
-  - {x: 0.806676, y: 0.27042}
-  - {x: 0.898726, y: 0.191619}
-  - {x: 0.783916, y: 0.0835}
-  - {x: 0.710778, y: 0.180109}
-  - {x: 0.63592, y: 0.141834}
-  - {x: 0.554515, y: 0.120809}
-  - {x: 0.563884, y: 0}
-  - {x: 0.406249, y: 0.00473}
-  - {x: 0.422846, y: 0.124761}
-  - {x: 0.342848, y: 0.150628}
-  - {x: 0.27042, y: 0.193324}
-  - {x: 0.191619, y: 0.101274}
-  - {x: 0.0835, y: 0.216084}
-  - {x: 0.180109, y: 0.289222}
-  - {x: 0.141834, y: 0.36408}
-  - {x: 0.120809, y: 0.445485}
-  - {x: 0, y: 0.436116}
-  - {x: 0.00473, y: 0.593751}
-  - {x: 0.124761, y: 0.577154}
-  - {x: 0.150628, y: 0.657152}
-  - {x: 0.193324, y: 0.72958}
-  - {x: 0.101274, y: 0.808381}
-  - {x: 0.216084, y: 0.9165}
-  - {x: 0.289222, y: 0.819891}
-  - {x: 0.36408, y: 0.858166}
-  - {x: 0.445485, y: 0.879191}
-  - {x: 0.436116, y: 1}
-  - {x: 0.593751, y: 0.99527}
-  - {x: 0.577154, y: 0.875239}
-  - {x: 0.657152, y: 0.849372}
-  - {x: 0.72958, y: 0.806676}
-  - {x: 0.808381, y: 0.898726}
-  - {x: 0.9165, y: 0.783916}
-  - {x: 0.819891, y: 0.710778}
+  m_Texture: {fileID: 2800000, guid: 2a048efde3c9472a8f12ba6c47e8bcdc, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000376
 MonoBehaviour:
@@ -7560,30 +7505,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.357292, y: 0.047222, width: 0.292187, height: 0.517593}
-  outline:
-  - {x: 0.00713, y: 0.171735}
-  - {x: 0.251337, y: 0.912343}
-  - {x: 0.294118, y: 0.978533}
-  - {x: 0.342246, y: 0.996422}
-  - {x: 0.659537, y: 1}
-  - {x: 0.71123, y: 0.980322}
-  - {x: 0.746881, y: 0.921288}
-  - {x: 0.987522, y: 0.166369}
-  - {x: 1, y: 0.087657}
-  - {x: 0.97148, y: 0.039356}
-  - {x: 0.898396, y: 0}
-  - {x: 0.117647, y: 0}
-  - {x: 0.037433, y: 0.0322}
-  - {x: 0, y: 0.093023}
+  m_Texture: {fileID: 2800000, guid: e1d44ce016634bd0a2eb842ff26ae7d7, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000381
 MonoBehaviour:
@@ -7693,7 +7624,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000383}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -7771,7 +7702,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000387}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -8342,31 +8273,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.621354, y: 0.066667, width: 0.266667, height: 0.484259}
-  outline:
-  - {x: 0, y: 0.92543}
-  - {x: 0.025391, y: 0.975143}
-  - {x: 0.072266, y: 1}
-  - {x: 0.441406, y: 1}
-  - {x: 0.501953, y: 0.967495}
-  - {x: 0.951172, y: 0.369025}
-  - {x: 1, y: 0.273423}
-  - {x: 0.990234, y: 0.18738}
-  - {x: 0.943359, y: 0.128107}
-  - {x: 0.875, y: 0.091778}
-  - {x: 0.396484, y: 0.007648}
-  - {x: 0.271484, y: 0}
-  - {x: 0.1875, y: 0.043977}
-  - {x: 0.138672, y: 0.108987}
-  - {x: 0.058594, y: 0.581262}
+  m_Texture: {fileID: 2800000, guid: e1d44ce016634bd0a2eb842ff26ae7d7, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000420
 MonoBehaviour:
@@ -8476,7 +8392,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000422}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -8556,7 +8472,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000426}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9027,48 +8943,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.28125, y: 0.600926, width: 0.442708, height: 0.386111}
-  outline:
-  - {x: 0.003529, y: 0.786571}
-  - {x: 0.047059, y: 0.884892}
-  - {x: 0.122353, y: 0.956835}
-  - {x: 0.197647, y: 1}
-  - {x: 0.258824, y: 0.98801}
-  - {x: 0.294118, y: 0.923261}
-  - {x: 0.315294, y: 0.820144}
-  - {x: 0.428235, y: 0.88729}
-  - {x: 0.547059, y: 0.932854}
-  - {x: 0.7, y: 0.925659}
-  - {x: 0.817647, y: 0.880096}
-  - {x: 0.855294, y: 0.82494}
-  - {x: 0.857647, y: 0.726619}
-  - {x: 0.923529, y: 0.690647}
-  - {x: 0.978824, y: 0.63789}
-  - {x: 1, y: 0.549161}
-  - {x: 0.984706, y: 0.41247}
-  - {x: 0.957647, y: 0.285372}
-  - {x: 0.982353, y: 0.179856}
-  - {x: 0.970588, y: 0.091127}
-  - {x: 0.941176, y: 0.033573}
-  - {x: 0.897647, y: 0.014388}
-  - {x: 0.788235, y: 0.055156}
-  - {x: 0.705882, y: 0.115108}
-  - {x: 0.569412, y: 0.143885}
-  - {x: 0.461176, y: 0.146283}
-  - {x: 0.378824, y: 0.110312}
-  - {x: 0.294118, y: 0.047962}
-  - {x: 0.250588, y: 0}
-  - {x: 0.218824, y: 0.019185}
-  - {x: 0.201176, y: 0.095923}
-  - {x: 0.185882, y: 0.211031}
-  - {x: 0.170588, y: 0.247002}
-  - {x: 0.112941, y: 0.218225}
-  - {x: 0.081176, y: 0.242206}
-  - {x: 0.056471, y: 0.304556}
-  - {x: 0.035294, y: 0.431655}
-  - {x: 0.014118, y: 0.570743}
-  - {x: 0, y: 0.666667}
+  m_Texture: {fileID: 2800000, guid: 6ac0bd3b23114760a69e5c6ea56bd54c, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000454
 GameObject:
@@ -9122,7 +8999,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000454}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9195,7 +9072,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000458}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9269,7 +9146,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000462}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9343,7 +9220,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000466}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9417,7 +9294,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000470}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9491,7 +9368,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000474}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9565,7 +9442,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000478}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9640,7 +9517,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000482}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9715,7 +9592,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000486}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:

@@ -417,9 +417,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  paper: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
-  paperUv: {serializedVersion: 2, x: 0.320833, y: 0.572222, width: 0.145833, height: 0.393519}
-  tapeUv: {serializedVersion: 2, x: 0.471875, y: 0, width: 0.0375, height: 1}
+  paper: {fileID: 2800000, guid: 9a17a279c7604228b50c433a50c4953b, type: 3}
+  paperUv:
+    serializedVersion: 2
+    x: 0.03
+    y: 0.01
+    width: 0.42
+    height: 0.98
+  tapeUv:
+    serializedVersion: 2
+    x: 0.479
+    y: 0.02
+    width: 0.042
+    height: 0.96
   hingeSide: 0
   tapeWidth: 0.07362
   edgeThickness: 0.014
@@ -491,9 +501,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  paper: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
-  paperUv: {serializedVersion: 2, x: 0.557813, y: 0.383333, width: 0.108333, height: 0.582407}
-  tapeUv: {serializedVersion: 2, x: 0.509375, y: 0, width: 0.0375, height: 1}
+  paper: {fileID: 2800000, guid: 9a17a279c7604228b50c433a50c4953b, type: 3}
+  paperUv:
+    serializedVersion: 2
+    x: 0.03
+    y: 0.01
+    width: 0.42
+    height: 0.98
+  tapeUv:
+    serializedVersion: 2
+    x: 0.479
+    y: 0.02
+    width: 0.042
+    height: 0.96
   hingeSide: 1
   tapeWidth: 0.076433
   edgeThickness: 0.014
@@ -565,31 +585,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.077604, y: 0.093519, width: 0.378646, height: 0.437037}
-  outline:
-  - {x: 0.005502, y: 0.254237}
-  - {x: 0.017882, y: 0.313559}
-  - {x: 0.045392, y: 0.360169}
-  - {x: 0.089409, y: 0.413136}
-  - {x: 0.686382, y: 0.908898}
-  - {x: 0.716644, y: 0.930085}
-  - {x: 0.751032, y: 0.917373}
-  - {x: 0.766162, y: 0.896186}
-  - {x: 0.885832, y: 1}
-  - {x: 1, y: 0.887712}
-  - {x: 0.767538, y: 0.688559}
-  - {x: 0.766162, y: 0.625}
-  - {x: 0.737276, y: 0.576271}
-  - {x: 0.672627, y: 0.538136}
-  - {x: 0.19945, y: 0.07839}
-  - {x: 0.158184, y: 0.033898}
-  - {x: 0.122421, y: 0}
-  - {x: 0.082531, y: 0.008475}
-  - {x: 0.048143, y: 0.038136}
-  - {x: 0.019257, y: 0.086864}
-  - {x: 0.004127, y: 0.139831}
-  - {x: 0, y: 0.186441}
+  m_Texture: {fileID: 2800000, guid: 1be47b30d3634f91a736075d99772775, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000032
 GameObject:

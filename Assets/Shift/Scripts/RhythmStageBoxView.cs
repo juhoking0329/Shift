@@ -263,7 +263,7 @@ namespace Shift
             });
         }
 
-        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run)
+        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
         {
             string earned = GradeFor(run);
             perfect.text = words.Get("paper.receipt.count", run.PerfectDeliveries);
@@ -294,6 +294,7 @@ namespace Shift
                 stamp.anchoredPosition = stampRest + Vector2.up * Mathf.Lerp(54f, 0f, fall);
                 stamp.localScale = stampScale * Mathf.Lerp(1.65f, 0.90f, fall);
             });
+            stampImpact?.Invoke();
             yield return Animate(0.13f, progress => stamp.localScale = stampScale * Mathf.Lerp(0.90f, 1f, progress));
             retry.gameObject.SetActive(true);
             retryHint.gameObject.SetActive(true);

@@ -465,7 +465,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 06c01332401841d393bbec87d93b18ea, type: 3}
+  m_Texture: {fileID: 2800000, guid: 25d1ae6c5fcb49a6b49f6e1952a0428a, type: 3}
   m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
@@ -972,9 +972,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  paper: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
-  paperUv: {serializedVersion: 2, x: 0.320833, y: 0.572222, width: 0.145833, height: 0.393519}
-  tapeUv: {serializedVersion: 2, x: 0.471875, y: 0, width: 0.0375, height: 1}
+  paper: {fileID: 2800000, guid: 9a17a279c7604228b50c433a50c4953b, type: 3}
+  paperUv:
+    serializedVersion: 2
+    x: 0.03
+    y: 0.01
+    width: 0.42
+    height: 0.98
+  tapeUv:
+    serializedVersion: 2
+    x: 0.479
+    y: 0.02
+    width: 0.042
+    height: 0.96
   hingeSide: 0
   tapeWidth: 0.07362
   edgeThickness: 0.014
@@ -1009,9 +1019,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  paper: {fileID: 2800000, guid: 56268f21726944f4a15124b0d7522b6e, type: 3}
-  paperUv: {serializedVersion: 2, x: 0.557813, y: 0.383333, width: 0.108333, height: 0.582407}
-  tapeUv: {serializedVersion: 2, x: 0.509375, y: 0, width: 0.0375, height: 1}
+  paper: {fileID: 2800000, guid: 9a17a279c7604228b50c433a50c4953b, type: 3}
+  paperUv:
+    serializedVersion: 2
+    x: 0.03
+    y: 0.01
+    width: 0.42
+    height: 0.98
+  tapeUv:
+    serializedVersion: 2
+    x: 0.479
+    y: 0.02
+    width: 0.042
+    height: 0.96
   hingeSide: 1
   tapeWidth: 0.076433
   edgeThickness: 0.014
