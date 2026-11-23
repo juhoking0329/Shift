@@ -86,6 +86,50 @@
           "action": "SwipeRelease",
           "isComposite": false,
           "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "b77cd0e4-5db8-4426-9772-2cfba9096484",
+          "path": "<Keyboard>/f",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "FoldLeft",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "761ca89a-89cc-4db0-a229-3f79eafdb14c",
+          "path": "<Keyboard>/j",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "FoldRight",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "d95e6bcf-4721-4612-920d-4853bdaef905",
+          "path": "<Keyboard>/g",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "StampPress",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "04302ba3-6458-44cc-b888-38cd39c81de6",
+          "path": "<Keyboard>/g",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "SwipeRelease",
+          "isComposite": false,
+          "isPartOfComposite": false
         }
       ]
     }

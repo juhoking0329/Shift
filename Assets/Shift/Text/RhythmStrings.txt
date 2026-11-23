@@ -8,9 +8,9 @@ title.keys	← → 선택     SPACE 확인	← → Select     SPACE Confirm	← 
 settings.title	설정	Settings	設定	设置
 settings.sound	소리	Audio	音量	音量
 settings.tab.timing	판정	Timing	タイミング	判定
-settings.tab.input	입력	Controls	操作	按键
+settings.tab.input	조작	Controls	操作	按键
 settings.tab.other	기타	Other	その他	其他
-settings.timingguide	노트가 판정선에 닿을 때 SPACE를 누르세요.	Press SPACE as the note crosses the timing line.	ノーツが判定ラインに重なったらSPACEキーを押してください。	音符到达判定线时按空格键。
+settings.timingguide	메트로놈에 맞춰 SPACE를 누르세요.	Tap SPACE in time with the metronome.	メトロノームに合わせて SPACE を押してください。	跟着节拍器按空格键。
 settings.timingidle	판정 결과 · —	Timing result · —	判定結果 · —	判定结果 · —
 settings.timingresult	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms
 settings.timingvalue	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms
@@ -22,23 +22,29 @@ settings.credits	제작진	Credits	クレジット	制作名单
 settings.team	Game Off 2026 · 리듬 머신 팀	Game Off 2026 · Rhythm Machine team	Game Off 2026 · リズムマシン制作チーム	Game Off 2026 · 节拍机器制作团队
 settings.replay	튜토리얼 다시 하기	Replay tutorial	チュートリアルをもう一度	重玩教程
 settings.replaylocked	첫 튜토리얼을 마치면 열립니다.	Complete the first tutorial to unlock replay.	最初のチュートリアルをクリアすると解放されます。	完成首次教程后解锁重玩。
-settings.master	전체 음량	Master volume	全体音量	总音量
-settings.music	배경 음악	Music	BGM	背景音乐
+settings.master	배경음	Background music	背景音	背景音
+settings.music	음악	Stage music	ステージ曲	关卡音乐
 settings.effects	효과음	Sound effects	効果音	音效
-settings.left	왼쪽 날개 접기	Fold left flap	左フラップを折る	折上左侧箱盖
-settings.right	오른쪽 날개 접기	Fold right flap	右フラップを折る	折上右侧箱盖
-settings.stamp	발도장·쳐내기	Stamp / Swipe	スタンプ・箱はじき	盖爪印 / 拍出
+settings.left	왼쪽 접기	Fold left	左を折る	折左边
+settings.right	오른쪽 접기	Fold right	右を折る	折右边
+settings.stamp	발도장 찍기	Stamp	スタンプを押す	盖爪印
 settings.preset	대체 키 F / J	Toggle F / J keys	F / J キー切り替え	切换 F / J 键位
 settings.flash	번쩍임 줄이기	Reduce flashing	点滅を抑える	减少画面闪烁
 settings.on	켜짐	On	オン	开启
 settings.off	꺼짐	Off	オフ	关闭
-settings.timing	입력 보정값	Timing offset	入力補正値	输入补偿值
+settings.timing	현재 보정값	Current offset	現在の補正値	当前补偿值
 settings.calibrate	자동 보정	Auto-calibrate	自動調整	自动校准
 settings.language	언어	Language	言語	语言
 settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
 settings.save	설정 저장	Save settings	設定を保存	保存设置
 settings.saved	설정을 저장했어요.	Settings saved.	設定を保存しました。	设置已保存。
-settings.back	ESC 닫기	ESC Close	ESC 閉じる	ESC 关闭
+settings.back	ESC 돌아가기	ESC Back	ESC 戻る	ESC 返回
+settings.early	이른 입력	Early	早い入力	偏早
+settings.late	늦은 입력	Late	遅い入力	偏晚
+settings.buttons	버튼음	Button sounds	ボタン音	按键音
+settings.mainkey	기본 키	PRIMARY	基本キー	主按键
+settings.subkey	보조 키	SECONDARY	予備キー	备用键
+settings.bindguide	변경할 칸을 누른 뒤 새 키를 입력하세요.	Click a binding, then press the new key.	変更する欄をクリックしてから、新しいキーを押してください。	点击要修改的键位，然后按下新按键。
 settings.presskey	새 키를 누르세요. ESC로 취소합니다.	Press a new key. ESC cancels.	割り当てるキーを押してください。ESCでキャンセルできます。	按下新按键。按 ESC 取消。
 settings.invalidkey	이미 쓰는 키이거나 메뉴에서 사용하는 키입니다.	That key is assigned or reserved for the menu.	そのキーは割り当て済みか、メニュー操作に使用します。	此键已分配，或用于菜单操作。
 settings.keyset	키를 변경했어요. 설정을 저장하면 적용됩니다.	Key changed. Save settings to apply it.	キーを変更しました。設定を保存すると反映されます。	键位已更改，保存设置后生效。
@@ -148,6 +154,7 @@ factory.rank	현재 등급  {0}	Current rank  {0}	現在の等級　{0}	当前�
 factory.stage	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}
 factory.player	신입사원	New hire	新入社員	新员工
 factory.tutorial	T  튜토리얼	T  Tutorial	T  チュートリアル	T  教程
+factory.enter	SPACE 입장	SPACE Enter stage	SPACE で入場	空格键进入
 box.chapter	[{0}] -{1}	[{0}] -{1}	［{0}］-{1}	［{0}］-{1}
 box.song	노래 - {0} ♪	Song - {0} ♪	曲 - {0} ♪	歌曲 - {0} ♪
 box.difficulty	난이도 - {0}	Difficulty - {0}	難易度 - {0}	难度 - {0}

@@ -10,11 +10,12 @@ namespace Shift
         [SerializeField, Tooltip("카드 중심에서 작업자가 도착하는 곳까지의 거리입니다. 기준 픽셀 단위입니다.")]
         private Vector2 arrivalOffset = new Vector2(-310f, -95f);
         [SerializeField] private Text number, title, lockLabel;
-        [SerializeField, FormerlySerializedAs("paperCard"), Tooltip("잠긴 스테이지에서 흐리게 보이는 번호와 제목입니다.")]
-        private CanvasGroup labelInk;
+        [SerializeField, FormerlySerializedAs("labelInk"), Tooltip("잠긴 스테이지에서 흐리게 보이는 스테이지 카드입니다.")]
+        private CanvasGroup cardInk;
         [SerializeField, Tooltip("카드를 선택했을 때 보이는 종이 포인트입니다.")]
         private GameObject selection;
-        [SerializeField] private GameObject incomingPath;
+        [SerializeField, Tooltip("이 스테이지로 이어지는 점들의 투명도를 조절하는 그룹입니다.")]
+        private CanvasGroup incomingPath;
         [SerializeField, Tooltip("스테이지가 열릴 때 순서대로 채우는 점입니다.")]
         private RectTransform[] pathFills;
 
@@ -27,7 +28,7 @@ namespace Shift
 
         internal void Initialize(RhythmWords words, Font font, int index)
         {
-            incomingPath.SetActive(index > 1);
+            incomingPath.gameObject.SetActive(index > 1);
             number.text = index.ToString();
             title.text = words.GetOrDefault($"stage.name.{index}", words.Get("paper.stage", index));
             lockLabel.text = words.Get("stage.locked");
@@ -37,6 +38,9 @@ namespace Shift
                 title.font = font;
                 lockLabel.font = font;
             }
+
+            if (fillScales != null)
+                return;
 
             fillScales = new Vector3[pathFills.Length];
             for (int dot = 0; dot < pathFills.Length; dot++)
@@ -53,7 +57,8 @@ namespace Shift
             fillProgress = unlocked && !progressKnown ? 1f : 0f;
             available = unlocked;
             progressKnown = true;
-            labelInk.alpha = unlocked ? 1f : 0.72f;
+            cardInk.alpha = unlocked ? 1f : 0.5f;
+            incomingPath.alpha = unlocked ? 1f : 0.2f;
             lockLabel.gameObject.SetActive(!unlocked);
             RenderPath();
         }

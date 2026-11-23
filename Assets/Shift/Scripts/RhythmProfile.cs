@@ -10,9 +10,10 @@ namespace Shift
         private const string TimingKey = Prefix + "TimingOffsetTenthsMs";
         private const string LegacyStampBinding = "Tape";
 
-        public int Master = 80;
+        public int Background = 80;
         public int Music = 70;
         public int Effects = 90;
+        public int Buttons = 70;
         private int timingTenths;
         private int mutedChannels;
         public double TimingOffset
@@ -25,6 +26,9 @@ namespace Shift
         public Key Left = Key.LeftShift;
         public Key Right = Key.RightShift;
         public Key Stamp = Key.Space;
+        public Key AlternateLeft = Key.F;
+        public Key AlternateRight = Key.J;
+        public Key AlternateStamp = Key.G;
 
         public RhythmOptions Copy() => (RhythmOptions)MemberwiseClone();
 
@@ -37,15 +41,19 @@ namespace Shift
                     timingTenths = defaults.timingTenths;
                     break;
                 case RhythmSettingsTab.Audio:
-                    Master = defaults.Master;
+                    Background = defaults.Background;
                     Music = defaults.Music;
                     Effects = defaults.Effects;
+                    Buttons = defaults.Buttons;
                     mutedChannels = defaults.mutedChannels;
                     break;
                 case RhythmSettingsTab.Input:
                     Left = defaults.Left;
                     Right = defaults.Right;
                     Stamp = defaults.Stamp;
+                    AlternateLeft = defaults.AlternateLeft;
+                    AlternateRight = defaults.AlternateRight;
+                    AlternateStamp = defaults.AlternateStamp;
                     break;
                 case RhythmSettingsTab.Other:
                     Language = defaults.Language;
@@ -57,9 +65,10 @@ namespace Shift
         public static RhythmOptions Load()
         {
             var options = new RhythmOptions();
-            options.Master = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Master", options.Master), 0, 100);
+            options.Background = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Master", options.Background), 0, 100);
             options.Music = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Music", options.Music), 0, 100);
             options.Effects = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Effects", options.Effects), 0, 100);
+            options.Buttons = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Buttons", options.Buttons), 0, 100);
             int legacyTiming = Mathf.Clamp(PlayerPrefs.GetInt(LegacyTimingKey, 0), -300, 300);
             options.timingTenths = Mathf.Clamp(PlayerPrefs.GetInt(TimingKey, legacyTiming * 10), -3000, 3000);
             options.mutedChannels = PlayerPrefs.GetInt(Prefix + "MutedChannels", 0);
@@ -71,16 +80,24 @@ namespace Shift
             options.Right = ReadKey("Right", options.Right);
             options.Stamp = ReadKey(LegacyStampBinding, options.Stamp);
             if (options.Left == options.Right || options.Left == options.Stamp || options.Right == options.Stamp)
-                options.SetFoldingPreset(false);
+                options.ResetTab(RhythmSettingsTab.Input);
+            Key alternateLeft = ReadKey("AlternateLeft", Key.F, allowUnbound: true);
+            Key alternateRight = ReadKey("AlternateRight", Key.J, allowUnbound: true);
+            Key alternateStamp = ReadKey("AlternateStamp", Key.G, allowUnbound: true);
+            options.AlternateLeft = options.AlternateRight = options.AlternateStamp = Key.None;
+            options.TryBind(3, alternateLeft);
+            options.TryBind(4, alternateRight);
+            options.TryBind(5, alternateStamp);
 
             return options;
         }
 
         public void Save()
         {
-            PlayerPrefs.SetInt(Prefix + "Master", Master);
+            PlayerPrefs.SetInt(Prefix + "Master", Background);
             PlayerPrefs.SetInt(Prefix + "Music", Music);
             PlayerPrefs.SetInt(Prefix + "Effects", Effects);
+            PlayerPrefs.SetInt(Prefix + "Buttons", Buttons);
             PlayerPrefs.SetInt(TimingKey, timingTenths);
             PlayerPrefs.SetInt(Prefix + "MutedChannels", mutedChannels);
             PlayerPrefs.SetInt(Prefix + "ReduceFlash", ReduceFlash ? 1 : 0);
@@ -88,20 +105,27 @@ namespace Shift
             PlayerPrefs.SetInt(Prefix + "Left", (int)Left);
             PlayerPrefs.SetInt(Prefix + "Right", (int)Right);
             PlayerPrefs.SetInt(Prefix + LegacyStampBinding, (int)Stamp);
+            PlayerPrefs.SetInt(Prefix + "AlternateLeft", (int)AlternateLeft);
+            PlayerPrefs.SetInt(Prefix + "AlternateRight", (int)AlternateRight);
+            PlayerPrefs.SetInt(Prefix + "AlternateStamp", (int)AlternateStamp);
             PlayerPrefs.Save();
         }
 
         public bool TryBind(int slot, Key key)
         {
-            if (!AvailableKey(key) || (slot != 0 && key == Left)
-                || (slot != 1 && key == Right) || (slot != 2 && key == Stamp))
-                return false;
+            if (!AvailableKey(key)) return false;
+            for (int index = 0; index < 6; index++)
+                if (slot != index && KeyAt(index) == key)
+                    return false;
 
             switch (slot)
             {
                 case 0: Left = key; break;
                 case 1: Right = key; break;
                 case 2: Stamp = key; break;
+                case 3: AlternateLeft = key; break;
+                case 4: AlternateRight = key; break;
+                case 5: AlternateStamp = key; break;
                 default: return false;
             }
             return true;
@@ -117,18 +141,17 @@ namespace Shift
             mutedChannels = value ? mutedChannels | mask : mutedChannels & ~mask;
         }
 
-        public void SetFoldingPreset(bool alternate)
+        public Key KeyAt(int index) => index switch
         {
-            Left = alternate ? Key.F : Key.LeftShift;
-            Right = alternate ? Key.J : Key.RightShift;
-            if (Stamp == Left || Stamp == Right)
-                Stamp = Key.Space;
-        }
+            0 => Left, 1 => Right, 2 => Stamp,
+            3 => AlternateLeft, 4 => AlternateRight, 5 => AlternateStamp,
+            _ => Key.None
+        };
 
-        private static Key ReadKey(string name, Key fallback)
+        private static Key ReadKey(string name, Key fallback, bool allowUnbound = false)
         {
             Key key = (Key)PlayerPrefs.GetInt(Prefix + name, (int)fallback);
-            return AvailableKey(key) ? key : fallback;
+            return AvailableKey(key) || (allowUnbound && key == Key.None) ? key : fallback;
         }
 
         private static bool AvailableKey(Key key)

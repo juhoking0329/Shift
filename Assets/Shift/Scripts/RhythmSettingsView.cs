@@ -14,32 +14,40 @@ namespace Shift
         [SerializeField, Tooltip("설정에서 선택되지 않은 탭과 버튼의 색입니다.")]
         private Color unselectedColor = new Color32(250, 240, 215, 255);
         [Header("설정")]
-        [SerializeField, Tooltip("전체 음량 · 배경 음악 · 효과음 순서입니다.")]
+        [SerializeField, Tooltip("배경음, 음악, 효과음, 버튼음 순서입니다.")]
         private Slider[] volumeSliders;
         [SerializeField, Tooltip("판정, 소리, 입력, 기타 순서의 탭 버튼과 화면입니다.")]
         private Button[] tabButtons;
         [SerializeField] private GameObject[] tabPages;
+        [SerializeField, Tooltip("선택한 탭에 순서대로 그려지는 타원입니다.")]
+        private RhythmOvalOutline[] tabRings;
+        [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 아이콘입니다.")]
+        private Graphic[] rebindIcons;
         [SerializeField, Tooltip("설정에 들어갈 때 화면 위에서 내려오는 패널입니다.")]
         private CanvasGroup settingsPanel;
-        [SerializeField, Tooltip("판정 탭의 노트가 왼쪽에서 오른쪽으로 움직이는 영역입니다.")]
+        [SerializeField, Tooltip("측정한 보정값을 표시하는 눈금과 읽기 전용 포인터입니다.")]
         private RectTransform timingLane, timingNote;
         [SerializeField] private Text timingResult;
-        [SerializeField, Tooltip("-1, -0.1, +0.1, +1 순서로 연결하며 단위는 밀리초입니다.")]
+        [SerializeField, Tooltip("-1, -0.1, +0.1, +1, -0.5, +0.5 순서이며 단위는 밀리초입니다.")]
         private Button[] offsetButtons;
         [SerializeField] private Toggle[] volumeMutes;
         [SerializeField] private Text[] volumeValues;
         [SerializeField] private Button[] keyButtons, languageButtons;
-        [SerializeField, Tooltip("왼손, 오른손, 가운데 입력 순서의 선택 버튼과 키 편집 카드입니다.")]
-        private Button[] keyTabs;
-        [SerializeField] private GameObject[] keyPages;
-        [SerializeField] private Text[] keyValues, keyPrompts, languageValues;
+        [SerializeField] private Text[] keyValues, languageValues;
         [SerializeField] private Text settingsMessage, offsetValue, flashValue, replayHint;
-        [SerializeField] private Button preset, flash, calibrate, reset, save, settingsBack, replayTutorial;
+        [SerializeField] private Button flash, reset, save, settingsBack, replayTutorial;
+
+        private const double RebindBlinkSeconds = 0.25;
 
         private EventSystem eventSystem;
         private RhythmWords words;
         private Vector2 settingsPanelPosition;
         private double settingsOpenedAt;
+        private double tabChangedAt, listeningAt;
+        private int visibleTab = -1, nextTab = -1;
+        private RectTransform[] pageRects;
+        private CanvasGroup[] pageGroups;
+        private Vector2[] pagePositions;
         private int listeningSlot = -1;
 
         internal void Bind(BoxFoldingPrototype game, RhythmWords translations, EventSystem events)
@@ -47,9 +55,19 @@ namespace Shift
             words = translations;
             eventSystem = events;
             settingsPanelPosition = ((RectTransform)settingsPanel.transform).anchoredPosition;
+            pageRects = new RectTransform[tabPages.Length];
+            pageGroups = new CanvasGroup[tabPages.Length];
+            pagePositions = new Vector2[tabPages.Length];
+            for (int index = 0; index < tabPages.Length; index++)
+            {
+                pageRects[index] = (RectTransform)tabPages[index].transform;
+                pageGroups[index] = tabPages[index].GetComponent<CanvasGroup>();
+                pagePositions[index] = pageRects[index].anchoredPosition;
+            }
             for (int index = 0; index < volumeSliders.Length; index++)
             {
                 int volume = index;
+                volumeSliders[index].wholeNumbers = true;
                 volumeSliders[index].onValueChanged.AddListener(value => game.ChangeVolume(volume, Mathf.RoundToInt(value)));
                 volumeMutes[index].onValueChanged.AddListener(value => game.SetMuted(volume, value));
             }
@@ -62,11 +80,6 @@ namespace Shift
             {
                 int input = index;
                 keyButtons[index].onClick.AddListener(() => game.BeginRebind(input));
-                keyTabs[index].onClick.AddListener(() =>
-                {
-                    if (listeningSlot < 0)
-                        SelectHand(input);
-                });
             }
             for (int index = 0; index < languageButtons.Length; index++)
             {
@@ -74,20 +87,17 @@ namespace Shift
                 languageButtons[index].onClick.AddListener(() => game.ChooseLanguage(language));
             }
 
-            preset.onClick.AddListener(game.ToggleFoldingPreset);
             flash.onClick.AddListener(game.ToggleFlash);
-            int[] offsetSteps = { -10, -1, 1, 10 };
+            int[] offsetSteps = { -10, -1, 1, 10, -5, 5 };
             for (int index = 0; index < offsetButtons.Length; index++)
             {
                 int step = offsetSteps[index];
                 offsetButtons[index].onClick.AddListener(() => game.AdjustOffset(step));
             }
-            calibrate.onClick.AddListener(game.CalibrateInSettings);
             reset.onClick.AddListener(game.ResetSettings);
             save.onClick.AddListener(game.SaveSettings);
             settingsBack.onClick.AddListener(game.CancelSettings);
             replayTutorial.onClick.AddListener(game.ReplaySettingsTutorial);
-            SelectHand(0);
         }
 
         internal void ApplyLanguage(RhythmMenuView menu)
@@ -104,14 +114,15 @@ namespace Shift
         internal void BeginPresentation()
         {
             settingsOpenedAt = Time.unscaledTimeAsDouble;
+            visibleTab = nextTab = -1;
             PresentPanel();
         }
 
         internal void SetInputListening(bool listening, int binding)
         {
             listeningSlot = listening ? binding : -1;
-            eventSystem.sendNavigationEvents = !listening;
-            eventSystem.SetSelectedGameObject(listening ? null : keyButtons[binding].gameObject);
+            listeningAt = Time.unscaledTimeAsDouble;
+            eventSystem.SetSelectedGameObject(null);
         }
 
         internal void PresentPanel()
@@ -122,24 +133,31 @@ namespace Shift
             float height = ((RectTransform)transform).rect.height;
             rect.anchoredPosition = settingsPanelPosition + Vector2.up * (height * remaining * remaining * remaining);
             settingsPanel.interactable = time >= 0.9f;
+            PresentTabs();
+            bool dim = ((int)((Time.unscaledTimeAsDouble - listeningAt) / RebindBlinkSeconds) & 1) != 0;
+            for (int i = 0; i < rebindIcons.Length; i++)
+            {
+                Color color = rebindIcons[i].color;
+                color.a = listeningSlot >= 0 && listeningSlot % 3 == i && dim ? 0.5f : 1f;
+                rebindIcons[i].color = color;
+            }
         }
 
         internal void ShowSettings(RhythmOptions options, string message)
         {
-            var volumes = new[] { options.Master, options.Music, options.Effects };
+            var volumes = new[] { options.Background, options.Music, options.Effects, options.Buttons };
             for (int index = 0; index < volumes.Length; index++)
             {
                 volumeSliders[index].SetValueWithoutNotify(volumes[index]);
                 volumeValues[index].text = $"{volumes[index]}%";
                 volumeMutes[index].SetIsOnWithoutNotify(options.Muted(index));
             }
-            keyValues[0].text = RhythmWords.KeyName(options.Left);
-            keyValues[1].text = RhythmWords.KeyName(options.Right);
-            keyValues[2].text = RhythmWords.KeyName(options.Stamp);
-            for (int index = 0; index < keyPrompts.Length; index++)
-                keyPrompts[index].text = words.Get(index == listeningSlot ? "settings.waitkey" : "settings.newkey");
+            for (int index = 0; index < keyValues.Length; index++)
+                keyValues[index].text = index == listeningSlot ? words.Get("settings.waitkey") :
+                    options.KeyAt(index) == UnityEngine.InputSystem.Key.None ? "—" : RhythmWords.KeyName(options.KeyAt(index));
             flashValue.text = words.Get(options.ReduceFlash ? "settings.on" : "settings.off");
             offsetValue.text = words.Get("settings.timingvalue", options.TimingOffset);
+            PresentTiming(Mathf.InverseLerp(-300f, 300f, (float)options.TimingOffset));
             settingsMessage.text = message;
             replayTutorial.interactable = RhythmProgress.TutorialCompleted;
             replayHint.text = replayTutorial.interactable ? "" : words.Get("settings.replaylocked");
@@ -149,17 +167,44 @@ namespace Shift
 
         internal void ShowSettingsTab(RhythmSettingsTab tab)
         {
-            int selected = (int)tab;
-            for (int index = 0; index < tabPages.Length; index++)
-            {
-                Set(tabPages[index], index == selected);
-                tabButtons[index].targetGraphic.color = index == selected ? selectedColor : unselectedColor;
-            }
-            // SPACE measures a beat on this tab and must not also submit the selected control.
-            eventSystem.sendNavigationEvents = tab != RhythmSettingsTab.Timing;
+            if (visibleTab < 0) visibleTab = (int)tab;
+            nextTab = (int)tab;
+            tabChangedAt = Time.unscaledTimeAsDouble;
+            eventSystem.sendNavigationEvents = false;
             eventSystem.SetSelectedGameObject(null);
-            timingResult.text = words.Get("settings.timingidle");
-            PresentTiming(0f);
+            PresentTabs();
+        }
+
+        private void PresentTabs()
+        {
+            if (nextTab < 0) return;
+            const float duration = 0.32f;
+            float elapsed = (float)(Time.unscaledTimeAsDouble - tabChangedAt);
+            bool changing = visibleTab != nextTab;
+            float progress = changing ? Mathf.Clamp01(elapsed / duration) : 1f;
+            bool oldInFront = progress < 0.5f;
+            int front = oldInFront ? visibleTab : nextTab;
+            for (int i = 0; i < tabPages.Length; i++)
+            {
+                bool active = i == front || changing && (i == visibleTab || i == nextTab);
+                Set(tabPages[i], active);
+                float tucked = !changing ? 0f : i == visibleTab ? Mathf.Clamp01(progress * 2f) : Mathf.Clamp01((1f - progress) * 2f);
+                pageRects[i].anchoredPosition = pagePositions[i] + Vector2.down * (95f * Mathf.SmoothStep(0f, 1f, tucked));
+                pageGroups[i].alpha = i == front ? 1f - 0.25f * tucked : 0.55f;
+                pageGroups[i].interactable = pageGroups[i].blocksRaycasts = i == front && progress >= 1f;
+                bool marked = i == nextTab;
+                Set(tabRings[i].gameObject, marked);
+                if (marked) tabRings[i].ShowStroke(elapsed / 0.23f);
+            }
+            // Page roots share the same parent; place the front sheet above the other sheet only.
+            if (changing)
+            {
+                int behind = front == nextTab ? visibleTab : nextTab;
+                int frontOrder = pageRects[front].GetSiblingIndex();
+                int behindOrder = pageRects[behind].GetSiblingIndex();
+                if (frontOrder < behindOrder) pageRects[front].SetSiblingIndex(behindOrder);
+                if (progress >= 1f) visibleTab = nextTab;
+            }
         }
 
         internal void PresentTiming(float progress)
@@ -168,14 +213,7 @@ namespace Shift
             timingNote.anchoredPosition = new Vector2(Mathf.Lerp(-halfTravel, halfTravel, progress), timingNote.anchoredPosition.y);
         }
 
-        private void SelectHand(int hand)
-        {
-            for (int index = 0; index < keyPages.Length; index++)
-            {
-                Set(keyPages[index], index == hand);
-                keyTabs[index].targetGraphic.color = index == hand ? selectedColor : unselectedColor;
-            }
-        }
+        internal void ClearTimingResult() => timingResult.text = string.Empty;
 
         internal void ShowTimingResult(double error, TimingJudgement result)
         {

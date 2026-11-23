@@ -8,18 +8,26 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmFactoryView : MonoBehaviour
     {
-        [SerializeField, Tooltip("종이 공장 화면과 스테이지 길이 움직이는 프레임입니다.")]
+        [SerializeField, Tooltip("화면에 보이는 범위, 공장 전체와 스테이지를 담은 프레임입니다.")]
         private RectTransform viewport, route, modules;
+        [SerializeField, Tooltip("첫 화면 오른쪽에 이어지는 공장 배경입니다. 너비로 카메라의 오른쪽 끝을 조절합니다.")]
+        private RectTransform backdropExtension;
         [SerializeField, Min(1f), Tooltip("다음 스테이지 카드를 배치하는 가로 간격입니다. 1920×1080 기준 픽셀입니다.")]
         private float stageSpacing = 690f;
-        [SerializeField, Tooltip("스테이지 길이 움직이기 시작하는 캐릭터의 X 위치입니다. 화면 중심을 0으로 봅니다.")]
-        private float cameraLead = -265f;
-        [SerializeField, Min(0.01f), Tooltip("종이 공장 길이 캐릭터를 따라가는 속도입니다.")]
+        [SerializeField, Min(0.01f), Tooltip("카메라가 작업자의 가로 위치를 따라가는 반응 속도입니다.")]
         private float cameraFollow = 6.5f;
 
-        [SerializeField, Tooltip("종이 작업자와 출구 위치입니다.")]
-        private RectTransform player, exitApproach, exitBehind, exitTarget;
+        [SerializeField, Tooltip("공장 안에서 이동하는 종이 작업자입니다.")]
+        private RectTransform player;
         [SerializeField] private CanvasGroup playerVisibility;
+        [SerializeField, Tooltip("작업자를 옮기는 기계팔과 좌우 집게입니다.")]
+        private RectTransform transferArm, leftJaw, rightJaw;
+        [SerializeField, Tooltip("작업자 발 위치부터 기계팔의 집는 지점까지의 높이입니다. 단위는 UI 좌표입니다.")]
+        private float gripHeight = 212f;
+        [SerializeField, Range(0f, 90f), Tooltip("씬에 배치한 열린 자세에서 좌우 집게가 안쪽으로 회전하는 각도입니다.")]
+        private float gripRotationDegrees = 28.45f;
+        [SerializeField, Min(0.05f), Tooltip("기계팔이 내려오거나 올라가는 시간입니다. 단위는 초입니다.")]
+        private float armTravelSeconds = 0.48f;
         [SerializeField, Tooltip("대기 중 작업자, 선택한 작업자와 선택 표시입니다.")]
         private GameObject idlePose, selectedPose;
         [SerializeField] private Text playerSelection;
@@ -34,8 +42,10 @@ namespace Shift
         private RhythmFactoryStage[] stages;
         private Vector2 playerStart, routeStart;
         private Vector3 playerScale;
+        private Vector3 idleScale, selectedScale;
         private Quaternion playerRotation;
-        private int focusedStage;
+        private float authoredExtensionWidth;
+        private Quaternion leftJawOpen, rightJawOpen;
 
         internal string PlayerName(RhythmWords words) =>
             string.IsNullOrWhiteSpace(playerNickname) ? words.Get("factory.player") : playerNickname.Trim();
@@ -43,13 +53,18 @@ namespace Shift
         internal bool Initialize(int stageCount, Action openTutorial)
         {
             var authored = modules.GetComponentsInChildren<RhythmFactoryStage>(true);
-            if (authored.Length == 0)
+            if (authored.Length == 0 || backdropExtension == null || transferArm == null || leftJaw == null || rightJaw == null)
                 return false;
 
             playerStart = player.anchoredPosition;
             playerScale = player.localScale;
             playerRotation = player.localRotation;
+            idleScale = idlePose.transform.localScale;
+            selectedScale = selectedPose.transform.localScale;
+            leftJawOpen = leftJaw.localRotation;
+            rightJawOpen = rightJaw.localRotation;
             routeStart = route.anchoredPosition;
+            authoredExtensionWidth = backdropExtension.rect.width;
             tutorial.onClick.AddListener(() => openTutorial());
 
             stages = new RhythmFactoryStage[stageCount];
@@ -77,24 +92,22 @@ namespace Shift
         {
             rank.text = words.Get("factory.rank", words.Get("factory.chapter"));
             tutorialShortcut.text = words.Get("factory.tutorial");
-            playerSelection.text = words.Get("paper.selected");
+            playerSelection.text = words.Get("factory.enter");
             for (int index = 0; index < stages.Length; index++)
                 stages[index].Initialize(words, font, index + 1);
         }
 
         internal void ShowProgress(Func<int, bool> isUnlocked)
         {
-            Focus(0);
             for (int index = 0; index < stages.Length; index++)
                 stages[index].Refresh(isUnlocked(index + 1));
         }
 
-        internal void Focus(int stage)
+        private void Focus(int stage)
         {
-            focusedStage = stage;
             idlePose.SetActive(stage == 0);
             selectedPose.SetActive(stage > 0);
-            playerSelection.gameObject.SetActive(stage > 0);
+            playerSelection.gameObject.SetActive(false);
 
             for (int index = 0; index < stages.Length; index++)
                 stages[index].Focus(index + 1 == stage);
@@ -105,9 +118,6 @@ namespace Shift
             stage = 0;
             if (!RectTransformUtility.RectangleContainsScreenPoint(viewport, point))
                 return false;
-            if (RectTransformUtility.RectangleContainsScreenPoint(exitTarget, point))
-                return true;
-
             for (int index = 0; index < stages.Length; index++)
             {
                 if (!RectTransformUtility.RectangleContainsScreenPoint(stages[index].Card, point))
@@ -122,18 +132,66 @@ namespace Shift
         {
             Focus(stage);
             yield return WalkTo(stages[stage - 1].Arrival);
-            yield return new WaitForSecondsRealtime(0.18f);
+            playerSelection.gameObject.SetActive(true);
         }
 
-        internal IEnumerator WalkOut(float fadeSeconds, Action<float> fadeScreen)
+        internal void PreparePlayerArrival() => playerVisibility.alpha = 0f;
+
+        internal IEnumerator TransferPlayer(bool arriving)
         {
-            Focus(0);
-            yield return WalkTo(exitApproach.anchoredPosition);
-            yield return WalkTo(exitBehind.anchoredPosition, fadeSeconds, progress =>
+            Vector2 gripOffset = Vector2.up * gripHeight;
+            Vector2 contact = player.anchoredPosition + gripOffset;
+            Vector2 parked = new Vector2(contact.x, viewport.rect.yMax + gripHeight + 64f);
+            playerSelection.gameObject.SetActive(false);
+            transferArm.anchoredPosition = parked;
+            SetGrip(arriving ? 1f : 0f);
+            if (arriving)
             {
-                playerVisibility.alpha = 1f - progress;
-                fadeScreen(progress);
-            });
+                player.anchoredPosition = parked - gripOffset;
+                playerVisibility.alpha = 1f;
+            }
+            transferArm.gameObject.SetActive(true);
+            yield return MoveArm(parked, contact, gripOffset, arriving);
+            yield return AnimateGrip(arriving);
+            yield return MoveArm(contact, parked, gripOffset, !arriving);
+            transferArm.gameObject.SetActive(false);
+            if (!arriving)
+            {
+                playerVisibility.alpha = 0f;
+                player.anchoredPosition = contact - gripOffset;
+            }
+            playerSelection.gameObject.SetActive(arriving && selectedPose.activeSelf);
+        }
+
+        private IEnumerator MoveArm(Vector2 from, Vector2 to, Vector2 gripOffset, bool carrying)
+        {
+            for (float elapsed = 0f; elapsed < armTravelSeconds; elapsed += Time.unscaledDeltaTime)
+            {
+                transferArm.anchoredPosition = Vector2.Lerp(from, to, Mathf.SmoothStep(0f, 1f, elapsed / armTravelSeconds));
+                if (carrying) player.anchoredPosition = transferArm.anchoredPosition - gripOffset;
+                yield return null;
+            }
+            transferArm.anchoredPosition = to;
+            if (carrying) player.anchoredPosition = to - gripOffset;
+        }
+
+        private IEnumerator AnimateGrip(bool release)
+        {
+            const float seconds = 0.16f;
+            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
+            {
+                float amount = Mathf.SmoothStep(0f, 1f, elapsed / seconds);
+                SetGrip(release ? 1f - amount : amount);
+                yield return null;
+            }
+            SetGrip(release ? 0f : 1f);
+        }
+
+        private void SetGrip(float amount)
+        {
+            float angle = gripRotationDegrees * amount;
+            leftJaw.localRotation = leftJawOpen * Quaternion.AngleAxis(angle, Vector3.forward);
+            rightJaw.localRotation = rightJawOpen * Quaternion.AngleAxis(-angle, Vector3.forward);
         }
 
         internal void ResetPlayer()
@@ -143,6 +201,9 @@ namespace Shift
             player.localScale = playerScale;
             playerVisibility.alpha = 1f;
             route.anchoredPosition = routeStart;
+            transferArm.gameObject.SetActive(false);
+            FaceLeft(false);
+            Focus(0);
         }
 
         internal void Present()
@@ -150,22 +211,36 @@ namespace Shift
             foreach (RhythmFactoryStage stage in stages)
                 stage.AnimatePath(Time.unscaledDeltaTime);
 
-            float ahead = player.anchoredPosition.x;
-            if (focusedStage > 0)
-                ahead = Mathf.Max(ahead, stages[focusedStage - 1].Arrival.x);
-            float target = routeStart.x - Mathf.Max(0f, ahead - cameraLead);
+            RectTransform lastCard = stages[stages.Length - 1].Card;
+            float requiredWidth = lastCard.anchoredPosition.x + lastCard.rect.xMax - route.rect.xMax + 160f;
+            float scrollLimit = Mathf.Max(authoredExtensionWidth, requiredWidth);
+            if (!Mathf.Approximately(backdropExtension.rect.width, scrollLimit))
+                backdropExtension.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, scrollLimit);
+
+            float target = routeStart.x - Mathf.Clamp(player.anchoredPosition.x, 0f, scrollLimit);
 
             Vector2 position = route.anchoredPosition;
             float blend = 1f - Mathf.Exp(-cameraFollow * Time.unscaledDeltaTime);
             position.x = Mathf.Lerp(position.x, target, blend);
+            if (Mathf.Abs(position.x - target) < 0.5f)
+                position.x = target;
             route.anchoredPosition = position;
         }
 
-        private IEnumerator WalkTo(Vector2 target, float? duration = null, Action<float> onProgress = null)
+        private void FaceLeft(bool left)
+        {
+            float side = left ? -1f : 1f;
+            idlePose.transform.localScale = new Vector3(idleScale.x * side, idleScale.y, idleScale.z);
+            selectedPose.transform.localScale = new Vector3(selectedScale.x * side, selectedScale.y, selectedScale.z);
+        }
+
+        private IEnumerator WalkTo(Vector2 target)
         {
             Vector2 start = player.anchoredPosition;
             float distance = Vector2.Distance(start, target);
-            float seconds = duration ?? distance / walkSpeed;
+            if (!Mathf.Approximately(target.x, start.x))
+                FaceLeft(target.x < start.x);
+            float seconds = distance / walkSpeed;
             float strides = Mathf.Max(1f, Mathf.Round(distance / 75f));
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
@@ -176,13 +251,11 @@ namespace Shift
                 player.anchoredPosition = Vector2.Lerp(start, target, travel) + Vector2.up * (13f * lift);
                 player.localRotation = playerRotation * Quaternion.AngleAxis(Mathf.Sin(stride * 2f) * 6f, Vector3.forward);
                 player.localScale = Vector3.Scale(playerScale, new Vector3(1f - 0.035f * lift, 1f + 0.045f * lift, 1f));
-                onProgress?.Invoke(progress);
                 yield return null;
             }
             player.anchoredPosition = target;
             player.localRotation = playerRotation;
             player.localScale = playerScale;
-            onProgress?.Invoke(1f);
         }
     }
 }
