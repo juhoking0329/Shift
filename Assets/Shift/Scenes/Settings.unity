@@ -529,7 +529,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
+  m_Texture: {fileID: 2800000, guid: d697a1b4dcc543f6831ac456e79e6cc5, type: 3}
   m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
@@ -585,7 +585,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000016}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -678,6 +678,7 @@ RectTransform:
   - {fileID: 2142000715}
   - {fileID: 2142000719}
   - {fileID: 2142000732}
+  - {fileID: 364446147}
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -762,33 +763,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.071354, y: 0.075926, width: 0.854688, height: 0.897222}
-  outline:
-  - {x: 0.006094, y: 0.794634}
-  - {x: 0.015235, y: 0.826625}
-  - {x: 0.037782, y: 0.843137}
-  - {x: 0.424132, y: 0.844169}
-  - {x: 0.429007, y: 0.905057}
-  - {x: 0.441804, y: 0.957688}
-  - {x: 0.461304, y: 0.98968}
-  - {x: 0.477757, y: 1}
-  - {x: 0.510055, y: 0.997936}
-  - {x: 0.533821, y: 0.976264}
-  - {x: 0.553321, y: 0.936017}
-  - {x: 0.563071, y: 0.893705}
-  - {x: 0.566728, y: 0.842105}
-  - {x: 0.963437, y: 0.841073}
-  - {x: 0.984765, y: 0.825593}
-  - {x: 1, y: 0.78741}
-  - {x: 1, y: 0.047472}
-  - {x: 0.993906, y: 0.021672}
-  - {x: 0.97989, y: 0.004128}
-  - {x: 0.964656, y: 0}
-  - {x: 0.018891, y: 0}
-  - {x: 0.004875, y: 0.017544}
-  - {x: 0, y: 0.045408}
-  - {x: 0.000609, y: 0.76161}
+  m_Texture: {fileID: 2800000, guid: 2e68ffd6af92480bb9732609ccd86c2b, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000027
 GameObject:
@@ -855,10 +832,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.504687, y: 0.457407, width: 0.327083, height: 0.181481}
+  m_Texture: {fileID: 2800000, guid: 675c1e7c611a4a6cad5b4435fb8719db, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
-  feather: 0.022
+  feather: 0
 --- !u!1 &2142000031
 GameObject:
   m_ObjectHideFlags: 0
@@ -986,7 +963,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000035}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -1076,28 +1053,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.042042, y: 1}
-  - {x: 0.957958, y: 1}
-  - {x: 0.987387, y: 0.942466}
-  - {x: 1, y: 0.808219}
-  - {x: 1, y: 0.191781}
-  - {x: 0.987387, y: 0.057534}
-  - {x: 0.957958, y: 0}
-  - {x: 0.042042, y: 0}
-  - {x: 0.012613, y: 0.057534}
-  - {x: 0, y: 0.191781}
-  - {x: 0, y: 0.808219}
-  - {x: 0.012613, y: 0.942466}
+  m_Texture: {fileID: 2800000, guid: 3a3f2fdb4aa9442e8b3348bff2787661, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000043
 MonoBehaviour:
@@ -1208,14 +1173,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000048
 GameObject:
@@ -1348,7 +1308,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000052}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -1438,28 +1398,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 31ce6593f1324dd6bfb9aa8ad9d75a77, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.042042, y: 1}
-  - {x: 0.957958, y: 1}
-  - {x: 0.987387, y: 0.942466}
-  - {x: 1, y: 0.808219}
-  - {x: 1, y: 0.191781}
-  - {x: 0.987387, y: 0.057534}
-  - {x: 0.957958, y: 0}
-  - {x: 0.042042, y: 0}
-  - {x: 0.012613, y: 0.057534}
-  - {x: 0, y: 0.191781}
-  - {x: 0, y: 0.808219}
-  - {x: 0.012613, y: 0.942466}
+  m_Texture: {fileID: 2800000, guid: b0f26c8edbed46ebb6b4424258549bf3, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000060
 MonoBehaviour:
@@ -1570,14 +1518,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000065
 GameObject:
@@ -1710,7 +1653,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000069}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -1800,28 +1743,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.042042, y: 1}
-  - {x: 0.957958, y: 1}
-  - {x: 0.987387, y: 0.942466}
-  - {x: 1, y: 0.808219}
-  - {x: 1, y: 0.191781}
-  - {x: 0.987387, y: 0.057534}
-  - {x: 0.957958, y: 0}
-  - {x: 0.042042, y: 0}
-  - {x: 0.012613, y: 0.057534}
-  - {x: 0, y: 0.191781}
-  - {x: 0, y: 0.808219}
-  - {x: 0.012613, y: 0.942466}
+  m_Texture: {fileID: 2800000, guid: 310c09a39add43c29e0df659e99d4a2a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000077
 MonoBehaviour:
@@ -1932,14 +1863,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000082
 GameObject:
@@ -2072,7 +1998,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000086}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -2162,28 +2088,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.042042, y: 1}
-  - {x: 0.957958, y: 1}
-  - {x: 0.987387, y: 0.942466}
-  - {x: 1, y: 0.808219}
-  - {x: 1, y: 0.191781}
-  - {x: 0.987387, y: 0.057534}
-  - {x: 0.957958, y: 0}
-  - {x: 0.042042, y: 0}
-  - {x: 0.012613, y: 0.057534}
-  - {x: 0, y: 0.191781}
-  - {x: 0, y: 0.808219}
-  - {x: 0.012613, y: 0.942466}
+  m_Texture: {fileID: 2800000, guid: 441682d7cd244eb890902cef64bae921, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000094
 MonoBehaviour:
@@ -2294,14 +2208,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000099
 GameObject:
@@ -2792,7 +2701,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000119}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -2882,28 +2791,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.078212, y: 1}
-  - {x: 0.921788, y: 1}
-  - {x: 0.976536, y: 0.941667}
-  - {x: 1, y: 0.805556}
-  - {x: 1, y: 0.194444}
-  - {x: 0.976536, y: 0.058333}
-  - {x: 0.921788, y: 0}
-  - {x: 0.078212, y: 0}
-  - {x: 0.023464, y: 0.058333}
-  - {x: 0, y: 0.194444}
-  - {x: 0, y: 0.805556}
-  - {x: 0.023464, y: 0.941667}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000127
 MonoBehaviour:
@@ -3014,14 +2911,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000132
 GameObject:
@@ -3154,7 +3046,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000136}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -3244,28 +3136,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.078212, y: 1}
-  - {x: 0.921788, y: 1}
-  - {x: 0.976536, y: 0.941667}
-  - {x: 1, y: 0.805556}
-  - {x: 1, y: 0.194444}
-  - {x: 0.976536, y: 0.058333}
-  - {x: 0.921788, y: 0}
-  - {x: 0.078212, y: 0}
-  - {x: 0.023464, y: 0.058333}
-  - {x: 0, y: 0.194444}
-  - {x: 0, y: 0.805556}
-  - {x: 0.023464, y: 0.941667}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000144
 MonoBehaviour:
@@ -3376,14 +3256,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000149
 GameObject:
@@ -3516,7 +3391,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000153}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -3606,28 +3481,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.078212, y: 1}
-  - {x: 0.921788, y: 1}
-  - {x: 0.976536, y: 0.941667}
-  - {x: 1, y: 0.805556}
-  - {x: 1, y: 0.194444}
-  - {x: 0.976536, y: 0.058333}
-  - {x: 0.921788, y: 0}
-  - {x: 0.078212, y: 0}
-  - {x: 0.023464, y: 0.058333}
-  - {x: 0, y: 0.194444}
-  - {x: 0, y: 0.805556}
-  - {x: 0.023464, y: 0.941667}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000161
 MonoBehaviour:
@@ -3738,14 +3601,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000166
 GameObject:
@@ -3878,7 +3736,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000170}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -3968,28 +3826,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.078212, y: 1}
-  - {x: 0.921788, y: 1}
-  - {x: 0.976536, y: 0.941667}
-  - {x: 1, y: 0.805556}
-  - {x: 1, y: 0.194444}
-  - {x: 0.976536, y: 0.058333}
-  - {x: 0.921788, y: 0}
-  - {x: 0.078212, y: 0}
-  - {x: 0.023464, y: 0.058333}
-  - {x: 0, y: 0.194444}
-  - {x: 0, y: 0.805556}
-  - {x: 0.023464, y: 0.941667}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000178
 MonoBehaviour:
@@ -4100,14 +3946,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000183
 GameObject:
@@ -4365,15 +4206,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.72549, g: 0.760784, b: 0.627451, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 31ce6593f1324dd6bfb9aa8ad9d75a77, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.339583, y: 0.550926, width: 0.218229, height: 0.016667}
+  m_Texture: {fileID: 2800000, guid: cb94bd9ceaa54706a0acfe9f56f8f562, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000197
@@ -4695,23 +4536,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.976471, g: 0.807843, b: 0.678431, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.257292, y: 0.910185, width: 0.016667, height: 0.012963}
-  outline:
-  - {x: 0.012821, y: 0.844828}
-  - {x: 0.564103, y: 0.844828}
-  - {x: 0.564103, y: 1}
-  - {x: 1, y: 0.465517}
-  - {x: 0.564103, y: 0}
-  - {x: 0.564103, y: 0.155172}
-  - {x: 0.012821, y: 0.155172}
+  m_Texture: {fileID: 2800000, guid: 3eb129b7346d4ccb99d3c5bfc9013a4a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000215
 GameObject:
@@ -4844,7 +4678,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000219}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -4934,28 +4768,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.04698, y: 1}
-  - {x: 0.95302, y: 1}
-  - {x: 0.985906, y: 0.935385}
-  - {x: 1, y: 0.784615}
-  - {x: 1, y: 0.215385}
-  - {x: 0.985906, y: 0.064615}
-  - {x: 0.95302, y: 0}
-  - {x: 0.04698, y: 0}
-  - {x: 0.014094, y: 0.064615}
-  - {x: 0, y: 0.215385}
-  - {x: 0, y: 0.784615}
-  - {x: 0.014094, y: 0.935385}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000227
 MonoBehaviour:
@@ -5066,14 +4888,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000232
 GameObject:
@@ -5370,15 +5187,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.745098, g: 0.572549, b: 0.403922, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 997fabf5f6d5406483fcc636fd0a3a80, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.119792, y: 0.801852, width: 0.188542, height: 0.05}
+  m_Texture: {fileID: 2800000, guid: 071efcc90ee441bdb8bd997f305e1584, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000248
@@ -5475,15 +5292,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.686275, g: 0.737255, b: 0.588235, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 31ce6593f1324dd6bfb9aa8ad9d75a77, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.339583, y: 0.550926, width: 0.218229, height: 0.016667}
+  m_Texture: {fileID: 2800000, guid: 2fca2101ee434d909bbca220edb0dd70, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000254
@@ -5580,15 +5397,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.870588, b: 0.764706, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.263021, y: 0.909259, width: 0.009375, height: 0.012963}
+  m_Texture: {fileID: 2800000, guid: 9dc4cc1303d640c8a4609c4a07af10d2, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!114 &2142000260
@@ -5864,8 +5681,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.504687, y: 0.457407, width: 0.327083, height: 0.181481}
+  m_Texture: {fileID: 2800000, guid: 0efd30b5e770432cb2fa303a3f218386, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000273
@@ -6290,15 +6107,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.745098, g: 0.572549, b: 0.403922, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 997fabf5f6d5406483fcc636fd0a3a80, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.119792, y: 0.801852, width: 0.188542, height: 0.05}
+  m_Texture: {fileID: 2800000, guid: 071efcc90ee441bdb8bd997f305e1584, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000294
@@ -6395,15 +6212,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.686275, g: 0.737255, b: 0.588235, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 31ce6593f1324dd6bfb9aa8ad9d75a77, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.339583, y: 0.550926, width: 0.218229, height: 0.016667}
+  m_Texture: {fileID: 2800000, guid: 2fca2101ee434d909bbca220edb0dd70, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000300
@@ -6500,15 +6317,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.870588, b: 0.764706, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.263021, y: 0.909259, width: 0.009375, height: 0.012963}
+  m_Texture: {fileID: 2800000, guid: 9dc4cc1303d640c8a4609c4a07af10d2, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!114 &2142000306
@@ -6784,8 +6601,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.504687, y: 0.457407, width: 0.327083, height: 0.181481}
+  m_Texture: {fileID: 2800000, guid: 0efd30b5e770432cb2fa303a3f218386, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000319
@@ -7210,15 +7027,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.745098, g: 0.572549, b: 0.403922, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 997fabf5f6d5406483fcc636fd0a3a80, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.119792, y: 0.801852, width: 0.188542, height: 0.05}
+  m_Texture: {fileID: 2800000, guid: 071efcc90ee441bdb8bd997f305e1584, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000340
@@ -7315,15 +7132,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.686275, g: 0.737255, b: 0.588235, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 31ce6593f1324dd6bfb9aa8ad9d75a77, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.339583, y: 0.550926, width: 0.218229, height: 0.016667}
+  m_Texture: {fileID: 2800000, guid: 2fca2101ee434d909bbca220edb0dd70, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000346
@@ -7420,15 +7237,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.870588, b: 0.764706, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.263021, y: 0.909259, width: 0.009375, height: 0.012963}
+  m_Texture: {fileID: 2800000, guid: 9dc4cc1303d640c8a4609c4a07af10d2, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!114 &2142000352
@@ -7704,8 +7521,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.504687, y: 0.457407, width: 0.327083, height: 0.181481}
+  m_Texture: {fileID: 2800000, guid: 0efd30b5e770432cb2fa303a3f218386, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
 --- !u!1 &2142000365
@@ -8045,7 +7862,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000378}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -8135,28 +7952,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.045307, y: 1}
-  - {x: 0.954693, y: 1}
-  - {x: 0.986408, y: 0.944}
-  - {x: 1, y: 0.813333}
-  - {x: 1, y: 0.186667}
-  - {x: 0.986408, y: 0.056}
-  - {x: 0.954693, y: 0}
-  - {x: 0.045307, y: 0}
-  - {x: 0.013592, y: 0.056}
-  - {x: 0, y: 0.186667}
-  - {x: 0, y: 0.813333}
-  - {x: 0.013592, y: 0.944}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000386
 MonoBehaviour:
@@ -8267,14 +8072,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000391
 GameObject:
@@ -8620,21 +8420,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.172917, y: 0.368519, width: 0.065104, height: 0.081481}
-  outline:
-  - {x: 0.033929, y: 1}
-  - {x: 0.966071, y: 1}
-  - {x: 0.989821, y: 0.950435}
-  - {x: 1, y: 0.834783}
-  - {x: 1, y: 0.165217}
-  - {x: 0.989821, y: 0.049565}
-  - {x: 0.966071, y: 0}
-  - {x: 0.033929, y: 0}
-  - {x: 0.010179, y: 0.049565}
-  - {x: 0, y: 0.165217}
-  - {x: 0, y: 0.834783}
-  - {x: 0.010179, y: 0.950435}
+  m_Texture: {fileID: 2800000, guid: d90f3f09bca34a04973d435ea1fc5b99, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000409
 GameObject:
@@ -8780,16 +8568,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.258854, y: 0.910185, width: 0.017188, height: 0.012037}
-  outline:
-  - {x: 0, y: 0.672727}
-  - {x: 0.606742, y: 0.672727}
-  - {x: 0.606742, y: 1}
-  - {x: 1, y: 0.490909}
-  - {x: 0.606742, y: 0}
-  - {x: 0.606742, y: 0.309091}
-  - {x: 0, y: 0.309091}
+  m_Texture: {fileID: 2800000, guid: c2fbc9c8313d423ca4e44606609915d9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000417
 GameObject:
@@ -8843,7 +8624,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000417}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -8933,28 +8714,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.027944, y: 1}
-  - {x: 0.972056, y: 1}
-  - {x: 0.991617, y: 0.963478}
-  - {x: 1, y: 0.878261}
-  - {x: 1, y: 0.121739}
-  - {x: 0.991617, y: 0.036522}
-  - {x: 0.972056, y: 0}
-  - {x: 0.027944, y: 0}
-  - {x: 0.008383, y: 0.036522}
-  - {x: 0, y: 0.121739}
-  - {x: 0, y: 0.878261}
-  - {x: 0.008383, y: 0.963478}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000425
 MonoBehaviour:
@@ -9065,14 +8834,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000430
 GameObject:
@@ -9205,7 +8969,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000434}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -9295,28 +9059,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.045307, y: 1}
-  - {x: 0.954693, y: 1}
-  - {x: 0.986408, y: 0.944}
-  - {x: 1, y: 0.813333}
-  - {x: 1, y: 0.186667}
-  - {x: 0.986408, y: 0.056}
-  - {x: 0.954693, y: 0}
-  - {x: 0.045307, y: 0}
-  - {x: 0.013592, y: 0.056}
-  - {x: 0, y: 0.186667}
-  - {x: 0, y: 0.813333}
-  - {x: 0.013592, y: 0.944}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000442
 MonoBehaviour:
@@ -9427,14 +9179,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000447
 GameObject:
@@ -9780,21 +9527,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.172917, y: 0.368519, width: 0.065104, height: 0.081481}
-  outline:
-  - {x: 0.033929, y: 1}
-  - {x: 0.966071, y: 1}
-  - {x: 0.989821, y: 0.950435}
-  - {x: 1, y: 0.834783}
-  - {x: 1, y: 0.165217}
-  - {x: 0.989821, y: 0.049565}
-  - {x: 0.966071, y: 0}
-  - {x: 0.033929, y: 0}
-  - {x: 0.010179, y: 0.049565}
-  - {x: 0, y: 0.165217}
-  - {x: 0, y: 0.834783}
-  - {x: 0.010179, y: 0.950435}
+  m_Texture: {fileID: 2800000, guid: d90f3f09bca34a04973d435ea1fc5b99, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000465
 GameObject:
@@ -9940,16 +9675,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.258854, y: 0.910185, width: 0.017188, height: 0.012037}
-  outline:
-  - {x: 0, y: 0.672727}
-  - {x: 0.606742, y: 0.672727}
-  - {x: 0.606742, y: 1}
-  - {x: 1, y: 0.490909}
-  - {x: 0.606742, y: 0}
-  - {x: 0.606742, y: 0.309091}
-  - {x: 0, y: 0.309091}
+  m_Texture: {fileID: 2800000, guid: c2fbc9c8313d423ca4e44606609915d9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000473
 GameObject:
@@ -10003,7 +9731,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000473}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -10093,28 +9821,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.027944, y: 1}
-  - {x: 0.972056, y: 1}
-  - {x: 0.991617, y: 0.963478}
-  - {x: 1, y: 0.878261}
-  - {x: 1, y: 0.121739}
-  - {x: 0.991617, y: 0.036522}
-  - {x: 0.972056, y: 0}
-  - {x: 0.027944, y: 0}
-  - {x: 0.008383, y: 0.036522}
-  - {x: 0, y: 0.121739}
-  - {x: 0, y: 0.878261}
-  - {x: 0.008383, y: 0.963478}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000481
 MonoBehaviour:
@@ -10225,14 +9941,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000486
 GameObject:
@@ -10365,7 +10076,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000490}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -10455,28 +10166,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.045307, y: 1}
-  - {x: 0.954693, y: 1}
-  - {x: 0.986408, y: 0.944}
-  - {x: 1, y: 0.813333}
-  - {x: 1, y: 0.186667}
-  - {x: 0.986408, y: 0.056}
-  - {x: 0.954693, y: 0}
-  - {x: 0.045307, y: 0}
-  - {x: 0.013592, y: 0.056}
-  - {x: 0, y: 0.186667}
-  - {x: 0, y: 0.813333}
-  - {x: 0.013592, y: 0.944}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000498
 MonoBehaviour:
@@ -10587,14 +10286,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000503
 GameObject:
@@ -10940,21 +10634,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.172917, y: 0.368519, width: 0.065104, height: 0.081481}
-  outline:
-  - {x: 0.033929, y: 1}
-  - {x: 0.966071, y: 1}
-  - {x: 0.989821, y: 0.950435}
-  - {x: 1, y: 0.834783}
-  - {x: 1, y: 0.165217}
-  - {x: 0.989821, y: 0.049565}
-  - {x: 0.966071, y: 0}
-  - {x: 0.033929, y: 0}
-  - {x: 0.010179, y: 0.049565}
-  - {x: 0, y: 0.165217}
-  - {x: 0, y: 0.834783}
-  - {x: 0.010179, y: 0.950435}
+  m_Texture: {fileID: 2800000, guid: d90f3f09bca34a04973d435ea1fc5b99, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000521
 GameObject:
@@ -11100,16 +10782,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 09ba83d06b064a618c0e036a03343812, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.258854, y: 0.910185, width: 0.017188, height: 0.012037}
-  outline:
-  - {x: 0, y: 0.672727}
-  - {x: 0.606742, y: 0.672727}
-  - {x: 0.606742, y: 1}
-  - {x: 1, y: 0.490909}
-  - {x: 0.606742, y: 0}
-  - {x: 0.606742, y: 0.309091}
-  - {x: 0, y: 0.309091}
+  m_Texture: {fileID: 2800000, guid: c2fbc9c8313d423ca4e44606609915d9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000529
 GameObject:
@@ -11163,7 +10838,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000529}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -11253,28 +10928,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.027944, y: 1}
-  - {x: 0.972056, y: 1}
-  - {x: 0.991617, y: 0.963478}
-  - {x: 1, y: 0.878261}
-  - {x: 1, y: 0.121739}
-  - {x: 0.991617, y: 0.036522}
-  - {x: 0.972056, y: 0}
-  - {x: 0.027944, y: 0}
-  - {x: 0.008383, y: 0.036522}
-  - {x: 0, y: 0.121739}
-  - {x: 0, y: 0.878261}
-  - {x: 0.008383, y: 0.963478}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000537
 MonoBehaviour:
@@ -11385,14 +11048,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000542
 GameObject:
@@ -11525,7 +11183,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000546}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -11615,28 +11273,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9e2164bdb4c74b219501ea2596fa609f, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.026923, y: 1}
-  - {x: 0.973077, y: 1}
-  - {x: 0.991923, y: 0.942466}
-  - {x: 1, y: 0.808219}
-  - {x: 1, y: 0.191781}
-  - {x: 0.991923, y: 0.057534}
-  - {x: 0.973077, y: 0}
-  - {x: 0.026923, y: 0}
-  - {x: 0.008077, y: 0.057534}
-  - {x: 0, y: 0.191781}
-  - {x: 0, y: 0.808219}
-  - {x: 0.008077, y: 0.942466}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000554
 MonoBehaviour:
@@ -11747,14 +11393,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000559
 GameObject:
@@ -12199,7 +11840,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000579}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -12289,28 +11930,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.051661, y: 1}
-  - {x: 0.948339, y: 1}
-  - {x: 0.984502, y: 0.936364}
-  - {x: 1, y: 0.787879}
-  - {x: 1, y: 0.212121}
-  - {x: 0.984502, y: 0.063636}
-  - {x: 0.948339, y: 0}
-  - {x: 0.051661, y: 0}
-  - {x: 0.015498, y: 0.063636}
-  - {x: 0, y: 0.212121}
-  - {x: 0, y: 0.787879}
-  - {x: 0.015498, y: 0.936364}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000587
 MonoBehaviour:
@@ -12421,14 +12050,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000592
 GameObject:
@@ -12561,7 +12185,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000596}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -12651,28 +12275,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.051661, y: 1}
-  - {x: 0.948339, y: 1}
-  - {x: 0.984502, y: 0.936364}
-  - {x: 1, y: 0.787879}
-  - {x: 1, y: 0.212121}
-  - {x: 0.984502, y: 0.063636}
-  - {x: 0.948339, y: 0}
-  - {x: 0.051661, y: 0}
-  - {x: 0.015498, y: 0.063636}
-  - {x: 0, y: 0.212121}
-  - {x: 0, y: 0.787879}
-  - {x: 0.015498, y: 0.936364}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000604
 MonoBehaviour:
@@ -12783,14 +12395,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000609
 GameObject:
@@ -12923,7 +12530,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000613}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -13013,28 +12620,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.051661, y: 1}
-  - {x: 0.948339, y: 1}
-  - {x: 0.984502, y: 0.936364}
-  - {x: 1, y: 0.787879}
-  - {x: 1, y: 0.212121}
-  - {x: 0.984502, y: 0.063636}
-  - {x: 0.948339, y: 0}
-  - {x: 0.051661, y: 0}
-  - {x: 0.015498, y: 0.063636}
-  - {x: 0, y: 0.212121}
-  - {x: 0, y: 0.787879}
-  - {x: 0.015498, y: 0.936364}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000621
 MonoBehaviour:
@@ -13145,14 +12740,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000626
 GameObject:
@@ -13285,7 +12875,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000630}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -13375,28 +12965,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.051661, y: 1}
-  - {x: 0.948339, y: 1}
-  - {x: 0.984502, y: 0.936364}
-  - {x: 1, y: 0.787879}
-  - {x: 1, y: 0.212121}
-  - {x: 0.984502, y: 0.063636}
-  - {x: 0.948339, y: 0}
-  - {x: 0.051661, y: 0}
-  - {x: 0.015498, y: 0.063636}
-  - {x: 0, y: 0.212121}
-  - {x: 0, y: 0.787879}
-  - {x: 0.015498, y: 0.936364}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000638
 MonoBehaviour:
@@ -13507,14 +13085,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000643
 GameObject:
@@ -13726,7 +13299,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000651}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -13816,28 +13389,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.071066, y: 1}
-  - {x: 0.928934, y: 1}
-  - {x: 0.97868, y: 0.928814}
-  - {x: 1, y: 0.762712}
-  - {x: 1, y: 0.237288}
-  - {x: 0.97868, y: 0.071186}
-  - {x: 0.928934, y: 0}
-  - {x: 0.071066, y: 0}
-  - {x: 0.02132, y: 0.071186}
-  - {x: 0, y: 0.237288}
-  - {x: 0, y: 0.762712}
-  - {x: 0.02132, y: 0.928814}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000659
 MonoBehaviour:
@@ -13948,14 +13509,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000664
 GameObject:
@@ -14088,7 +13644,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000668}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -14178,28 +13734,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 02fc06080b774b26b45ad4d9985c9039, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.023333, y: 1}
-  - {x: 0.976667, y: 1}
-  - {x: 0.993, y: 0.94878}
-  - {x: 1, y: 0.829268}
-  - {x: 1, y: 0.170732}
-  - {x: 0.993, y: 0.05122}
-  - {x: 0.976667, y: 0}
-  - {x: 0.023333, y: 0}
-  - {x: 0.007, y: 0.05122}
-  - {x: 0, y: 0.170732}
-  - {x: 0, y: 0.829268}
-  - {x: 0.007, y: 0.94878}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000676
 MonoBehaviour:
@@ -14310,14 +13854,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000681
 GameObject:
@@ -14683,7 +14222,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000697}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -14749,7 +14288,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.546354, y: 0.112963}
   m_AnchorMax: {x: 0.655729, y: 0.162037}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 10}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2142000703
@@ -14773,28 +14312,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.968627, b: 0.898039, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.066667, y: 1}
-  - {x: 0.933333, y: 1}
-  - {x: 0.98, y: 0.920755}
-  - {x: 1, y: 0.735849}
-  - {x: 1, y: 0.264151}
-  - {x: 0.98, y: 0.079245}
-  - {x: 0.933333, y: 0}
-  - {x: 0.066667, y: 0}
-  - {x: 0.02, y: 0.079245}
-  - {x: 0, y: 0.264151}
-  - {x: 0, y: 0.735849}
-  - {x: 0.02, y: 0.920755}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000705
 MonoBehaviour:
@@ -14905,14 +14432,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000710
 GameObject:
@@ -15045,7 +14567,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000714}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -15111,7 +14633,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.664063, y: 0.112963}
   m_AnchorMax: {x: 0.758333, y: 0.162037}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 10}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2142000720
@@ -15135,28 +14657,16 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.960784, g: 0.764706, b: 0.356863, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.868229, y: 0.540741, width: 0.021875, height: 0.109259}
-  outline:
-  - {x: 0.077348, y: 1}
-  - {x: 0.922652, y: 1}
-  - {x: 0.976796, y: 0.920755}
-  - {x: 1, y: 0.735849}
-  - {x: 1, y: 0.264151}
-  - {x: 0.976796, y: 0.079245}
-  - {x: 0.922652, y: 0}
-  - {x: 0.077348, y: 0}
-  - {x: 0.023204, y: 0.079245}
-  - {x: 0, y: 0.264151}
-  - {x: 0, y: 0.735849}
-  - {x: 0.023204, y: 0.920755}
+  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!114 &2142000722
 MonoBehaviour:
@@ -15267,14 +14777,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 128b28cff0d4439f849daf1d96744f28, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.463021, y: 0.748148, width: 0.018229, height: 0.025}
-  outline:
-  - {x: 0, y: 1}
-  - {x: 0.428571, y: 0.925926}
-  - {x: 1, y: 0.296296}
-  - {x: 0.885714, y: 0}
-  - {x: 0.342857, y: 0.148148}
+  m_Texture: {fileID: 2800000, guid: 45ba583c65474ec190ab4276e206a5b9, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  outline: []
   feather: 0
 --- !u!1 &2142000727
 GameObject:
@@ -15386,12 +14891,13 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 865419916}
   - {fileID: 2142000737}
   m_Father: {fileID: 2142000021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.765625, y: 0.107407}
   m_AnchorMax: {x: 0.871875, y: 0.167593}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 10}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2142000733
@@ -15641,6 +15147,150 @@ MonoBehaviour:
   save: {fileID: 2142000722}
   settingsBack: {fileID: 2142000735}
   replayTutorial: {fileID: 2142000676}
+--- !u!1 &364446146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 364446147}
+  - component: {fileID: 364446149}
+  - component: {fileID: 364446148}
+  m_Layer: 0
+  m_Name: Trial metal clamp
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &364446147
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364446146}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2142000021}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.396875, y: 0.8240741}
+  m_AnchorMax: {x: 0.5932292, y: 0.9675926}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &364446148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364446146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 280d41d97ae74df78cd9ac9ba278cf91, type: 3}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &364446149
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 364446146}
+  m_CullTransparentMesh: 1
+--- !u!1 &865419915
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 865419916}
+  - component: {fileID: 865419918}
+  - component: {fileID: 865419917}
+  m_Layer: 0
+  m_Name: Trial return ticket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &865419916
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 865419915}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2142000732}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &865419917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 865419915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: ac7a3eafe8ba44f288dec38bf7d70163, type: 3}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!222 &865419918
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 865419915}
+  m_CullTransparentMesh: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

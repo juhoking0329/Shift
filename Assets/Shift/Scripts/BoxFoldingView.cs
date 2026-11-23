@@ -11,6 +11,9 @@ namespace Shift
         [SerializeField, Tooltip("상자와 컨베이어의 3D 오브젝트를 갱신하는 씬 컴포넌트입니다.")]
         private FoldingLineVisual line;
 
+        [SerializeField, Tooltip("납품 작업표, 박자 레일과 판정 도장을 연결합니다.")]
+        private WorkOrderHud workOrder;
+
         [Header("점수판과 안내")]
         [SerializeField, Tooltip("현재 상자의 BPM을 표시하는 숫자 텍스트입니다.")]
         private Text tempo;
@@ -120,7 +123,15 @@ namespace Shift
 
             int visibleBoxes = tutorial && run.DeliveryStreak >= tutorialGoal ? run.Delivered + run.Rejected : run.TotalBoxes;
             line.Present(run, visibleBoxes, preview ? 0d : time, options.TimingOffset / 1000d);
-            PresentResult(run);
+            if (workOrder == null)
+                PresentResult(run);
+            else
+            {
+                status.text = stageName;
+                if (!tutorial)
+                    patternLabel.text = powerOut ? words.Get("game.blackout") : $"{box + 1:00} / {run.TotalBoxes:00}   ·   {patternLabel.text}";
+                workOrder.Present(run, box, beat, time, preview, tutorial, tutorialGoal, words, options);
+            }
             bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {

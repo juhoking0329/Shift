@@ -125,7 +125,7 @@ box.delivered	납품 완료	Delivered	納品完了	已交货
 box.rejected	반려	Rejected	差し戻し	已退回
 box.result	상자 {0}   ·   {1}	Box {0}   ·   {1}	箱 {0}   ·   {1}	箱子 {0}   ·   {1}
 pause.title	일시정지	Paused	一時停止	已暂停
-pause.body	컨베이어와 박자가 멈췄어요.	The belt and beat are paused.	ベルトと拍が止まっています。	传送带和节拍已暂停。
+pause.body	작업과 박자가 잠시 멈췄어요.	Work and the beat are paused.	作業と拍が一時停止しています。	作业和节拍已暂停。
 pause.keys	Enter / Esc 이어 하기     Backspace 근무 선택	Enter / Esc Resume     Backspace Shift select	Enter / Esc 再開     Backspace シフト選択	Enter / Esc 继续     Backspace 选择班次
 resume.title	{0}초 뒤에 이어 해요	Resuming in {0} s	{0}秒後に再開	{0} 秒后继续
 resume.keys	Esc  일시정지	Esc  Pause	Esc  一時停止	Esc  暂停
@@ -179,7 +179,7 @@ paper.stamp.checked	검수 완료	Inspected	検品済み	已验收
 paper.stamp.honors	우수 사원	Outstanding employee	優秀社員	优秀员工
 paper.receipt.title	납품 영수증	Delivery receipt	納品伝票	交货收据
 paper.receipt.shift	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}
-paper.receipt.good	성공한 납품	Delivered	納品成功	成功交货
+paper.receipt.good	일반 납품	Standard deliveries	通常の納品	普通交货
 paper.receipt.perfect	완벽한 납품	Perfect deliveries	完璧な納品	完美交货
 paper.receipt.miss	망가진 상자	Damaged boxes	破損した箱	破损纸箱
 paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
@@ -188,3 +188,7 @@ lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop
 lesson.exit.yes	예	Yes	はい	是
 lesson.exit.no	아니요	No	いいえ	否
 lesson.complete	튜토리얼 완료	Tutorial complete	チュートリアル完了	教程完成
+hud.workorder	근무 지시서	WORK ORDER	作業指示書	作业单
+hud.quota	납품 목표	QUOTA	納品目標	交货目标
+hud.ready	작업 준비	GET READY	作業準備	准备开工
+hud.streak	연속 납품 {0}	Streak ×{0}	連続納品 {0}	连续交货 {0}
