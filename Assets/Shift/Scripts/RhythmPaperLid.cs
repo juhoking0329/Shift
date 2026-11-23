@@ -30,6 +30,9 @@ namespace Shift
         [SerializeField, Range(0f, 1f), Tooltip("에디터에서 열림을 확인하는 값입니다. 0은 닫힘, 1은 완전히 열림입니다.")]
         private float openness;
 
+        [SerializeField, Tooltip("같은 피벗의 임시 상자 이미지 세 장을 재생합니다.")]
+        private TrialParcelFrames trialFrames;
+
         public override Texture mainTexture => ActiveFace.texture != null ? ActiveFace.texture : s_WhiteTexture;
 
         private Face ActiveFace => ShowsInside(openness) ? inside : outside;
@@ -37,6 +40,8 @@ namespace Shift
         internal void Present(float amount)
         {
             amount = Mathf.Clamp01(amount);
+            if (trialFrames != null)
+                trialFrames.Present(amount);
             if (openness == amount)
                 return;
 

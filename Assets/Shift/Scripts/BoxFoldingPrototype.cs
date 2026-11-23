@@ -93,6 +93,13 @@ namespace Shift
 
         private InputActionMap foldingActions;
         private InputAction calibrationTap;
+        [SerializeField, Tooltip("접기, 발도장, 발송, 영수증 등 효과음을 재생하는 전용 출력입니다.")]
+        private AudioSource paperEffects;
+        [SerializeField, Tooltip("좌우 골판지 접기, 발도장과 발송 효과음입니다.")]
+        private AudioClip foldLeftSound, foldRightSound, stampSound, sendSound;
+        [SerializeField, Tooltip("완벽 납품, 반려, 종이 버튼 선택 효과음입니다.")]
+        private AudioClip acceptedSound, rejectedSound, selectSound;
+
         private AudioSource metronome;
         private AudioClip clickTrack, roundMusic, menuMusic, previewClick, timingLoop;
         private BoxFoldingRun run;
@@ -322,7 +329,15 @@ namespace Shift
 
             if (transition == null && mode == FoldingMode.Playing)
             {
+                int finished = run.Delivered + run.Rejected;
                 run.Advance(previousTime - options.TimingOffset / 1000d);
+                if (run.Delivered + run.Rejected > finished)
+                {
+                    BoxResult result = run.ResultAt(run.Delivered + run.Rejected - 1);
+                    if (result == BoxResult.Rejected) PlayPaperSound(rejectedSound, 0.58f);
+                    else if (run.DeliveryStreak == 1 || run.DeliveryStreak % 4 == 0)
+                        PlayPaperSound(acceptedSound, 0.64f);
+                }
                 previousTime = now - origin;
                 if ((IsTutorial && Cleared)
                     || (previousTime >= run.EndTime && run.Delivered + run.Rejected == run.TotalBoxes))
@@ -465,6 +480,7 @@ namespace Shift
         internal void StartFromTitle()
         {
             if (mode != FoldingMode.Title || transition != null) return;
+            PlayPaperSound(selectSound, 0.66f);
             transition = StartCoroutine(FadeToScreen(ShowStages));
         }
 
@@ -563,6 +579,7 @@ namespace Shift
         internal void OpenSettings()
         {
             if (mode != FoldingMode.Title || transition != null) return;
+            PlayPaperSound(selectSound, 0.66f);
             draft = options.Copy();
             settingsNotice = null;
             settingsTab = RhythmSettingsTab.Timing;
@@ -1027,15 +1044,31 @@ namespace Shift
             PrepareStageBox(resultsBox, activeStage);
             SetMode(FoldingMode.Results);
             yield return resultsBox.WriteInformation();
-            yield return resultsBox.ShowReceipt(Words, run);
+            yield return resultsBox.ShowReceipt(Words, run,
+                () => PlayPaperSound(selectSound, 0.22f),
+                () =>
+                {
+                    PlayPaperSound(stampSound, 0.82f);
+                    PlayPaperSound(run.Cleared ? acceptedSound : rejectedSound, 0.52f);
+                });
             transition = null;
         }
 
         private void HandleFoldingInput(InputAction.CallbackContext context)
         {
             if (mode != FoldingMode.Playing || transition != null || !context.performed) return;
-            if (Enum.TryParse(context.action.name, out FoldingAction action))
-                run.RecordInput(action, SongTime(context.time), options.TimingOffset);
+            if (!Enum.TryParse(context.action.name, out FoldingAction action)
+                || !run.RecordInput(action, SongTime(context.time), options.TimingOffset)) return;
+
+            AudioClip clip = action switch
+            {
+                FoldingAction.FoldLeft => foldLeftSound,
+                FoldingAction.FoldRight => foldRightSound,
+                FoldingAction.TapePress => stampSound,
+                FoldingAction.TapeRelease => sendSound,
+                _ => null
+            };
+            PlayPaperSound(clip, 0.92f);
         }
 
         private void HandleCalibrationInput(InputAction.CallbackContext context)
@@ -1099,14 +1132,14 @@ namespace Shift
             switch (mode)
             {
                 case FoldingMode.Paused:
-                    roundPanel.Present(Words.Get("pause.title"), Words.Get("pause.body"), Words.Get("pause.keys"));
+                    roundPanel.Present(mode, Words.Get("pause.title"), Words.Get("pause.body"), Words.Get("pause.keys"));
                     break;
                 case FoldingMode.Resuming:
-                    roundPanel.Present(Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), "", Words.Get("resume.keys"));
+                    roundPanel.Present(mode, Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), "", Words.Get("resume.keys"));
                     break;
                 case FoldingMode.Results:
                     string detail = Words.Get("lesson.streak", run.DeliveryStreak, FoldingLesson ? 1 : TutorialGoal);
-                    roundPanel.Present(Words.Get(Cleared ? "result.pass" : "result.fail"), detail,
+                    roundPanel.Present(mode, Words.Get(Cleared ? "result.pass" : "result.fail"), detail,
                         Words.Get(replayFromSettings ? "result.settingskeys" : Cleared ? "result.nextkeys" : "result.keys"));
                     break;
             }
@@ -1153,10 +1186,18 @@ namespace Shift
             musicSource.Play();
         }
 
+        private void PlayPaperSound(AudioClip sound, float gain)
+        {
+            if (paperEffects != null && sound != null)
+                paperEffects.PlayOneShot(sound, gain);
+        }
+
         private void ApplyVolume(RhythmOptions source)
         {
             float master = source.Muted(0) ? 0f : source.Master / 100f;
             metronome.volume = source.Muted(2) ? 0f : master * source.Effects / 100f * clickVolume;
+            if (paperEffects != null)
+                paperEffects.volume = source.Muted(2) ? 0f : master * source.Effects / 100f;
             musicSource.volume = source.Muted(1) ? 0f : master * source.Music / 100f;
         }
 

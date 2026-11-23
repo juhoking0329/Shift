@@ -52,6 +52,9 @@ namespace Shift
         [SerializeField, Tooltip("납품 신호등에 쓰는 색입니다.")]
         private Color successColor = new Color(0.31f, 0.84f, 0.63f);
 
+        [SerializeField, Tooltip("임시 종이공예 작업대의 상태별 그림을 표시합니다.")]
+        private TrialWorkstation trialWorkstation;
+
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private MaterialPropertyBlock tint;
         private Vector3 previewPosition;
@@ -78,6 +81,12 @@ namespace Shift
 
         internal void Present(BoxFoldingRun run, int boxIndex, double time, bool preview)
         {
+            if (trialWorkstation != null)
+            {
+                trialWorkstation.Present(run, boxIndex, time, preview);
+                return;
+            }
+
             float progress = preview ? 0f : run.BoxProgress(boxIndex, time);
             Vector3 position = preview ? previewPosition : Vector3.Lerp(boxEntry.position, boxExit.position, progress);
             float reject = run.ResultAt(boxIndex) == BoxResult.Rejected ? Mathf.InverseLerp(0.83f, 1f, progress) : 0f;

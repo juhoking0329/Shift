@@ -32,6 +32,9 @@ namespace Shift
         [SerializeField, Min(0.05f), Tooltip("EXIT 점등 애니메이션 한 프레임의 길이입니다. 단위는 초입니다.")]
         private float lampFrameSeconds = 0.1f;
 
+        [SerializeField, Tooltip("종이 카드와 뒷면 그림자입니다. 클릭 영역은 원래 자리에 고정됩니다.")]
+        private RectTransform paperFace, castShadow;
+
         private RectTransform tile;
         private CanvasGroup tileGroup;
         private Vector2 tilePosition;
@@ -66,7 +69,8 @@ namespace Shift
         internal void RevealFrom(Vector2 origin, float amount)
         {
             float travel = Mathf.SmoothStep(0f, 1f, amount);
-            tile.anchoredPosition = Vector2.Lerp(origin, tilePosition, travel);
+            float arc = Mathf.Sin(Mathf.PI * travel);
+            tile.anchoredPosition = Vector2.Lerp(origin, tilePosition, travel) + Vector2.up * (tile.rect.height * 0.21f * arc);
             tile.localScale = tileScale * Mathf.Lerp(0.16f, 1f, travel);
             tileGroup.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.48f, amount));
         }
@@ -95,6 +99,22 @@ namespace Shift
             scaleAmount = Mathf.SmoothStep(scaleStartAmount, selected ? 1f : 0f, scaleProgress);
             float scale = Mathf.Lerp(1f, selectedScale, scaleAmount);
             icon.localScale = new Vector3(iconScale.x * scale, iconScale.y * scale, iconScale.z);
+            if (paperFace != null)
+            {
+                float side = decoration == Decoration.Gear ? 1f : decoration == Decoration.ExitSign ? -1f : 0f;
+                float settle = selected ? Mathf.Sin(scaleProgress * Mathf.PI) * (1f - scaleProgress) : 0f;
+                float height = tile.rect.height * (0.064f * scaleAmount + 0.035f * settle);
+                float angle = side * Mathf.Lerp(7f, 2f, scaleAmount) + settle * (side == 0f ? -3f : side * 4f);
+                paperFace.anchoredPosition = Vector2.up * height;
+                paperFace.localRotation = Quaternion.AngleAxis(angle, Vector3.forward);
+                paperFace.localScale = Vector3.one * (1f + 0.045f * scaleAmount);
+                if (castShadow != null)
+                {
+                    castShadow.localRotation = paperFace.localRotation;
+                    castShadow.localScale = paperFace.localScale;
+                    castShadow.anchoredPosition = new Vector2(5f, -7f - height * 0.16f);
+                }
+            }
             switch (decoration)
             {
                 case Decoration.Gear:

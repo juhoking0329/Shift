@@ -161,22 +161,24 @@ namespace Shift
         private int SamplesPerBeat(int bpm) => Math.Max(1, (int)Math.Round(SampleRate * 60d / Math.Max(1, bpm)));
         private double Midpoint(int beat) => (TimeAt(beat) + TimeAt(beat + 1)) * 0.5;
 
-        public void RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
+        public bool RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
         {
             double correctedTime = time - timingOffsetMs / 1000d;
             int index = NearestBeat(correctedTime);
             if (action == FoldingAction.Rest || index < 0 || index >= beats.Length)
-                return;
+                return false;
 
             ref FoldingBeat beat = ref beats[index];
             if (beat.Resolved || beat.Action != action)
-                return;
+                return false;
 
             // Remove floating-point noise at the millisecond window boundaries.
             double offsetMs = Math.Round((correctedTime - TimeAt(index)) * 1000, 6);
             TimingJudgement result = judgement.Evaluate(offsetMs);
-            if (result != TimingJudgement.OutsideWindow)
-                beat.Resolve(result, offsetMs, time);
+            if (result == TimingJudgement.OutsideWindow)
+                return false;
+            beat.Resolve(result, offsetMs, time);
+            return true;
         }
 
         public void Advance(double time)

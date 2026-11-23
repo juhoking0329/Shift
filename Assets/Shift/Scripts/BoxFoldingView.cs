@@ -11,6 +11,9 @@ namespace Shift
         [SerializeField, Tooltip("상자와 컨베이어의 3D 오브젝트를 갱신하는 씬 컴포넌트입니다.")]
         private FoldingLineVisual line;
 
+        [SerializeField, Tooltip("납품 작업표, 박자 레일과 판정 도장을 연결합니다.")]
+        private WorkOrderHud workOrder;
+
         [Header("점수판과 안내")]
         [SerializeField, Tooltip("현재 상자의 BPM을 표시하는 숫자 텍스트입니다.")]
         private Text tempo;
@@ -119,13 +122,22 @@ namespace Shift
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
             line.Present(run, box, time, preview);
-            PresentResult(run);
+            if (workOrder == null)
+                PresentResult(run);
+            else
+            {
+                status.text = stageName;
+                string details = patternLabel.text;
+                patternLabel.text = powerOut ? words.Get("game.blackout") :
+                    tutorial ? details : $"{box + 1:00} / {run.TotalBoxes:00}   ·   {details}";
+                workOrder.Present(run, box, beat, time, preview, tutorial, tutorialGoal, words, options);
+            }
             bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {
                 bool active = index == step;
                 beatCards[index].Present(run.BeatAt(box, index), active, active && pulse,
-                    activeBeatColor, successColor, failureColor, words, options);
+                    activeBeatColor, successColor, failureColor, words, options, workOrder != null);
             }
         }
 
@@ -199,7 +211,7 @@ namespace Shift
             }
 
             public void Present(FoldingBeat beat, bool active, bool pulse, Color highlight, Color success,
-                Color failure, RhythmWords words, RhythmOptions options)
+                Color failure, RhythmWords words, RhythmOptions options, bool printedCard)
             {
                 background.color = pulse ? Color.Lerp(backgroundTint, highlight, 0.25f) : backgroundTint;
                 accent.color = active ? highlight : accentTint;
@@ -217,8 +229,8 @@ namespace Shift
                     {
                         FoldingAction.FoldLeft => "beat.foldleft",
                         FoldingAction.FoldRight => "beat.foldright",
-                        FoldingAction.TapePress => "beat.hold",
-                        FoldingAction.TapeRelease => "beat.release",
+                        FoldingAction.TapePress => printedCard ? "hud.stamp" : "beat.hold",
+                        FoldingAction.TapeRelease => printedCard ? "hud.send" : "beat.release",
                         _ => "beat.wait"
                     });
                     judgement.color = judgementTint;

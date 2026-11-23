@@ -68,6 +68,8 @@ namespace Shift
         [Header("결과 영수증")]
         [SerializeField, Tooltip("점수와 직원 평가를 담아 한꺼번에 아래로 내려오는 영수증입니다.")]
         private RectTransform receipt;
+        [SerializeField, Tooltip("영수증이 위에서 아래로 한 줄씩 인쇄되는 범위입니다.")]
+        private RectMask2D printWindow;
         [SerializeField, Tooltip("영수증이 위쪽 화면 밖에서부터 내려오는 거리입니다. 단위는 UI 픽셀입니다.")]
         private float receiptTravel = 420f;
         [SerializeField, Min(0.01f), Tooltip("영수증이 아래로 내려오는 시간입니다. 단위는 초입니다.")]
@@ -77,6 +79,8 @@ namespace Shift
         [SerializeField] private Text receiptShift;
         [SerializeField, Tooltip("영수증이 멈추면 오른쪽 위 사각형 안에 찍히는 도장입니다.")]
         private RectTransform stamp;
+        [SerializeField, Tooltip("도장이 종이에 닿는 순간 가장자리로 퍼지는 먹 자국입니다.")]
+        private RectTransform[] inkFlecks;
         [SerializeField, Tooltip("도장에 찍힐 등급과 직원 평가 문구입니다.")]
         private Text stampGrade, stampCaption;
         [SerializeField, Tooltip("결과 연출 뒤 테이프를 눌러 재도전하는 버튼과 안내입니다.")]
@@ -86,6 +90,7 @@ namespace Shift
         private Note[] notes;
         private Vector2 receiptRest, stampRest, cutterRest;
         private Vector3 cutLineScale, cutterScale, stampScale;
+        private Quaternion stampRotation;
         private bool startRequested;
 
         internal void Bind(Action replay = null)
@@ -104,6 +109,7 @@ namespace Shift
                 receiptRest = receipt.anchoredPosition;
                 stampRest = stamp.anchoredPosition;
                 stampScale = stamp.localScale;
+                stampRotation = stamp.localRotation;
             }
             if (replay != null)
                 retry.onClick.AddListener(() => replay());
@@ -131,6 +137,8 @@ namespace Shift
             }
             if (receipt != null)
             {
+                if (inkFlecks != null)
+                    foreach (RectTransform fleck in inkFlecks) fleck.gameObject.SetActive(false);
                 receipt.gameObject.SetActive(false);
                 stamp.gameObject.SetActive(false);
                 retry.gameObject.SetActive(false);
@@ -230,12 +238,10 @@ namespace Shift
             });
         }
 
-        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run)
+        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action feedClick, Action stampImpact)
         {
             string earned = GradeFor(run);
-            perfect.text = words.Get("paper.receipt.count", run.PerfectDeliveries);
-            good.text = words.Get("paper.receipt.count", run.Delivered - run.PerfectDeliveries);
-            miss.text = words.Get("paper.receipt.count", run.Rejected);
+            int shownPerfect = -1, shownGood = -1, shownMiss = -1;
             totalLabel.text = words.Get("receipt.total");
             grade.text = earned;
             evaluationLabel.text = words.Get("receipt.evaluation");
@@ -244,24 +250,72 @@ namespace Shift
             stampCaption.text = words.Get(earned == "A+" || earned == "A" ? "paper.stamp.honors" : "paper.stamp.checked");
             retryHint.text = words.Get("paper.retry");
 
-            receipt.anchoredPosition = receiptRest + Vector2.up * receiptTravel;
+            Color ink = run.Cleared ? new Color32(42, 79, 58, 255) : new Color32(141, 52, 43, 255);
+            stampGrade.color = ink;
+            stampCaption.color = ink;
+            receipt.anchoredPosition = receiptRest;
             receipt.gameObject.SetActive(true);
+            int lastFeedClick = -1;
             yield return Animate(receiptSeconds, progress =>
             {
-                receipt.anchoredPosition = receiptRest + Vector2.up * (receiptTravel * (1f - Mathf.SmoothStep(0f, 1f, progress)));
+                float teeth = progress * 29f;
+                int feedClickIndex = Mathf.FloorToInt(teeth / 3f);
+                if (feedClickIndex != lastFeedClick)
+                {
+                    lastFeedClick = feedClickIndex;
+                    feedClick();
+                }
+                float feed = (Mathf.Floor(teeth) + Mathf.SmoothStep(0f, 1f, Mathf.Repeat(teeth, 1f))) / 29f;
+                if (printWindow != null)
+                {
+                    printWindow.padding = new Vector4(0f, receipt.rect.height * (1f - feed), 0f, 0f);
+                    receipt.anchoredPosition = receiptRest + Vector2.up * (Mathf.Sin(teeth * Mathf.PI * 2f) * 1.6f);
+                }
+                else
+                    receipt.anchoredPosition = receiptRest + Vector2.up * (receiptTravel * (1f - feed));
+                PrintCount(words, perfect, run.PerfectDeliveries, Mathf.InverseLerp(.25f, .60f, feed), ref shownPerfect);
+                PrintCount(words, good, run.Delivered - run.PerfectDeliveries, Mathf.InverseLerp(.35f, .71f, feed), ref shownGood);
+                PrintCount(words, miss, run.Rejected, Mathf.InverseLerp(.44f, .81f, feed), ref shownMiss);
             });
             yield return new WaitForSecondsRealtime(0.18f);
 
             stamp.gameObject.SetActive(true);
+            float tilt = run.Cleared ? 5f : -8f;
             yield return Animate(0.12f, progress =>
             {
                 float fall = progress * progress;
                 stamp.anchoredPosition = stampRest + Vector2.up * Mathf.Lerp(54f, 0f, fall);
-                stamp.localScale = stampScale * Mathf.Lerp(1.65f, 0.90f, fall);
+                stamp.localRotation = stampRotation * Quaternion.Euler(0f, 0f, Mathf.Lerp(tilt * 3f, tilt, fall));
+                stamp.localScale = stampScale * Mathf.Lerp(1.55f, 0.90f, fall);
             });
-            yield return Animate(0.13f, progress => stamp.localScale = stampScale * Mathf.Lerp(0.90f, 1f, progress));
+            stampImpact();
+            if (inkFlecks != null)
+                foreach (RectTransform fleck in inkFlecks) fleck.gameObject.SetActive(true);
+            yield return Animate(.27f, progress =>
+            {
+                stamp.localScale = stampScale * (1f - .10f * Mathf.Cos(progress * Mathf.PI * 2f) * (1f - progress));
+                if (inkFlecks == null) return;
+                for (int i = 0; i < inkFlecks.Length; i++)
+                {
+                    float angle = (i + .30f) * 2f * Mathf.PI / inkFlecks.Length;
+                    float distance = Mathf.Lerp(.39f, .55f, 1f - (1f - progress) * (1f - progress));
+                    inkFlecks[i].anchoredPosition = new Vector2(Mathf.Cos(angle) * stamp.rect.width,
+                        Mathf.Sin(angle) * stamp.rect.height) * distance;
+                    inkFlecks[i].localScale = Vector3.one * (1f - progress);
+                }
+            });
+            if (inkFlecks != null)
+                foreach (RectTransform fleck in inkFlecks) fleck.gameObject.SetActive(false);
             retry.gameObject.SetActive(true);
             retryHint.gameObject.SetActive(true);
+        }
+
+        private static void PrintCount(RhythmWords words, Text label, int total, float progress, ref int shown)
+        {
+            int value = Mathf.RoundToInt(total * progress);
+            if (value == shown) return;
+            shown = value;
+            label.text = words.Get("paper.receipt.count", value);
         }
 
         private static string GradeFor(BoxFoldingRun run)

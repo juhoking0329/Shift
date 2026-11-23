@@ -153,6 +153,8 @@ namespace Shift
 
         private void SetMenuReady(bool available)
         {
+            if (available && !menuReady && selectedIndex < 0)
+                ChangeSelection(DefaultSelection, false);
             menuReady = available;
             menuGroup.blocksRaycasts = available;
             menuGroup.interactable = available;
@@ -187,7 +189,7 @@ namespace Shift
             if (entered)
                 ChangeSelection(index, true);
             else if (pointerSelection && selectedIndex == index)
-                ChangeSelection(-1, false);
+                ChangeSelection(DefaultSelection, false);
         }
 
         private void ChangeSelection(int index, bool fromPointer)
