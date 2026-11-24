@@ -34,6 +34,10 @@ namespace Shift
         [SerializeField, Min(1f), Tooltip("작업자가 걸어가는 초당 거리입니다. 1920×1080 기준 픽셀입니다.")]
         private float walkSpeed = 720f;
 
+        [SerializeField, Tooltip("창문 안에서 오른쪽으로 흐르는 구름 그림입니다.")]
+        private RectTransform[] windowClouds;
+        [SerializeField, Min(0f), Tooltip("구름이 창틀 안에서 움직이는 속도입니다. 단위는 초당 UI 픽셀입니다.")]
+        private float cloudSpeed = 12f;
         [SerializeField] private Text rank, tutorialShortcut;
         [SerializeField] private Button tutorial;
         [SerializeField, Tooltip("로딩과 결과 사원증에 적을 이름입니다. 빈칸이면 현지화된 기본 이름을 씁니다.")]
@@ -45,7 +49,10 @@ namespace Shift
         private Vector3 idleScale, selectedScale;
         private Quaternion playerRotation;
         private float authoredExtensionWidth;
+        private float? stampFocusX;
         private Quaternion leftJawOpen, rightJawOpen;
+        private Vector2[] cloudPositions;
+        private double cloudsStartedAt;
 
         internal string PlayerName(RhythmWords words) =>
             string.IsNullOrWhiteSpace(playerNickname) ? words.Get("factory.player") : playerNickname.Trim();
@@ -66,6 +73,10 @@ namespace Shift
             routeStart = route.anchoredPosition;
             authoredExtensionWidth = backdropExtension.rect.width;
             tutorial.onClick.AddListener(() => openTutorial());
+            cloudPositions = new Vector2[windowClouds.Length];
+            for (int index = 0; index < windowClouds.Length; index++)
+                cloudPositions[index] = windowClouds[index].anchoredPosition;
+            cloudsStartedAt = Time.unscaledTimeAsDouble;
 
             stages = new RhythmFactoryStage[stageCount];
             for (int index = 0; index < stageCount; index++)
@@ -97,10 +108,45 @@ namespace Shift
                 stages[index].Initialize(words, font, index + 1);
         }
 
-        internal void ShowProgress(Func<int, bool> isUnlocked)
+        internal void ShowProgress(Func<int, bool> isUnlocked, int stampStage = 0)
         {
             for (int index = 0; index < stages.Length; index++)
-                stages[index].Refresh(isUnlocked(index + 1));
+            {
+                int stage = index + 1;
+                stages[index].Refresh(isUnlocked(stage));
+                stages[index].ShowGrade(stage == stampStage ? null : RhythmProgress.ClearGrade(stage));
+            }
+        }
+
+        internal IEnumerator StampClear(int stage, Action impact) =>
+            stages[stage - 1].Stamp(RhythmProgress.ClearGrade(stage), viewport, impact);
+
+        internal IEnumerator StampPerfectStages(Action impact)
+        {
+            for (int index = 0; index < stages.Length; index++)
+            {
+                int stage = index + 1;
+                stampFocusX = stages[index].Card.anchoredPosition.x;
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return stages[index].Stamp("A+", viewport, () =>
+                {
+                    RhythmProgress.RecordPerfect(stage);
+                    impact?.Invoke();
+                });
+            }
+            stampFocusX = null;
+        }
+
+        internal IEnumerator RevealLockedStages()
+        {
+            foreach (RhythmFactoryStage stage in stages)
+            {
+                if (!stage.Locked) continue;
+                stampFocusX = stage.Card.anchoredPosition.x;
+                yield return new WaitForSecondsRealtime(0.45f);
+                yield return stage.RevealLock();
+            }
+            stampFocusX = null;
         }
 
         private void Focus(int stage)
@@ -132,6 +178,7 @@ namespace Shift
         {
             Focus(stage);
             yield return WalkTo(stages[stage - 1].Arrival);
+            FaceLeft(false);
             playerSelection.gameObject.SetActive(true);
         }
 
@@ -208,6 +255,13 @@ namespace Shift
 
         internal void Present()
         {
+            double cloudTravel = (Time.unscaledTimeAsDouble - cloudsStartedAt) * cloudSpeed;
+            for (int index = 0; index < windowClouds.Length; index++)
+            {
+                RectTransform strip = windowClouds[index];
+                strip.anchoredPosition = cloudPositions[index] + Vector2.right * (float)(cloudTravel % Mathf.Max(1f, strip.rect.width));
+            }
+
             foreach (RhythmFactoryStage stage in stages)
                 stage.AnimatePath(Time.unscaledDeltaTime);
 
@@ -217,7 +271,7 @@ namespace Shift
             if (!Mathf.Approximately(backdropExtension.rect.width, scrollLimit))
                 backdropExtension.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, scrollLimit);
 
-            float target = routeStart.x - Mathf.Clamp(player.anchoredPosition.x, 0f, scrollLimit);
+            float target = routeStart.x - Mathf.Clamp(stampFocusX ?? player.anchoredPosition.x, 0f, scrollLimit);
 
             Vector2 position = route.anchoredPosition;
             float blend = 1f - Mathf.Exp(-cameraFollow * Time.unscaledDeltaTime);

@@ -182,16 +182,72 @@ namespace Shift
         public static bool Cleared(int stage) => Perfect(stage) || PlayerPrefs.GetInt(ClearKey(stage), 0) != 0;
         public static float Best(int stage) => Perfect(stage) ? 100f : PlayerPrefs.GetFloat(BestKey(stage), -1f);
 
-        public static void Record(int stage, BoxFoldingRun result)
+        public static string ClearGrade(int stage)
         {
+            if (!Cleared(stage)) return null;
+            if (Perfect(stage)) return "A+";
+            float best = Best(stage);
+            string recovered = best >= 100f ? "A" : best >= 90f ? "B+" : "B";
+            string saved = PlayerPrefs.GetString(GradeKey(stage), "");
+            return GradeRank(saved) > GradeRank(recovered) ? saved : recovered;
+        }
+
+        internal static string GradeFor(BoxFoldingRun run)
+        {
+            if (run.PerfectRun) return "A+";
+            if (run.Delivered == run.TotalBoxes) return "A";
+            if ((long)run.Delivered * 10 >= (long)run.TotalBoxes * 9) return "B+";
+            return run.Cleared ? "B" : "C";
+        }
+
+        private static int GradeRank(string grade) => grade switch
+        {
+            "A+" => 4,
+            "A" => 3,
+            "B+" => 2,
+            "B" => 1,
+            _ => 0
+        };
+
+        public static bool Record(int stage, BoxFoldingRun result)
+        {
+            string previous = ClearGrade(stage);
+            string earned = GradeFor(result);
+            bool improved = result.Cleared && GradeRank(earned) > GradeRank(previous);
             PlayerPrefs.SetFloat(BestKey(stage), Mathf.Max(Best(stage), result.DeliveryPercent));
             if (result.Cleared)
+            {
                 PlayerPrefs.SetInt(ClearKey(stage), 1);
+                PlayerPrefs.SetString(GradeKey(stage), improved ? earned : previous);
+            }
             if (result.PerfectRun)
                 PlayerPrefs.SetInt(PerfectKey(stage), 1);
             PlayerPrefs.Save();
+            return improved;
         }
 
+        public static void RecordPerfect(int stage)
+        {
+            PlayerPrefs.SetInt(PerfectKey(stage), 1);
+            PlayerPrefs.SetInt(ClearKey(stage), 1);
+            PlayerPrefs.SetFloat(BestKey(stage), 100f);
+            PlayerPrefs.SetString(GradeKey(stage), "A+");
+            PlayerPrefs.Save();
+        }
+
+        public static void ClearStageRecords(int stageCount)
+        {
+            for (int stage = 1; stage <= stageCount; stage++)
+            {
+                PlayerPrefs.DeleteKey(GradeKey(stage));
+                PlayerPrefs.DeleteKey(PerfectKey(stage));
+                PlayerPrefs.DeleteKey(ClearKey(stage));
+                PlayerPrefs.DeleteKey(BestKey(stage));
+            }
+            PlayerPrefs.Save();
+        }
+
+        private static string GradeKey(int stage) => $"Shift.Progress.ClearGrade.{stage}";
         private static string PerfectKey(int stage) => $"Shift.Prototype.Perfect.{stage}";
         private static string ClearKey(int stage) => $"Shift.Progress.Cleared.{stage}";
         private static string BestKey(int stage) => $"Shift.Progress.Best.{stage}";

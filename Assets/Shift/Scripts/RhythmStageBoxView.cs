@@ -60,6 +60,8 @@ namespace Shift
         private float tapeSeconds = 0.34f;
         [SerializeField, Tooltip("로딩 중 테이프를 가르는 커터칼과 절개선입니다.")]
         private RectTransform cutter, cutLine;
+        [SerializeField, Tooltip("칼날이 그림의 오른쪽 변에 닿는 지점입니다. 커터칼 아트를 바꿀 때 이 점을 칼날 끝에 맞춥니다.")]
+        private RectTransform bladeContact;
         [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
         private Button startButton;
         [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
@@ -177,8 +179,9 @@ namespace Shift
 
         internal void ResetCutter(bool atTapeStart = false)
         {
-            cutter.anchoredPosition = atTapeStart ? cutStart.anchoredPosition : cutterRest;
+            cutter.anchoredPosition = cutterRest;
             cutter.localScale = cutterScale * (atTapeStart ? CuttingScale : 1f);
+            if (atTapeStart) PlaceBlade(cutStart.position);
             cutter.gameObject.SetActive(true);
             cutLine.gameObject.SetActive(false);
         }
@@ -232,12 +235,17 @@ namespace Shift
         {
             if (approachTape)
             {
+                Vector3 start = bladeContact.position;
                 yield return Animate(0.24f, progress =>
                 {
-                    cutter.anchoredPosition = Vector2.Lerp(cutterRest, cutStart.anchoredPosition, progress);
                     cutter.localScale = cutterScale * Mathf.Lerp(1f, CuttingScale, progress);
+                    PlaceBlade(Vector3.Lerp(start, cutStart.position, progress));
                 });
             }
+            cutLine.position = cutStart.position;
+            float height = Mathf.Abs(cutLine.parent.InverseTransformPoint(cutStart.position).y -
+                cutLine.parent.InverseTransformPoint(cutEnd.position).y);
+            cutLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             PresentCut(0f);
             cutLine.gameObject.SetActive(true);
             yield return Animate(cutSeconds, PresentCut);
@@ -265,7 +273,7 @@ namespace Shift
 
         internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
         {
-            string earned = GradeFor(run);
+            string earned = RhythmProgress.GradeFor(run);
             perfect.text = words.Get("paper.receipt.count", run.PerfectDeliveries);
             good.text = words.Get("paper.receipt.count", run.Delivered - run.PerfectDeliveries);
             miss.text = words.Get("paper.receipt.count", run.Rejected);
@@ -300,14 +308,6 @@ namespace Shift
             retryHint.gameObject.SetActive(true);
         }
 
-        private static string GradeFor(BoxFoldingRun run)
-        {
-            if (run.PerfectRun) return "A+";
-            if (run.Delivered == run.TotalBoxes) return "A";
-            if ((long)run.Delivered * 10 >= (long)run.TotalBoxes * 9) return "B+";
-            return run.Cleared ? "B" : "C";
-        }
-
         private static IEnumerator Animate(float duration, Action<float> present)
         {
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
@@ -333,9 +333,11 @@ namespace Shift
             rightLid.SetTapeCoverage(height);
         }
 
+        private void PlaceBlade(Vector3 point) => cutter.position += point - bladeContact.position;
+
         private void PresentCut(float progress)
         {
-            cutter.anchoredPosition = Vector2.Lerp(cutStart.anchoredPosition, cutEnd.anchoredPosition, progress);
+            PlaceBlade(Vector3.Lerp(cutStart.position, cutEnd.position, progress));
             cutLine.localScale = new Vector3(cutLineScale.x, progress, cutLineScale.z);
         }
     }

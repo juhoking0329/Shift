@@ -35,7 +35,7 @@ namespace Shift
         [SerializeField] private Button[] keyButtons, languageButtons;
         [SerializeField] private Text[] keyValues, languageValues;
         [SerializeField] private Text settingsMessage, offsetValue, flashValue, replayHint;
-        [SerializeField] private Button flash, reset, save, settingsBack, replayTutorial;
+        [SerializeField] private Button flash, reset, settingsBack, replayTutorial;
 
         private const double RebindBlinkSeconds = 0.25;
 
@@ -95,7 +95,6 @@ namespace Shift
                 offsetButtons[index].onClick.AddListener(() => game.AdjustOffset(step));
             }
             reset.onClick.AddListener(game.ResetSettings);
-            save.onClick.AddListener(game.SaveSettings);
             settingsBack.onClick.AddListener(game.CancelSettings);
             replayTutorial.onClick.AddListener(game.ReplaySettingsTutorial);
         }
@@ -184,13 +183,16 @@ namespace Shift
             float progress = changing ? Mathf.Clamp01(elapsed / duration) : 1f;
             bool oldInFront = progress < 0.5f;
             int front = oldInFront ? visibleTab : nextTab;
+            if (reset.transform.parent != pageRects[front])
+                reset.transform.SetParent(pageRects[front], false);
             for (int i = 0; i < tabPages.Length; i++)
             {
                 bool active = i == front || changing && (i == visibleTab || i == nextTab);
                 Set(tabPages[i], active);
                 float tucked = !changing ? 0f : i == visibleTab ? Mathf.Clamp01(progress * 2f) : Mathf.Clamp01((1f - progress) * 2f);
-                pageRects[i].anchoredPosition = pagePositions[i] + Vector2.down * (95f * Mathf.SmoothStep(0f, 1f, tucked));
-                pageGroups[i].alpha = i == front ? 1f - 0.25f * tucked : 0.55f;
+                Vector2 slide = Vector2.down * (95f * Mathf.SmoothStep(0f, 1f, tucked));
+                pageRects[i].anchoredPosition = pagePositions[i] + slide;
+                Set(tabButtons[i].gameObject, progress >= 1f);
                 pageGroups[i].interactable = pageGroups[i].blocksRaycasts = i == front && progress >= 1f;
                 bool marked = i == nextTab;
                 Set(tabRings[i].gameObject, marked);

@@ -36,8 +36,6 @@ settings.timing	현재 보정값	Current offset	現在の補正値	当前补偿�
 settings.calibrate	자동 보정	Auto-calibrate	自動調整	自动校准
 settings.language	언어	Language	言語	语言
 settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
-settings.save	설정 저장	Save settings	設定を保存	保存设置
-settings.saved	설정을 저장했어요.	Settings saved.	設定を保存しました。	设置已保存。
 settings.back	ESC 돌아가기	ESC Back	ESC 戻る	ESC 返回
 settings.early	이른 입력	Early	早い入力	偏早
 settings.late	늦은 입력	Late	遅い入力	偏晚
@@ -48,7 +46,7 @@ settings.bindguide	변경할 칸을 누른 뒤 새 키를 입력하세요.	Click
 settings.presskey	새 키를 누르세요. ESC로 취소합니다.	Press a new key. ESC cancels.	割り当てるキーを押してください。ESCでキャンセルできます。	按下新按键。按 ESC 取消。
 settings.invalidkey	이미 쓰는 키이거나 메뉴에서 사용하는 키입니다.	That key is assigned or reserved for the menu.	そのキーは割り当て済みか、メニュー操作に使用します。	此键已分配，或用于菜单操作。
 settings.keyset	키를 변경했어요. 설정을 저장하면 적용됩니다.	Key changed. Save settings to apply it.	キーを変更しました。設定を保存すると反映されます。	键位已更改，保存设置后生效。
-settings.resetdone	기본값을 불러왔어요. 저장하면 적용됩니다.	Defaults restored. Save settings to apply them.	初期値に戻しました。設定を保存すると反映されます。	已恢复默认值，保存设置后生效。
+settings.resetdone	기본값으로 되돌렸어요.	Defaults restored.	初期値に戻しました。	已恢复默认值。
 stage.chapter	CHAPTER 01 · 첫 번째 공장	CHAPTER 01 · The First Factory	CHAPTER 01 · 最初の工場	第 01 章 · 第一工厂
 stage.heading	오늘의 근무를 고르세요	Choose a shift	今日のシフトを選ぼう	选择今天的班次
 stage.progress	근무 완료 {0}/{1}   ·   완벽 도장 {2}개	Shifts cleared {0}/{1}   ·   Perfect stamps {2}	クリア {0}/{1}   ·   パーフェクトスタンプ {2}個	已通过 {0}/{1}   ·   完美印章 {2} 枚
