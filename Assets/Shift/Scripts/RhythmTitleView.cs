@@ -8,7 +8,7 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmTitleView : MonoBehaviour
     {
-        private const int DefaultSelection = 1;
+        private const int DefaultSelection = 0;
 
         [SerializeField, Tooltip("종이 타이틀과 메뉴 버튼을 담는 프레임입니다. 로고의 편집 모드 위치가 메뉴에서의 최종 위치입니다.")]
         private RectTransform logo, layout;
@@ -21,58 +21,59 @@ namespace Shift
         [SerializeField, Tooltip("타이틀에서 클릭이나 Space를 기다리는 안내입니다.")]
         private GameObject standbyPrompt;
         [SerializeField] private CanvasGroup menuGroup;
-        [SerializeField, Tooltip("설정, 게임 시작, 종료 버튼 순서입니다.")]
+        [SerializeField] private RectMask2D receiptMask;
+        [SerializeField, Tooltip("게임 시작, 설정, 종료 버튼 순서입니다.")]
         private RhythmTitleButton[] buttons;
-        [SerializeField, Tooltip("선택한 종이 버튼에 주는 색입니다.")]
-        private Color selectedTint = new Color32(255, 232, 181, 255);
+        [SerializeField, Tooltip("세 메뉴 항목 뒤에서 타이틀과 함께 나오는 종이입니다.")]
+        private RectTransform menuPaper;
         [SerializeField, Range(0.1f, 1f), Tooltip("타이틀이 상자에서 나오기 시작할 때의 크기 비율입니다.")]
         private float riseStartScale = 0.5f;
-        [SerializeField, Range(0.1f, 1f), Tooltip("메뉴에서 위로 이동한 타이틀의 크기 비율입니다.")]
-        private float menuLogoScale = 0.8f;
-        [SerializeField, Min(0.05f), Tooltip("타이틀을 눌렀을 때 줄어들며 위로 올라가는 시간입니다. 단위는 초입니다.")]
+        [SerializeField, Min(0.05f), Tooltip("타이틀을 눌렀을 때 위로 올라가는 시간입니다. 단위는 초입니다.")]
         private float logoSlideSeconds = 0.92f;
-        [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 첫 버튼이 나오기까지의 시간입니다. 단위는 초입니다.")]
-        private float firstButtonDelay = 0.24f;
-        [SerializeField, Min(0f), Tooltip("앞 버튼이 출발한 뒤 다음 버튼이 출발하기까지의 시간입니다. 단위는 초입니다.")]
-        private float buttonStagger = 0.144f;
-        [SerializeField, Min(0.05f), Tooltip("각 버튼이 타이틀 뒤에서 자기 위치까지 나오는 시간입니다. 단위는 초입니다.")]
-        private float buttonTravelSeconds = 0.48f;
+        [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 영수증 출력이 시작되기까지의 시간입니다. 단위는 초입니다.")]
+        private float receiptDelay = 0.24f;
+        [SerializeField, Min(0.05f), Tooltip("영수증이 전부 출력되기까지 걸리는 시간입니다. 단위는 초입니다.")]
+        private float receiptTravelSeconds = 0.84f;
 
-        private Vector2 menuLogoPosition;
+        private Vector2 menuLogoPosition, receiptPosition;
+        private RectTransform receipt;
         private Vector3 logoScale, layoutScale;
         private double shownAt;
         private float menuAnimationTime;
         private int selectedIndex = -1;
-        private bool menuReady, pointerSelection, animateMenu, hidingMenu, currentReduceFlash = true;
+        private bool menuReady, animateMenu, hidingMenu, selectedByPointer;
         private FoldingMode shownMode;
+        private Coroutine pendingActivation;
 
         private float MenuRevealSeconds => Mathf.Max(logoSlideSeconds,
-            firstButtonDelay + (buttons.Length - 1) * buttonStagger + buttonTravelSeconds);
+            receiptDelay + receiptTravelSeconds);
 
         internal void Bind(BoxFoldingPrototype game)
         {
-            Vector3 menuScale = logo.localScale;
-            logoScale = new Vector3(menuScale.x / menuLogoScale, menuScale.y / menuLogoScale, menuScale.z);
+            logoScale = logo.localScale;
             layoutScale = layout.localScale;
             menuLogoPosition = logo.anchoredPosition;
+            receipt = (RectTransform)menuGroup.transform;
+            receiptPosition = receipt.anchoredPosition;
 
             foreach (RhythmTitleButton button in buttons)
-                button.Capture(PointerChanged);
+                button.Capture(OnPointerChanged);
 
             standbyButton.onClick.AddListener(game.OpenTitle);
-            buttons[0].Control.onClick.AddListener(game.OpenSettings);
-            buttons[1].Control.onClick.AddListener(game.StartFromTitle);
-            buttons[2].Control.onClick.AddListener(game.ExitGame);
+            buttons[0].Control.onClick.AddListener(() => ConfirmButton(buttons[0], game.StartFromTitle));
+            buttons[1].Control.onClick.AddListener(() => ConfirmButton(buttons[1], game.OpenSettings));
+            buttons[2].Control.onClick.AddListener(() => ConfirmButton(buttons[2], game.ExitGame));
         }
 
         internal void Show(FoldingMode mode)
         {
+            CancelActivation();
             animateMenu = shownMode == FoldingMode.Standby && mode == FoldingMode.Title;
             shownMode = mode;
             shownAt = Time.unscaledTimeAsDouble;
             hidingMenu = false;
             SetMenuReady(false);
-            ChangeSelection(-1, false);
+            ChangeSelection(-1);
 
             bool standby = mode == FoldingMode.Standby;
             bool menu = mode is FoldingMode.Title or FoldingMode.Settings;
@@ -85,7 +86,7 @@ namespace Shift
             if (standby)
                 PlaceLogo(standbyAnchor.anchoredPosition, 1f);
             if (menu)
-                Present(mode, currentReduceFlash);
+                Present(mode);
         }
 
         internal void PresentRise(float progress, Vector3 boxRim)
@@ -102,12 +103,12 @@ namespace Shift
 
         internal void MoveSelection(int direction)
         {
-            if (!menuReady)
+            if (!menuReady || pendingActivation != null)
                 return;
 
             int current = selectedIndex < 0 ? DefaultSelection : selectedIndex;
             int next = (current + direction + buttons.Length) % buttons.Length;
-            ChangeSelection(next, false);
+            ChangeSelection(next);
         }
 
         internal void ActivateSelection()
@@ -116,9 +117,8 @@ namespace Shift
                 buttons[selectedIndex < 0 ? DefaultSelection : selectedIndex].Control.onClick.Invoke();
         }
 
-        internal void Present(FoldingMode mode, bool reduceFlash)
+        internal void Present(FoldingMode mode)
         {
-            currentReduceFlash = reduceFlash;
             if (hidingMenu)
                 return;
 
@@ -135,9 +135,10 @@ namespace Shift
 
         internal IEnumerator HideMenu()
         {
+            CancelActivation();
             hidingMenu = true;
             SetMenuReady(false);
-            ChangeSelection(-1, false);
+            ChangeSelection(-1);
 
             float from = menuAnimationTime;
             double startedAt = Time.unscaledTimeAsDouble;
@@ -153,6 +154,8 @@ namespace Shift
 
         private void SetMenuReady(bool available)
         {
+            if (available && !menuReady)
+                ChangeSelection(DefaultSelection);
             menuReady = available;
             menuGroup.blocksRaycasts = available;
             menuGroup.interactable = available;
@@ -161,15 +164,18 @@ namespace Shift
         private void PresentMenu(float time)
         {
             float slide = Mathf.SmoothStep(0f, 1f, time / logoSlideSeconds);
-            PlaceLogo(Vector2.Lerp(standbyAnchor.anchoredPosition, menuLogoPosition, slide), Mathf.Lerp(1f, menuLogoScale, slide));
+            PlaceLogo(Vector2.Lerp(standbyAnchor.anchoredPosition, menuLogoPosition, slide), 1f);
 
-            for (int index = 0; index < buttons.Length; index++)
-            {
-                float departure = firstButtonDelay + index * buttonStagger;
-                float travel = Mathf.Clamp01((time - departure) / buttonTravelSeconds);
-                buttons[index].RevealFrom(logo.anchoredPosition, travel);
-                buttons[index].Present(currentReduceFlash);
-            }
+            RectTransform mask = receiptMask.rectTransform;
+            Rect paper = menuPaper.rect;
+            float printed = Mathf.SmoothStep(0f, 1f, (time - receiptDelay) / receiptTravelSeconds);
+            receipt.anchoredPosition = receiptPosition + Vector2.up * (paper.height * (1f - printed));
+            Vector3 paperTop = menuPaper.TransformPoint(0f, paper.yMax, 0f);
+            float slotY = mask.InverseTransformPoint(paperTop).y - paper.height * (1f - printed);
+            receiptMask.padding = new Vector4(0f, 0f, 0f, Mathf.Max(0f, mask.rect.yMax - slotY));
+
+            foreach (RhythmTitleButton button in buttons)
+                button.Present();
         }
 
         private void PlaceLogo(Vector2 position, float scale)
@@ -178,28 +184,53 @@ namespace Shift
             logo.localScale = new Vector3(logoScale.x * scale, logoScale.y * scale, logoScale.z);
         }
 
-        private void PointerChanged(RhythmTitleButton button, bool entered)
+        private void OnPointerChanged(RhythmTitleButton button, bool hovered)
         {
-            if (!menuReady)
+            if (!menuReady || pendingActivation != null)
                 return;
 
             int index = Array.IndexOf(buttons, button);
-            if (entered)
-                ChangeSelection(index, true);
-            else if (pointerSelection && selectedIndex == index)
-                ChangeSelection(-1, false);
+            if (hovered)
+                ChangeSelection(index, fromPointer: true);
+            else if (selectedByPointer && selectedIndex == index)
+                ChangeSelection(DefaultSelection);
         }
 
-        private void ChangeSelection(int index, bool fromPointer)
+        private void ConfirmButton(RhythmTitleButton button, Action action)
         {
-            pointerSelection = fromPointer;
+            if (!menuReady || pendingActivation != null)
+                return;
+
+            ChangeSelection(Array.IndexOf(buttons, button));
+            float remaining = button.SelectionDrawRemaining;
+            if (remaining <= 0f)
+                action();
+            else
+                pendingActivation = StartCoroutine(ConfirmAfterDrawing(remaining, action));
+        }
+
+        private IEnumerator ConfirmAfterDrawing(float seconds, Action action)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            pendingActivation = null;
+            action();
+        }
+
+        private void CancelActivation()
+        {
+            if (pendingActivation == null)
+                return;
+
+            StopCoroutine(pendingActivation);
+            pendingActivation = null;
+        }
+
+        private void ChangeSelection(int index, bool fromPointer = false)
+        {
+            selectedByPointer = fromPointer;
             selectedIndex = index;
             for (int i = 0; i < buttons.Length; i++)
-            {
-                bool selected = i == index;
-                buttons[i].Control.targetGraphic.color = selected ? selectedTint : Color.white;
-                buttons[i].SetSelected(selected, currentReduceFlash);
-            }
+                buttons[i].SetSelected(i == index);
         }
     }
 }

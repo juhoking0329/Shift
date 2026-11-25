@@ -424,6 +424,8 @@ namespace Shift
                     break;
                 case FoldingMode.Title:
                     if (escape) transition = StartCoroutine(ReturnToTitleStandby());
+                    else if (keyboard.downArrowKey.wasPressedThisFrame) title.MoveSelection(1);
+                    else if (keyboard.upArrowKey.wasPressedThisFrame) title.MoveSelection(-1);
                     else if (move != 0) title.MoveSelection(move);
                     else if (confirm) title.ActivateSelection();
                     break;
@@ -1375,7 +1377,7 @@ namespace Shift
             if (mode == FoldingMode.Opening && opening.Present())
                 SetMode(FoldingMode.Standby);
             if (mode is FoldingMode.Title or FoldingMode.Settings)
-                title.Present(mode, options.ReduceFlash);
+                title.Present(mode);
             if (mode == FoldingMode.Settings)
             {
                 if (settingsNotice != null && Time.unscaledTimeAsDouble >= settingsNoticeUntil)
