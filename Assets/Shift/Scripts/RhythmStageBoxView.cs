@@ -271,28 +271,35 @@ namespace Shift
             });
         }
 
-        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
+        private void PrepareReceipt(RhythmWords words, string earned)
         {
-            string earned = RhythmProgress.GradeFor(run);
-            perfect.text = words.Get("paper.receipt.count", run.PerfectDeliveries);
-            good.text = words.Get("paper.receipt.count", run.Delivered - run.PerfectDeliveries);
-            miss.text = words.Get("paper.receipt.count", run.Rejected);
+            string emptyCount = words.Get("paper.receipt.count", string.Empty);
+            good.text = perfect.text = miss.text = emptyCount;
             totalLabel.text = words.Get("receipt.total");
-            grade.text = earned;
             evaluationLabel.text = words.Get("receipt.evaluation");
-            evaluation.text = words.Get($"receipt.comment.{earned}");
+            grade.text = evaluation.text = string.Empty;
             stampGrade.text = earned;
             stampCaption.text = words.Get(earned == "A+" || earned == "A" ? "paper.stamp.honors" : "paper.stamp.checked");
             if (stampArtwork != null)
                 stampArtwork.SetArtwork(Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork);
             retryHint.text = words.Get("paper.retry");
+        }
 
+        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
+        {
+            string earned = RhythmProgress.GradeFor(run);
+            PrepareReceipt(words, earned);
             receipt.anchoredPosition = receiptRest + Vector2.up * receiptTravel;
             receipt.gameObject.SetActive(true);
             yield return Animate(receiptSeconds, progress =>
             {
                 receipt.anchoredPosition = receiptRest + Vector2.up * (receiptTravel * (1f - Mathf.SmoothStep(0f, 1f, progress)));
             });
+            yield return TypeReceiptValue(good, (run.Delivered - run.PerfectDeliveries).ToString(), words);
+            yield return TypeReceiptValue(perfect, run.PerfectDeliveries.ToString(), words);
+            yield return TypeReceiptValue(miss, run.Rejected.ToString(), words);
+            yield return TypeReceiptValue(grade, earned);
+            yield return TypeReceiptValue(evaluation, words.Get($"receipt.comment.{earned}"), keepFullLayout: true);
             yield return new WaitForSecondsRealtime(0.18f);
 
             stamp.gameObject.SetActive(true);
@@ -306,6 +313,24 @@ namespace Shift
             yield return Animate(0.13f, progress => stamp.localScale = stampScale * Mathf.Lerp(0.90f, 1f, progress));
             retry.gameObject.SetActive(true);
             retryHint.gameObject.SetActive(true);
+        }
+
+        private static IEnumerator TypeReceiptValue(Text label, string value, RhythmWords countWords = null, bool keepFullLayout = false)
+        {
+            const float secondsPerCharacter = 0.025f;
+            float duration = Mathf.Max(0.12f, value.Length * secondsPerCharacter);
+            int displayed = -1;
+            yield return Animate(duration, progress =>
+            {
+                int length = Mathf.FloorToInt(value.Length * progress);
+                if (length == displayed) return;
+                displayed = length;
+                string prefix = value.Substring(0, length);
+                if (keepFullLayout && length < value.Length)
+                    label.text = prefix + "<color=#00000000>" + value.Substring(length) + "</color>";
+                else
+                    label.text = countWords == null ? prefix : countWords.Get("paper.receipt.count", prefix);
+            });
         }
 
         private static IEnumerator Animate(float duration, Action<float> present)

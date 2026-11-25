@@ -17,7 +17,9 @@ namespace Shift
             if (pauseSeal != null) pauseSeal.SetActive(mode == FoldingMode.Paused);
             if (resumeSeal != null) resumeSeal.SetActive(mode == FoldingMode.Resuming);
             modeTitle.text = title;
-            modeDetail.text = detail;
+            bool showDetail = mode == FoldingMode.Results && !string.IsNullOrEmpty(detail);
+            if (showDetail) modeDetail.text = detail;
+            modeDetail.gameObject.SetActive(showDetail);
             modeKeys.text = keys;
         }
     }

@@ -104,7 +104,6 @@ namespace Shift
         private FoldingMode mode, calibrationReturn;
         private int selectedStage;
         private int pendingStageStamp;
-        private bool stageUnlockCheat;
         private int activeStage;
         private bool isTutorial;
         private double? tutorialExitOpenedAt;
@@ -213,7 +212,7 @@ namespace Shift
         {
             options = RhythmOptions.Load();
             selectedStage = 0;
-            stageUnlockCheat = false;
+            RhythmProgress.RestoreLegacyUnlocks(StageCount);
             factory.ResetPlayer();
             int sampleRate = AudioSettings.outputSampleRate;
             if (sampleRate > 0)
@@ -323,6 +322,12 @@ namespace Shift
 
             double now = AudioSettings.dspTime;
             Keyboard keyboard = Keyboard.current;
+            if (!IsTutorial && keyboard != null && keyboard.rKey.wasPressedThisFrame
+                && mode is (FoldingMode.StageLoading or FoldingMode.Playing or FoldingMode.Paused or FoldingMode.Resuming))
+            {
+                PreviewStageResults();
+                return;
+            }
             if (tutorialExitOpenedAt.HasValue)
             {
                 if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
@@ -487,7 +492,7 @@ namespace Shift
         private int StageCount => stages.Length - 1;
         private string StageTitle(int stage) => Words.GetOrDefault($"stage.name.{stage}", stages[stage].Title);
         private bool IsStageUnlocked(int stage) => stage >= 1 && stage <= StageCount
-            && (stageUnlockCheat || stage == 1);
+            && RhythmProgress.IsStageUnlocked(stage);
 
         internal void OpenTitle()
         {
@@ -591,14 +596,15 @@ namespace Shift
 
         private void UnlockStagesForTesting()
         {
-            if (!stageUnlockCheat)
-                transition = StartCoroutine(RevealAllStages());
+            if (IsStageUnlocked(StageCount)) return;
+
+            RhythmProgress.UnlockThrough(StageCount);
+            transition = StartCoroutine(RevealAllStages());
         }
 
         private IEnumerator RevealAllStages()
         {
             yield return factory.RevealLockedStages();
-            stageUnlockCheat = true;
             transition = null;
         }
 
@@ -617,7 +623,6 @@ namespace Shift
         {
             RhythmProgress.ClearStageRecords(StageCount);
             pendingStageStamp = 0;
-            stageUnlockCheat = false;
             selectedStage = 0;
             factory.ResetPlayer();
             factory.ShowProgress(IsStageUnlocked);
@@ -1105,14 +1110,14 @@ namespace Shift
             StopAudio();
             if (!alreadySealed)
                 yield return SealStageBox();
+            activeStage = stage;
+            run = ActiveStage.Build(judgement, rate);
             PrepareStageBox(loadingBox, stage);
             SetMode(FoldingMode.StageLoading);
             yield return loadingBox.WriteInformation();
 
             yield return loadingBox.WaitForStart();
             yield return null;
-            activeStage = stage;
-            run = ActiveStage.Build(judgement, rate);
             clickTrack = RhythmMusic.Track(run, true);
             yield return null;
             roundMusic = RhythmMusic.Track(run, false);
@@ -1264,14 +1269,23 @@ namespace Shift
                 return;
             }
 
-            if (RhythmProgress.Record(activeStage, run))
+            if (RhythmProgress.Record(activeStage, StageCount, run))
                 pendingStageStamp = activeStage;
             transition = StartCoroutine(PresentStageResults());
         }
 
-        private IEnumerator PresentStageResults()
+        private void PreviewStageResults()
         {
-            yield return SealStageBox();
+            if (transition != null) StopCoroutine(transition);
+            transition = null;
+            StopAudio();
+            menu.SetCurtain(0f, options.ReduceFlash);
+            transition = StartCoroutine(PresentStageResults(skipSeal: true));
+        }
+
+        private IEnumerator PresentStageResults(bool skipSeal = false)
+        {
+            if (!skipSeal) yield return SealStageBox();
             PrepareStageBox(resultsBox, activeStage);
             SetMode(FoldingMode.Results);
             yield return resultsBox.WriteInformation();
@@ -1391,10 +1405,10 @@ namespace Shift
             switch (mode)
             {
                 case FoldingMode.Paused:
-                    roundPanel.Present(mode, Words.Get("pause.title"), Words.Get("pause.body"), Words.Get("pause.keys"));
+                    roundPanel.Present(mode, Words.Get("pause.title"), null, Words.Get("pause.keys"));
                     break;
                 case FoldingMode.Resuming:
-                    roundPanel.Present(mode, Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), "", Words.Get("resume.keys"));
+                    roundPanel.Present(mode, Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))), null, Words.Get("resume.keys"));
                     break;
                 case FoldingMode.Results:
                     string detail = Words.Get("lesson.streak", run.DeliveryStreak, FoldingLesson ? 1 : TutorialGoal);
