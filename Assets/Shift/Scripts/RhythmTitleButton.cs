@@ -33,6 +33,9 @@ namespace Shift
         private RectTransform door;
         [SerializeField] private Text label;
         [SerializeField] private Image selectionRing;
+        [SerializeField, Tooltip("선택 표시를 그리는 색연필 프레임입니다.")]
+        private RawImage animatedSelectionRing;
+        [SerializeField] private RhythmSpriteSheet selectionRingFrames;
 
         private const float DoorAngle = 30f;
         private const float DoorOpenSeconds = 0.24f;
@@ -47,6 +50,8 @@ namespace Shift
         private double selectionStartedAt;
         private Action<RhythmTitleButton, bool> pointerChanged;
 
+        private bool HasRingFrames => animatedSelectionRing != null && selectionRingFrames.IsAvailable;
+
         internal Button Control { get; private set; }
         internal float SelectionDrawRemaining => Mathf.Max(0f, RingDrawSeconds - (float)(Time.unscaledTimeAsDouble - selectionStartedAt));
 
@@ -57,7 +62,9 @@ namespace Shift
             iconScale = icon.localScale;
             if (door != null)
                 doorClosed = door.localRotation;
+            selectionRing.enabled = !HasRingFrames;
             selectionRing.fillAmount = 0f;
+            selectionRingFrames.Show(animatedSelectionRing, -1);
             if (originalBox != null) originalBox.SetActive(animatedBox == null || !boxFrames.IsAvailable);
         }
 
@@ -90,7 +97,14 @@ namespace Shift
             scaleAmount = Mathf.SmoothStep(scaleStartAmount, selected ? 1f : 0f, scaleProgress);
             float scale = Mathf.Lerp(1f, selectedScale, scaleAmount);
             icon.localScale = new Vector3(iconScale.x * scale, iconScale.y * scale, iconScale.z);
-            selectionRing.fillAmount = selected ? Mathf.Clamp01(elapsed / RingDrawSeconds) : 0f;
+            float ringProgress = Mathf.Clamp01(elapsed / RingDrawSeconds);
+            if (HasRingFrames)
+            {
+                if (selected) selectionRingFrames.ShowProgress(animatedSelectionRing, ringProgress);
+                else selectionRingFrames.Show(animatedSelectionRing, -1);
+            }
+            else
+                selectionRing.fillAmount = selected ? ringProgress : 0f;
             if (selected)
             {
                 RectTransform ring = selectionRing.rectTransform;

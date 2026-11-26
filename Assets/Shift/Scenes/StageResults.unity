@@ -2393,7 +2393,7 @@ GameObject:
   - component: {fileID: 2142000140}
   - component: {fileID: 2142000141}
   m_Layer: 5
-  m_Name: Scalloped receipt paper
+  m_Name: Delivery receipt artwork
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2446,8 +2446,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: d63025c0ada6cd0028dfd3b4edf62a39, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.2392578125, y: 0.0322265625, width: 0.5205078125, height: 0.935546875}
+  m_Texture: {fileID: 2800000, guid: 7988837a8fa64489adeab25f52220940, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.00717703, y: 0.00258398, width: 0.98564593, height: 0.99354005}
   outline: []
   feather: 0
 --- !u!1 &2142000142
@@ -2515,7 +2515,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 7c7422d442d94fa2910d1af29b20aec4, type: 3}
+  m_Texture: {fileID: 0}
   m_UVRect: {serializedVersion: 2, x: 0.531771, y: 0.222222, width: 0.075, height: 0.039815}
   outline: []
   feather: 0.029
@@ -3636,13 +3636,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2189000041}
   - {fileID: 2142000212}
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.499219, y: 0.173148}
   m_AnchorMax: {x: 0.499219, y: 0.173148}
   m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: 360, y: 68}
+  m_SizeDelta: {x: 300, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2142000204
 CanvasRenderer:
@@ -3758,8 +3759,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2142000203}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.26, y: 0}
+  m_AnchorMax: {x: 0.97, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3874,10 +3875,10 @@ MonoBehaviour:
     artwork: {fileID: 21300000, guid: 3c97444d96e928366519f21815503f50, type: 3}
   animatedCover: {fileID: 2166000003}
   coverFrames:
-    texture: {fileID: 2800000, guid: 13b9908b5bc2e1ad5a2f1ffc95529801, type: 3}
-    columns: 4
-    rows: 4
-  shutFrame: 8
+    texture: {fileID: 2800000, guid: bbaf5b1794614cefa4698a62b371349e, type: 3}
+    columns: 5
+    rows: 9
+  shutFrame: 23
   showSealTape: 0
 --- !u!1 &2139920001
 GameObject:
@@ -4220,8 +4221,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 13b9908b5bc2e1ad5a2f1ffc95529801, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0.25, width: 0.25, height: 0.25}
+  m_Texture: {fileID: 2800000, guid: bbaf5b1794614cefa4698a62b371349e, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0.8888888888888888, width: 0.2, height: 0.1111111111111111}
   outline: []
   feather: 0
 --- !u!1 &2166000004
@@ -4537,6 +4538,75 @@ MonoBehaviour:
       m_Calls: []
   m_Texture: {fileID: 2800000, guid: e6d3178dbda3d0e837fd1cc4e5e455d6, type: 3}
   m_UVRect: {serializedVersion: 2, x: 0.016666666666666666, y: 0.013586956521739135, width: 0.9645833333333333, height: 0.9248188405797102}
+  outline: []
+  feather: 0
+--- !u!1 &2189000040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2189000041}
+  - component: {fileID: 2189000042}
+  - component: {fileID: 2189000043}
+  m_Layer: 5
+  m_Name: Retry ticket artwork
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2189000041
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2189000040}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2142000203}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2189000042
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2189000040}
+  m_CullTransparentMesh: 1
+--- !u!114 &2189000043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2189000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: c99a719952974f97aa4caa8fbe04600e, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.00829493, y: 0.12, width: 0.98341014, height: 0.74896552}
   outline: []
   feather: 0
 --- !u!1660057539 &9223372036854775807

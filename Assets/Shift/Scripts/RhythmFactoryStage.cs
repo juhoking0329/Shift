@@ -17,27 +17,24 @@ namespace Shift
         [SerializeField] private GameObject unlockAccent;
         [SerializeField, FormerlySerializedAs("labelInk"), Tooltip("잠긴 스테이지에서 흐리게 보이는 스테이지 카드입니다.")]
         private CanvasGroup cardInk;
-        [SerializeField, Tooltip("카드를 선택했을 때 보이는 종이 포인트입니다.")]
-        private GameObject selection;
-        [SerializeField, Tooltip("이 스테이지로 이어지는 점들의 투명도를 조절하는 그룹입니다.")]
-        private CanvasGroup incomingPath;
-        [SerializeField, Tooltip("스테이지가 열릴 때 순서대로 채우는 점입니다.")]
-        private RectTransform[] pathFills;
+        [SerializeField, Tooltip("선택 슬롯의 강조 이미지입니다.")]
+        private RawImage selectionRing;
+        [SerializeField] private RhythmSpriteSheet selectionFrames;
+        [SerializeField, Min(0.01f), Tooltip("선택 테두리가 완성되는 시간입니다. 단위는 초입니다.")]
+        private float selectionSeconds = 0.5f;
         [SerializeField, Tooltip("스테이지 이름 위에 남는 클리어 등급과 움직이는 도장의 등급입니다.")]
         private Text clearGrade;
         [SerializeField, Tooltip("카드에 닿아 등급을 남기는 인장 이미지입니다.")]
         private RectTransform strikingSeal;
 
-        private Vector3[] fillScales;
-        private bool available, progressKnown;
-        private float fillProgress;
+        private bool available, progressKnown, focused;
+        private double selectionStartedAt;
 
         internal RectTransform Card => (RectTransform)transform;
         internal Vector2 Arrival => Card.anchoredPosition + arrivalOffset;
 
         internal void Initialize(RhythmWords words, Font font, int index)
         {
-            incomingPath.gameObject.SetActive(index > 1);
             number.text = index.ToString();
             title.text = words.GetOrDefault($"stage.name.{index}", words.Get("paper.stage", index));
             if (font != null)
@@ -45,30 +42,37 @@ namespace Shift
                 number.font = font;
                 title.font = font;
             }
-
-            if (fillScales != null)
-                return;
-
-            fillScales = new Vector3[pathFills.Length];
-            for (int dot = 0; dot < pathFills.Length; dot++)
-                fillScales[dot] = pathFills[dot].localScale;
         }
 
-        internal void Focus(bool selected) => selection.SetActive(selected);
+        internal void Focus(bool selected)
+        {
+            if (focused == selected)
+                return;
+
+            focused = selected;
+            selectionStartedAt = Time.unscaledTimeAsDouble;
+            selectionFrames.Show(selectionRing, selected ? 0 : -1);
+        }
+
+        private void LateUpdate()
+        {
+            if (!focused)
+                return;
+
+            float progress = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - selectionStartedAt) / selectionSeconds);
+            selectionFrames.ShowProgress(selectionRing, progress);
+        }
 
         internal void Refresh(bool unlocked)
         {
             if (progressKnown && available == unlocked)
                 return;
 
-            fillProgress = unlocked && !progressKnown ? 1f : 0f;
             available = unlocked;
             progressKnown = true;
             cardInk.alpha = unlocked ? 1f : 0.5f;
-            incomingPath.alpha = unlocked ? 1f : 0.2f;
             number.enabled = unlocked;
             lockIcon.gameObject.SetActive(!unlocked);
-            RenderPath();
         }
 
         internal bool Locked => !available;
@@ -155,26 +159,6 @@ namespace Shift
             stamp.localPosition = to;
             stamp.localRotation = toAngle;
             stamp.localScale = toScale;
-        }
-
-        internal void AnimatePath(float deltaTime)
-        {
-            if (!available || fillProgress >= 1f)
-                return;
-            fillProgress = Mathf.MoveTowards(fillProgress, 1f, deltaTime / 0.65f);
-            RenderPath();
-        }
-
-        private void RenderPath()
-        {
-            for (int dot = 0; dot < pathFills.Length; dot++)
-            {
-                float amount = Mathf.Clamp01(fillProgress * (pathFills.Length + 1) - dot);
-                RectTransform fill = pathFills[dot];
-                fill.gameObject.SetActive(amount > 0f);
-                Vector3 scale = fillScales[dot];
-                fill.localScale = new Vector3(scale.x * amount, scale.y * amount, scale.z);
-            }
         }
     }
 }

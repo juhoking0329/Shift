@@ -565,10 +565,10 @@ MonoBehaviour:
   entryPreview: {fileID: 2142000012}
   animatedCover: {fileID: 2166000003}
   coverFrames:
-    texture: {fileID: 2800000, guid: 13b9908b5bc2e1ad5a2f1ffc95529801, type: 3}
-    columns: 4
-    rows: 4
-  shutFrame: 8
+    texture: {fileID: 2800000, guid: bbaf5b1794614cefa4698a62b371349e, type: 3}
+    columns: 5
+    rows: 9
+  shutFrame: 23
 --- !u!1 &2139920001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,8 +1110,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 13b9908b5bc2e1ad5a2f1ffc95529801, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0.75, width: 0.25, height: 0.25}
+  m_Texture: {fileID: 2800000, guid: bbaf5b1794614cefa4698a62b371349e, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0.8888888888888888, width: 0.2, height: 0.1111111111111111}
   outline: []
   feather: 0
 --- !u!1660057539 &9223372036854775807

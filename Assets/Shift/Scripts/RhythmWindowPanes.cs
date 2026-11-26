@@ -11,6 +11,44 @@ namespace Shift
         [SerializeField, Tooltip("아트에서 빛이 드는 유리 칸의 범위입니다. 왼쪽 아래를 (0, 0), 오른쪽 위를 (1, 1)로 지정합니다.")]
         private Rect[] panes;
 
+        [SerializeField, Tooltip("유리 칸 안에서 가로로 움직이는 구름 띠입니다.")]
+        private RectTransform cloudStrip;
+        [SerializeField, Tooltip("초당 이동량입니다. 창문 폭을 1로 봅니다.")]
+        private float cloudSpeed;
+        [SerializeField, Min(0.01f), Tooltip("구름 무늬가 한 번 반복되는 폭입니다. 창문 폭을 1로 봅니다.")]
+        private float cloudRepeatWidth = 1f;
+
+        private Vector2 cloudRestPosition;
+        private double cloudStartedAt;
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (cloudStrip == null || !Application.isPlaying)
+                return;
+
+            cloudRestPosition = cloudStrip.anchoredPosition;
+            cloudStartedAt = Time.unscaledTimeAsDouble;
+        }
+
+        protected override void OnDisable()
+        {
+            if (cloudStrip != null && Application.isPlaying)
+                cloudStrip.anchoredPosition = cloudRestPosition;
+            base.OnDisable();
+        }
+
+        private void LateUpdate()
+        {
+            if (cloudStrip == null || !Application.isPlaying)
+                return;
+
+            double travel = (Time.unscaledTimeAsDouble - cloudStartedAt) * cloudSpeed;
+            float offset = Mathf.Repeat((float)(travel % cloudRepeatWidth), cloudRepeatWidth);
+            cloudStrip.anchoredPosition = cloudRestPosition + Vector2.right * (offset * rectTransform.rect.width);
+        }
+
+
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();

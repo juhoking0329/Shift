@@ -15260,8 +15260,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 574c6028941ee364ba9f22e457db2916, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.011904761904761904, y: 0.00867052023121384, width: 0.9761904761904762, height: 0.9826589595375722}
+  m_Texture: {fileID: 2800000, guid: 8ea372e5a42e4bb19184b96589a5f4a0, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.1796875, y: 0.0859375, width: 0.640625, height: 0.828125}
   outline: []
   feather: 0
 --- !u!1 &2166000026

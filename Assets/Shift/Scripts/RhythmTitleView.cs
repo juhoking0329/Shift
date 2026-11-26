@@ -15,6 +15,8 @@ namespace Shift
 
         [SerializeField, Tooltip("종이 타이틀과 메뉴 버튼을 담는 프레임입니다. 로고의 편집 모드 위치가 메뉴에서의 최종 위치입니다.")]
         private RectTransform logo, layout;
+        [SerializeField, Tooltip("오프닝과 메뉴에서 공유하는 공장 배경 레이어입니다.")]
+        private RectTransform factoryBackground;
         [SerializeField, Tooltip("상자에서 타이틀이 다 나온 뒤 클릭을 기다리는 위치입니다.")]
         private RectTransform standbyAnchor;
         [SerializeField, Tooltip("타이틀이 상자 앞면을 뚫고 보이지 않도록 아래를 가립니다.")]
@@ -27,18 +29,16 @@ namespace Shift
         [SerializeField] private RectMask2D receiptMask;
         [SerializeField, Tooltip("게임 시작, 설정, 종료 버튼 순서입니다.")]
         private RhythmTitleButton[] buttons;
-        [SerializeField, Tooltip("세 메뉴 항목 뒤에서 타이틀과 함께 나오는 종이입니다.")]
+        [SerializeField, Tooltip("세 메뉴 항목을 붙여 놓은 게시판입니다.")]
         private RectTransform menuPaper;
         [SerializeField, Range(0.1f, 1f), Tooltip("타이틀이 상자에서 나오기 시작할 때의 크기 비율입니다.")]
         private float riseStartScale = 0.5f;
-        [SerializeField, Min(0.05f), Tooltip("타이틀을 눌렀을 때 위로 올라가는 시간입니다. 단위는 초입니다.")]
-        private float logoSlideSeconds = 0.92f;
-        [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 영수증 출력이 시작되기까지의 시간입니다. 단위는 초입니다.")]
+        [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 게시판이 내려오기 시작할 때까지의 시간입니다. 단위는 초입니다.")]
         private float receiptDelay = 0.24f;
-        [SerializeField, Min(0.05f), Tooltip("영수증이 전부 출력되기까지 걸리는 시간입니다. 단위는 초입니다.")]
+        [SerializeField, Min(0.05f), Tooltip("게시판이 제자리에 닿기까지 걸리는 시간입니다. 단위는 초입니다.")]
         private float receiptTravelSeconds = 0.84f;
 
-        private Vector2 menuLogoPosition, receiptPosition;
+        private Vector2 receiptPosition;
         private RectTransform receipt;
         private Vector3 logoScale, layoutScale;
         private Quaternion logoRestRotation;
@@ -49,15 +49,15 @@ namespace Shift
         private FoldingMode shownMode;
         private Coroutine pendingActivation;
 
-        private float MenuRevealSeconds => Mathf.Max(logoSlideSeconds,
-            receiptDelay + receiptTravelSeconds);
+        internal RectTransform FactoryBackground => factoryBackground;
+
+        private float MenuRevealSeconds => receiptDelay + receiptTravelSeconds;
 
         internal void Bind(BoxFoldingPrototype game)
         {
             logoScale = logo.localScale;
             logoRestRotation = logo.localRotation;
             layoutScale = layout.localScale;
-            menuLogoPosition = logo.anchoredPosition;
             receipt = (RectTransform)menuGroup.transform;
             receiptPosition = receipt.anchoredPosition;
 
@@ -88,11 +88,10 @@ namespace Shift
             standbyButton.gameObject.SetActive(standby);
             standbyPrompt.SetActive(standby);
             menuGroup.gameObject.SetActive(menu);
-            if (standby)
-            {
-                logoSwayStartedAt = shownAt;
+            if (standby || menu)
                 PlaceLogo(standbyAnchor.anchoredPosition, 1f);
-            }
+            if (standby)
+                logoSwayStartedAt = shownAt;
             if (!animateMenu) logo.localRotation = logoRestRotation;
             if (menu)
                 Present(mode);
@@ -182,18 +181,11 @@ namespace Shift
 
         private void PresentMenu(float time)
         {
-            float slide = Mathf.SmoothStep(0f, 1f, time / logoSlideSeconds);
-            PlaceLogo(Vector2.Lerp(standbyAnchor.anchoredPosition, menuLogoPosition, slide), 1f);
-
-            RectTransform mask = receiptMask.rectTransform;
-            Rect paper = menuPaper.rect;
-            float paperHeight = paper.height * menuPaper.localScale.y;
-            float printed = Mathf.SmoothStep(0f, 1f, (time - receiptDelay) / receiptTravelSeconds);
-            float unprintedHeight = paperHeight * (1f - printed);
-            receipt.anchoredPosition = receiptPosition + Vector2.up * unprintedHeight;
-            Vector3 paperTop = menuPaper.TransformPoint(0f, paper.yMax, 0f);
-            float slotY = mask.InverseTransformPoint(paperTop).y - unprintedHeight;
-            receiptMask.padding = new Vector4(0f, 0f, 0f, Mathf.Max(0f, mask.rect.yMax - slotY));
+            RectTransform viewport = receiptMask.rectTransform;
+            float drop = Mathf.SmoothStep(0f, 1f, (time - receiptDelay) / receiptTravelSeconds);
+            float travel = viewport.rect.height - (menuPaper.anchoredPosition.y - menuPaper.rect.height * 0.5f
+                - viewport.rect.yMin) + 8f;
+            receipt.anchoredPosition = receiptPosition + Vector2.up * (travel * (1f - drop));
 
             foreach (RhythmTitleButton button in buttons)
                 button.Present();

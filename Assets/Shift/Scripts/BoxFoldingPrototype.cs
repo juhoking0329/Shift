@@ -1452,7 +1452,12 @@ namespace Shift
                 RhythmScreen.Pause => RhythmScreen.Gameplay,
                 _ => null
             };
-            RhythmScreen? overlay = value == FoldingMode.Opening ? RhythmScreen.MainMenu : cover;
+            RhythmScreen? overlay = value switch
+            {
+                FoldingMode.Opening => RhythmScreen.MainMenu,
+                FoldingMode.Standby or FoldingMode.Title or FoldingMode.Settings => RhythmScreen.Opening,
+                _ => cover
+            };
             scenes.Show(front, backdrop, overlay);
             opening.Show(value);
             title.Show(value);

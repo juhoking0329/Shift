@@ -12,6 +12,8 @@ namespace Shift
         private RectTransform viewport, route, modules;
         [SerializeField, Tooltip("첫 화면 오른쪽에 이어지는 공장 배경입니다. 너비로 카메라의 오른쪽 끝을 조절합니다.")]
         private RectTransform backdropExtension;
+        [SerializeField, Tooltip("이동 경로 전체를 덮는 공장 파노라마입니다.")]
+        private RectTransform panoramaArtwork;
         [SerializeField, Min(1f), Tooltip("다음 스테이지 카드를 배치하는 가로 간격입니다. 1920×1080 기준 픽셀입니다.")]
         private float stageSpacing = 690f;
         [SerializeField, Min(0.01f), Tooltip("카메라가 작업자의 가로 위치를 따라가는 반응 속도입니다.")]
@@ -262,14 +264,17 @@ namespace Shift
                 strip.anchoredPosition = cloudPositions[index] + Vector2.right * (float)(cloudTravel % Mathf.Max(1f, strip.rect.width));
             }
 
-            foreach (RhythmFactoryStage stage in stages)
-                stage.AnimatePath(Time.unscaledDeltaTime);
-
             RectTransform lastCard = stages[stages.Length - 1].Card;
             float requiredWidth = lastCard.anchoredPosition.x + lastCard.rect.xMax - route.rect.xMax + 160f;
             float scrollLimit = Mathf.Max(authoredExtensionWidth, requiredWidth);
             if (!Mathf.Approximately(backdropExtension.rect.width, scrollLimit))
                 backdropExtension.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, scrollLimit);
+            if (panoramaArtwork != null)
+            {
+                float panoramaWidth = route.rect.width + scrollLimit;
+                if (!Mathf.Approximately(panoramaArtwork.rect.width, panoramaWidth))
+                    panoramaArtwork.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, panoramaWidth);
+            }
 
             float target = routeStart.x - Mathf.Clamp(stampFocusX ?? player.anchoredPosition.x, 0f, scrollLimit);
 

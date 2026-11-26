@@ -7,15 +7,23 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmOpeningView : MonoBehaviour
     {
-        private enum Phase { Waiting, LeaningIn, Rattling, Settling, OpeningLids, Rising, Finished }
+        private enum Phase { Waiting, PullingBack, LeaningIn, Rattling, Settling, OpeningLids, Rising, Finished }
 
         private static readonly float[] ShakePoses = { -0.5f, -1f, -0.5f, 0.5f, 1f, 0.5f, 0f };
-        [SerializeField, Tooltip("아트가 배치된 16:9 기준 프레임입니다.")]
-        private RectTransform frame;
+        [Header("탑뷰 시점 전환")]
+        [SerializeField, Tooltip("배경 위에서 탑뷰부터 정면까지 움직이는 상자 프레임입니다.")]
+        private RawImage pullbackArtwork;
+        [SerializeField, Tooltip("왼쪽 위부터 순서대로 배치한 탑뷰 시점 전환 프레임입니다.")]
+        private RhythmSpriteSheet pullbackFrames;
+        [SerializeField, Min(0.05f), Tooltip("클릭 후 시점 전환을 재생하는 시간입니다. 단위는 초입니다.")]
+        private float pullbackSeconds = 1.45f;
+        [SerializeField, Min(0.01f), Tooltip("마지막 풀백 프레임에서 상자가 열리기 전까지의 대기 시간입니다. 단위는 초입니다.")]
+        private float handoffSeconds = 0.12f;
+
         [SerializeField, Tooltip("흔들리는 종이 상자와 클릭 영역입니다.")]
         private RectTransform boxMotion, boxHitArea;
-        [SerializeField, Tooltip("공장 배경으로 넘어갈 때 사라지는 배경 종이와 상자 그림입니다.")]
-        private CanvasGroup openingPaper, boxArtwork;
+        [SerializeField, Tooltip("풀백이 끝나면 작업대 위에 보이는 종이 상자입니다.")]
+        private CanvasGroup boxArtwork;
         [SerializeField, Tooltip("상자가 흔들릴 때 보이는 종이 표시입니다.")]
         private GameObject shakeMarks;
         [SerializeField, Tooltip("상자의 경첩을 기준으로 펼쳐지는 좌우 종이 뚜껑입니다.")]
@@ -54,6 +62,7 @@ namespace Shift
         private Vector3 boxScale;
         private Quaternion boxRotation;
         private RhythmTitleView title;
+        private bool HasPullback => pullbackArtwork != null && pullbackFrames.IsAvailable;
 
         internal void Bind(RhythmTitleView titleView)
         {
@@ -65,17 +74,20 @@ namespace Shift
 
         internal void Show(FoldingMode mode)
         {
-            if (mode != FoldingMode.Opening)
+            bool opening = mode == FoldingMode.Opening;
+            bool showPullback = opening && HasPullback;
+            PresentFactoryPullback(showPullback ? 0f : 1f);
+            pullbackFrames.Show(pullbackArtwork, showPullback ? 0 : -1);
+            if (!opening && mode is not (FoldingMode.Standby or FoldingMode.Title or FoldingMode.Settings))
                 return;
 
-            phase = Phase.Waiting;
+            phase = opening ? Phase.Waiting : Phase.Finished;
             nextShakeAt = Time.unscaledTimeAsDouble + idleShakeIntervalSeconds;
             shakePose = ShakePoses.Length;
             boxMotion.anchoredPosition = boxPosition;
             boxMotion.localScale = boxScale;
-            openingPaper.alpha = 1f;
-            boxArtwork.alpha = 1f;
-            SetLids(0f);
+            boxArtwork.alpha = showPullback ? 0f : 1f;
+            SetLids(opening ? 0f : 1f);
             SetRoll(0f);
         }
 
@@ -84,13 +96,13 @@ namespace Shift
             if (phase != Phase.Waiting)
                 return;
 
-            phase = Phase.LeaningIn;
+            phase = HasPullback ? Phase.PullingBack : Phase.LeaningIn;
             phaseStartedAt = Time.unscaledTimeAsDouble;
         }
 
         internal void BeginOpeningAt(Vector2 screenPoint)
         {
-            if (RectTransformUtility.RectangleContainsScreenPoint(boxHitArea, screenPoint))
+            if (HasPullback || RectTransformUtility.RectangleContainsScreenPoint(boxHitArea, screenPoint))
                 BeginOpening();
         }
 
@@ -100,12 +112,20 @@ namespace Shift
             switch (phase)
             {
                 case Phase.Waiting:
+                    if (HasPullback)
+                    {
+                        PresentFactoryPullback(0f);
+                        break;
+                    }
                     if (now >= nextShakeAt)
                     {
                         nextShakeAt = now + idleShakeIntervalSeconds;
                         StartShake(now, idleShakeDegrees);
                     }
                     else AdvanceShake(now, idleShakeDegrees, false);
+                    break;
+                case Phase.PullingBack:
+                    PresentPullback(now);
                     break;
                 case Phase.LeaningIn:
                     float lean = Progress(now, leanInSeconds);
@@ -133,6 +153,7 @@ namespace Shift
                     {
                         phase = Phase.OpeningLids;
                         phaseStartedAt = now;
+                        boxMotion.localScale = boxScale;
                         SetLids(0f);
                     }
                     break;
@@ -157,14 +178,40 @@ namespace Shift
             return phase == Phase.Finished;
         }
 
+        private void PresentPullback(double now)
+        {
+            float elapsed = (float)(now - phaseStartedAt);
+            int lastFrame = pullbackFrames.LastFrame;
+            int frameIndex = Mathf.RoundToInt(Mathf.Clamp01(elapsed / pullbackSeconds) * lastFrame);
+            pullbackFrames.Show(pullbackArtwork, frameIndex);
+            PresentFactoryPullback(frameIndex / (float)Mathf.Max(1, lastFrame));
+            if (elapsed < pullbackSeconds + handoffSeconds) return;
+
+            pullbackFrames.Show(pullbackArtwork, -1);
+            PresentFactoryPullback(1f);
+            boxArtwork.alpha = 1f;
+            phase = Phase.OpeningLids;
+            phaseStartedAt = now;
+        }
+
+        private void PresentFactoryPullback(float progress)
+        {
+            RectTransform background = title.FactoryBackground;
+            if (background == null) return;
+
+            // 상자 프레임을 그릴 때 사용한 줌과 카메라 중심을 배경에도 적용한다.
+            const float closeupZoom = 7.3f;
+            Vector2 closeupCenter = new Vector2(245.48f / 960f, 190f / 540f);
+            Vector2 frameCenter = new Vector2(0.5f, 0.5f);
+            float zoom = Mathf.Pow(closeupZoom, Mathf.Pow(1f - progress, 2.15f));
+            float pan = Mathf.SmoothStep(0f, 1f, progress / 0.95f);
+            Vector2 viewCenter = Vector2.Lerp(closeupCenter, frameCenter, pan);
+            background.localScale = new Vector3(zoom, zoom, 1f);
+            background.anchoredPosition = Vector2.Scale(frameCenter - viewCenter, background.rect.size) * zoom;
+        }
+
         private void PresentRise(float progress)
         {
-            float height = frame.rect.height;
-            boxMotion.localScale = boxScale * Mathf.Lerp(1.12f, 1f, progress);
-            boxMotion.anchoredPosition = boxPosition - Vector2.up * (height * 0.48f * progress);
-            float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 1f, progress));
-            openingPaper.alpha = 1f - fade;
-            boxArtwork.alpha = 1f - fade;
             title.PresentRise(progress, boxRim.position);
             if (openingPuff != null && puffFrames != null && puffFrames.Length > 0)
             {
