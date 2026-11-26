@@ -8,6 +8,9 @@ namespace Shift
         private const float StampContact = 0.21f;
         private const float SwipeContact = 0.20f;
 
+        [SerializeField] private RhythmPlayArtwork playArtwork;
+        private bool usePlayArtwork;
+
         [Header("상자와 컨베이어")]
         [SerializeField, Tooltip("날개와 발도장을 포함해 함께 움직이는 상자입니다.")]
         private Transform box;
@@ -72,6 +75,14 @@ namespace Shift
 
         internal bool InitializeDisplay()
         {
+            usePlayArtwork = playArtwork != null && playArtwork.InitializeDisplay();
+            if (usePlayArtwork)
+            {
+                if (box != null) SetVisible(box, false);
+                if (stampPaw != null) SetVisible(stampPaw, false);
+                if (swipePaw != null) SetVisible(swipePaw, false);
+                return true;
+            }
             if (box == null || workPosition == null || boxEntry == null || boxExit == null || leftHinge == null || rightHinge == null
                 || stampPaw == null || swipePaw == null || pawPrint == null || leftFlap == null || rightFlap == null || signal == null)
             {
@@ -108,18 +119,22 @@ namespace Shift
             }
 
             bool visible = time < transfer.OffscreenAt;
+            float arrival = 1f;
+            if (boxIndex > 0)
+            {
+                var previous = TransferAfter(run, boxIndex - 1, offsetSeconds);
+                arrival = Progress(time, previous.OffscreenAt, previous.ReadyAt);
+            }
+            float departure = Progress(time, transfer.SwipeAt, transfer.OffscreenAt);
+            if (usePlayArtwork)
+            {
+                playArtwork.Present(run, boxIndex, time, visible, arrival, departure, SwipeContact, stampSeconds, StampContact);
+                return;
+            }
+
             SetVisible(box, visible);
             if (visible)
-            {
-                float arrival = 1f;
-                if (boxIndex > 0)
-                {
-                    var previous = TransferAfter(run, boxIndex - 1, offsetSeconds);
-                    arrival = Progress(time, previous.OffscreenAt, previous.ReadyAt);
-                }
-                float departure = Progress(time, transfer.SwipeAt, transfer.OffscreenAt);
                 PresentBox(run, boxIndex, time, arrival, departure);
-            }
             else
             {
                 SetVisible(stampPaw, false);

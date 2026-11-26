@@ -24,6 +24,9 @@ namespace Shift
         private float gearDegreesPerSecond = 80f;
         [SerializeField, Tooltip("경첩을 기준으로 펼쳐지는 시작 아이콘의 왼쪽과 오른쪽 뚜껑입니다.")]
         private RhythmPaperLid leftLid, rightLid;
+        [SerializeField] private GameObject originalBox;
+        [SerializeField] private RawImage animatedBox;
+        [SerializeField] private RhythmSpriteSheet boxFrames;
         [SerializeField, Min(0.01f), Tooltip("시작 아이콘의 상자가 열리거나 닫히는 시간입니다. 단위는 초입니다.")]
         private float boxMotionSeconds = 0.62f;
         [SerializeField, Tooltip("왼쪽 경첩을 중심으로 열리는 종료 문의 문짝입니다.")]
@@ -55,6 +58,7 @@ namespace Shift
             if (door != null)
                 doorClosed = door.localRotation;
             selectionRing.fillAmount = 0f;
+            if (originalBox != null) originalBox.SetActive(animatedBox == null || !boxFrames.IsAvailable);
         }
 
         public void OnPointerEnter(PointerEventData eventData) => pointerChanged?.Invoke(this, true);
@@ -107,8 +111,13 @@ namespace Shift
                     break;
                 case Decoration.Box:
                     boxAmount = Mathf.SmoothStep(boxStartAmount, selected ? 1f : 0f, elapsed / boxMotionSeconds);
-                    leftLid.Present(boxAmount);
-                    rightLid.Present(boxAmount);
+                    if (animatedBox != null && boxFrames.IsAvailable)
+                        boxFrames.ShowProgress(animatedBox, boxAmount);
+                    else
+                    {
+                        leftLid.Present(boxAmount);
+                        rightLid.Present(boxAmount);
+                    }
                     break;
                 case Decoration.Door:
                     float travelSeconds = selected ? DoorOpenSeconds : DoorCloseSeconds;

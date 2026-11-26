@@ -10,6 +10,7 @@ namespace Shift
 
         [SerializeField, Min(0.1f), Tooltip("타원 선의 두께입니다. 단위는 UI 좌표입니다.")]
         private float strokeWidth = 1.6f;
+        [SerializeField] private Image inkArtwork;
         private float strokeProgress = 1f;
 
         internal void ShowStroke(float progress)
@@ -17,13 +18,14 @@ namespace Shift
             progress = Mathf.Clamp01(progress);
             if (Mathf.Approximately(strokeProgress, progress)) return;
             strokeProgress = progress;
-            SetVerticesDirty();
+            if (inkArtwork != null) inkArtwork.fillAmount = progress;
+            else SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            if (strokeProgress <= 0f) return;
+            if (inkArtwork != null || strokeProgress <= 0f) return;
             Rect rect = GetPixelAdjustedRect();
             Vector2 outer = rect.size * 0.5f;
             Vector2 inner = Vector2.Max(Vector2.zero, outer - Vector2.one * strokeWidth);

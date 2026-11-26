@@ -710,7 +710,7 @@ namespace Shift
                     musicSource.Stop();
                 }
             }
-            menu.ShowTutorialExit(true);
+            menu.ShowTutorialExit(true, replayFromSettings);
         }
 
         private void CancelTutorialExit()
@@ -739,7 +739,7 @@ namespace Shift
             tutorialExitOpenedAt = null;
             menu.ShowTutorialExit(false);
             StopAudio();
-            transition = StartCoroutine(EnterFactory());
+            LeaveTutorial();
         }
 
         private void ShowLesson()
@@ -768,7 +768,7 @@ namespace Shift
 
         internal void SelectSettingsTab(RhythmSettingsTab tab)
         {
-            if (mode != FoldingMode.Settings || tab == settingsTab) return;
+            if (mode != FoldingMode.Settings || tab == settingsTab || settings.IsChangingTabs) return;
             if (rebindSlot >= 0) EndRebind(null);
             settingsTab = tab;
             SetSettingsNotice(null);
@@ -825,6 +825,7 @@ namespace Shift
         {
             isTutorial = false;
             replayFromSettings = false;
+            settingsTab = RhythmSettingsTab.Other;
             ApplyLanguage(draft.Language);
             SetMode(FoldingMode.Settings);
             ShowSettingsTab();
@@ -1376,7 +1377,7 @@ namespace Shift
             }
             if (mode == FoldingMode.Opening && opening.Present())
                 SetMode(FoldingMode.Standby);
-            if (mode is FoldingMode.Title or FoldingMode.Settings)
+            if (mode is FoldingMode.Standby or FoldingMode.Title or FoldingMode.Settings)
                 title.Present(mode);
             if (mode == FoldingMode.Settings)
             {

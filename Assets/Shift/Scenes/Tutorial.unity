@@ -1419,6 +1419,9 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2166000001}
+  - {fileID: 2166000005}
+  - {fileID: 2166000009}
   - {fileID: 2142000022}
   - {fileID: 2130000876}
   - {fileID: 2130000880}
@@ -2297,7 +2300,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: d697a1b4dcc543f6831ac456e79e6cc5, type: 3}
+  m_Texture: {fileID: 2800000, guid: bdd1b8a5566e1478649f53e148db946d, type: 3}
   m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
   outline: []
   feather: 0
@@ -2366,8 +2369,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  m_Texture: {fileID: 2800000, guid: cab06437607393476c068ec9abae5a6a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.010822510822510822, y: 0.061111111111111116, width: 0.9772727272727273, height: 0.9055555555555556}
   outline: []
   feather: 0
 --- !u!1 &2142000009
@@ -2435,8 +2438,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  m_Texture: {fileID: 2800000, guid: cab06437607393476c068ec9abae5a6a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.010822510822510822, y: 0.061111111111111116, width: 0.9772727272727273, height: 0.9055555555555556}
   outline: []
   feather: 0
 --- !u!1 &2142000013
@@ -2504,8 +2507,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  m_Texture: {fileID: 2800000, guid: cab06437607393476c068ec9abae5a6a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.010822510822510822, y: 0.061111111111111116, width: 0.9772727272727273, height: 0.9055555555555556}
   outline: []
   feather: 0
 --- !u!1 &2142000017
@@ -2573,8 +2576,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: eab9628ab56743b78355e7d8857c7452, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
+  m_Texture: {fileID: 2800000, guid: cab06437607393476c068ec9abae5a6a, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.010822510822510822, y: 0.061111111111111116, width: 0.9772727272727273, height: 0.9055555555555556}
   outline: []
   feather: 0
 --- !u!1 &2142000021
@@ -2629,7 +2632,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000021}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
   m_Name:
@@ -2703,8 +2706,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: fcac623b3d7a45939a97220ebdae51ee, type: 3}
-  m_UVRect:
+  m_Texture: {fileID: 2800000, guid: 574c6028941ee364ba9f22e457db2916, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.011904761904761904, y: 0.00867052023121384, width: 0.9761904761904762, height: 0.9826589595375722}
     serializedVersion: 2
     x: 0
     y: 0
@@ -2775,8 +2778,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: b68bac61ca5d44aea7a702d5287afe36, type: 3}
-  m_UVRect:
+  m_Texture: {fileID: 2800000, guid: 74966b2d26b828182870891598c5ae37, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.015113350125944584, y: 0.012259194395796813, width: 0.9697732997481109, height: 0.9772329246935202}
     serializedVersion: 2
     x: 0
     y: 0
@@ -2847,8 +2850,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 5a1d7a34fd4b435da834e48a051877a2, type: 3}
-  m_UVRect:
+  m_Texture: {fileID: 2800000, guid: 74966b2d26b828182870891598c5ae37, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.9848866498740554, y: 0.012259194395796813, width: -0.9697732997481109, height: 0.9772329246935202}
     serializedVersion: 2
     x: 0
     y: 0
@@ -2862,6 +2865,213 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 988952645}
   m_CullTransparentMesh: 1
+--- !u!1 &2166000000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2166000001}
+  - component: {fileID: 2166000002}
+  - component: {fileID: 2166000003}
+  m_Layer: 5
+  m_Name: "Factory help card back page"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2166000001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2130000872}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: -0.041, y: -0.055}
+  m_AnchorMax: {x: 1.043, y: 1.035}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2166000002
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000000}
+  m_CullTransparentMesh: 1
+--- !u!114 &2166000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 17eae61ff850f44097acfe9d5ff9873e, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.018, y: 0.020000000000000018, width: 0.966, height: 0.855}
+  outline: []
+  feather: 0
+--- !u!1 &2166000004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2166000005}
+  - component: {fileID: 2166000006}
+  - component: {fileID: 2166000007}
+  m_Layer: 5
+  m_Name: "Factory help card front page"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2166000005
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000004}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2130000872}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: -0.041, y: -0.055}
+  m_AnchorMax: {x: 1.043, y: 1.035}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2166000006
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000004}
+  m_CullTransparentMesh: 1
+--- !u!114 &2166000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 712264f7c8dd92b60d11f55e1296b61e, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.018, y: 0.020000000000000018, width: 0.966, height: 0.855}
+  outline: []
+  feather: 0
+--- !u!1 &2166000008
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2166000009}
+  - component: {fileID: 2166000010}
+  - component: {fileID: 2166000011}
+  m_Layer: 5
+  m_Name: "Factory help card paper clip"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2166000009
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000008}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2130000872}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.835, y: 0.776}
+  m_AnchorMax: {x: 0.895, y: 1.05}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2166000010
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000008}
+  m_CullTransparentMesh: 1
+--- !u!114 &2166000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2166000008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 4a857408fa6a865bb63614831af77345, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0.5531295487627366, y: 0.6666666666666667, width: 0.08442503639010189, height: 0.2922077922077922}
+  outline: []
+  feather: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

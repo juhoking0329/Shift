@@ -66,8 +66,8 @@ namespace Shift
         private Texture doneSeal, activeSeal;
         [SerializeField, Tooltip("왼쪽부터 1~4박 작업표입니다.")]
         private Ticket[] tickets;
-        [SerializeField, Tooltip("네 박의 기준선과 그 위를 지나는 소포입니다.")]
-        private RectTransform timingRail, shuttle;
+        [SerializeField] private Image[] beatIndicators = Array.Empty<Image>();
+        [SerializeField] private Sprite beatOff, beatOn;
 
         [Header("납품 집계")]
         [SerializeField, Tooltip("작업 지시서와 할당량 인쇄 문구입니다.")]
@@ -78,9 +78,6 @@ namespace Shift
         private RectTransform resultSlip;
         [SerializeField, Tooltip("전표 위의 큰 수와 판정, 연속 납품 문구입니다.")]
         private Text stampNumber, stampTitle, stampDetail;
-        [SerializeField, Tooltip("한글·영어 제목에 찍을 프로젝트 활자와 적용 대상입니다.")]
-        private Font displayFace;
-        [SerializeField] private Text[] displayLabels;
         private BoxFoldingRun currentRun;
         private int previousCompleted, previousQuota = -1;
         private double resultAt;
@@ -101,12 +98,6 @@ namespace Shift
                 previousCompleted = 0;
                 previousQuota = -1;
                 resultAt = double.NegativeInfinity;
-            }
-            if ((words.Language == RhythmLanguage.Korean || words.Language == RhythmLanguage.English)
-                && displayLabels[0].font != displayFace)
-            {
-                foreach (Text label in displayLabels)
-                    label.font = displayFace;
             }
             workLabel.text = words.Get("hud.workorder");
             quotaLabel.text = words.Get("hud.quota");
@@ -130,10 +121,12 @@ namespace Shift
             for (int index = 0; index < tickets.Length; index++)
                 tickets[index].Draw(this, run.BeatAt(box, index), step == index,
                     onBeat ? phase - index : 2.0, beatSeconds, time, options.ReduceFlash);
-            float across = Mathf.Clamp01((float)((phase + .5) / BoxFoldingRun.BeatsPerBox));
-            float bounce = (float)Math.Abs(Math.Sin(phase * Math.PI));
-            shuttle.anchoredPosition = new Vector2(timingRail.rect.width * across, 3f + bounce * (options.ReduceFlash ? 2f : 5f));
-            if (shuttle.gameObject.activeSelf != onBeat) shuttle.gameObject.SetActive(onBeat);
+            for (int index = 0; index < beatIndicators.Length; index++)
+            {
+                Sprite light = index == step ? beatOn : beatOff;
+                if (beatIndicators[index].sprite != light) beatIndicators[index].sprite = light;
+            }
+
             DrawSlip(run, time, nearest, preview, words, options.ReduceFlash);
         }
 

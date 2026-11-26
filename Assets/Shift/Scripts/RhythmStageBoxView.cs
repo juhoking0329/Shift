@@ -50,6 +50,13 @@ namespace Shift
         private GameObject entryPreview;
         [SerializeField, Tooltip("입장 전환 사이에 바깥쪽 경첩 뒤로 보이는 상자의 옆면입니다.")]
         private CanvasGroup boxWalls;
+        [SerializeField, Tooltip("전체 화면 상자 전환. 시트를 비우면 편집 가능한 종이 뚜껑을 사용합니다.")]
+        private RawImage animatedCover;
+        [SerializeField] private RhythmSpriteSheet coverFrames;
+        [SerializeField, Min(0), Tooltip("상자가 닫혔고 테이프가 아직 붙지 않은 프레임입니다.")]
+        private int shutFrame = 8;
+        [SerializeField, Tooltip("닫힌 상자를 처음 표시할 때 중앙 봉인 테이프를 보여 줍니다.")]
+        private bool showSealTape = true;
         [SerializeField, Range(90f, 135f), Tooltip("완전히 열렸을 때의 뚜껑 각도입니다. 각도의 단위는 도입니다.")]
         private float openDegrees = 106f;
         [SerializeField, Min(0.01f), Tooltip("뚜껑 한 장이 닫히는 데 걸리는 시간입니다. 단위는 초입니다.")]
@@ -97,7 +104,7 @@ namespace Shift
         private RhythmArtworkSlot stampArtwork;
         [SerializeField, Tooltip("결과 등급마다 사용할 도장입니다. 비워 두면 기본 글자 도장을 사용합니다.")]
         private GradeArtwork[] gradeArtwork = Array.Empty<GradeArtwork>();
-        [SerializeField, Tooltip("결과 연출 뒤 테이프를 눌러 재도전하는 버튼과 안내입니다.")]
+        [SerializeField, Tooltip("결과 연출이 끝나면 표시되는 다시하기 버튼과 문구입니다.")]
         private Button retry;
         [SerializeField] private Text retryHint;
 
@@ -105,6 +112,8 @@ namespace Shift
         private Vector2 receiptRest, stampRest, cutterRest;
         private Vector3 cutLineScale, cutterScale, stampScale;
         private bool startRequested;
+        private bool HasCoverSheet => animatedCover != null && coverFrames.IsAvailable;
+        private int ShutFrame => Mathf.Clamp(shutFrame, 0, coverFrames.LastFrame);
 
         internal void Bind(Action replay = null)
         {
@@ -128,11 +137,26 @@ namespace Shift
                 retry.onClick.AddListener(() => replay());
         }
 
+        internal void ApplyReceiptFont(Font font)
+        {
+            foreach (Text label in receipt.GetComponentsInChildren<Text>(true))
+                label.font = font;
+        }
+
         internal void ResetCover(bool sealedBox)
         {
+            leftLid.enabled = rightLid.enabled = !HasCoverSheet;
+            if (HasCoverSheet)
+            {
+                if (boxWalls != null) boxWalls.alpha = 0f;
+                int closedFrame = showSealTape ? coverFrames.LastFrame : ShutFrame;
+                coverFrames.Show(animatedCover, sealedBox ? closedFrame : 0);
+                return;
+            }
+            coverFrames.Show(animatedCover, -1);
             float angle = sealedBox ? 0f : openDegrees;
             PresentLids(angle, angle, 0f);
-            SetTape(sealedBox ? 1f : 0f);
+            SetTape(sealedBox && showSealTape ? 1f : 0f);
         }
 
         internal void Prepare(RhythmWords words, int stage, string songName, StageDifficulty level,
@@ -188,6 +212,18 @@ namespace Shift
 
         internal IEnumerator Seal(bool applyTape = true)
         {
+            if (HasCoverSheet)
+            {
+                yield return Animate(lidSeconds * 2f, progress =>
+                    coverFrames.Show(animatedCover, Mathf.RoundToInt(ShutFrame * progress)));
+                if (!applyTape) yield break;
+                if (closeHoldSeconds > 0f)
+                    yield return new WaitForSecondsRealtime(closeHoldSeconds);
+                yield return Animate(tapeSeconds, progress => coverFrames.Show(animatedCover,
+                    Mathf.RoundToInt(Mathf.Lerp(ShutFrame, coverFrames.LastFrame, progress))));
+                yield break;
+            }
+
             yield return Animate(lidSeconds, progress =>
             {
                 float angle = Mathf.SmoothStep(openDegrees, 0f, progress);
@@ -264,6 +300,12 @@ namespace Shift
         {
             if (cutLine != null)
                 cutLine.gameObject.SetActive(false);
+            if (HasCoverSheet)
+            {
+                yield return Animate(lidSeconds, progress =>
+                    coverFrames.Show(animatedCover, Mathf.RoundToInt(ShutFrame * (1f - progress))));
+                yield break;
+            }
             yield return Animate(lidSeconds, progress =>
             {
                 float angle = Mathf.SmoothStep(0f, openDegrees, progress);
@@ -281,7 +323,9 @@ namespace Shift
             stampGrade.text = earned;
             stampCaption.text = words.Get(earned == "A+" || earned == "A" ? "paper.stamp.honors" : "paper.stamp.checked");
             if (stampArtwork != null)
-                stampArtwork.SetArtwork(Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork);
+                stampArtwork.SetArtwork(words.Language == RhythmLanguage.Korean
+                    ? Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork
+                    : null);
             retryHint.text = words.Get("paper.retry");
         }
 

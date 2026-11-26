@@ -194,6 +194,7 @@ paper.receipt.miss	망가진 상자	Damaged boxes	破損した箱	破损纸箱
 paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
 paper.retry	다시하기	Retry	もう一度	重试
 lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop the tutorial and return to stage select?	チュートリアルを中断してステージ選択に戻りますか？	要退出教程并返回关卡选择吗？
+lesson.exit.question.settings	튜토리얼을 중단하고 설정으로 돌아가시겠습니까?	Stop the tutorial and return to settings?	チュートリアルを中断して設定に戻りますか？	要退出教程并返回设置吗？
 lesson.exit.yes	예	Yes	はい	是
 lesson.exit.no	아니요	No	いいえ	否
 lesson.complete	튜토리얼 완료	Tutorial complete	チュートリアル完了	教程完成

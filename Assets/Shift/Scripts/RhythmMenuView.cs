@@ -19,6 +19,8 @@ namespace Shift
         private TextAsset translations;
         [SerializeField, Tooltip("선택 사항입니다. 언어별 글꼴을 한국어 · 영어 · 일본어 · 중국어 간체 순서로 교체합니다.")]
         private Font[] fontOverrides;
+        [SerializeField, Tooltip("결과 영수증의 글꼴을 한국어 · 영어 · 일본어 · 중국어 간체 순서로 지정합니다.")]
+        private Font[] receiptFonts;
 
         [Header("전환 효과")]
         [SerializeField, Tooltip("종이 덮개와 픽셀 암전 중 하나를 선택합니다.")]
@@ -49,14 +51,14 @@ namespace Shift
             }
         }
 
-        internal void ShowTutorialExit(bool visible)
+        internal void ShowTutorialExit(bool visible, bool returnsToSettings = false)
         {
             if (visible)
             {
                 Font font = LanguageFont(Words.Language);
                 if (font != null)
                     tutorialExitQuestion.font = tutorialExitYesLabel.font = tutorialExitNoLabel.font = font;
-                tutorialExitQuestion.text = Words.Get("lesson.exit.question");
+                tutorialExitQuestion.text = Words.Get(returnsToSettings ? "lesson.exit.question.settings" : "lesson.exit.question");
                 tutorialExitYesLabel.text = Words.Get("lesson.exit.yes");
                 tutorialExitNoLabel.text = Words.Get("lesson.exit.no");
             }
@@ -68,6 +70,9 @@ namespace Shift
             Words.Language = language;
             Font font = LanguageFont(language);
             scenes.ApplyLanguage(Words, font);
+            int index = (int)language;
+            if (receiptFonts != null && index < receiptFonts.Length && receiptFonts[index] != null)
+                scenes.Find<RhythmStageBoxView>(RhythmScreen.StageResults).ApplyReceiptFont(receiptFonts[index]);
             return font;
         }
 

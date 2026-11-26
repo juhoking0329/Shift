@@ -10,10 +10,11 @@ namespace Shift
     public sealed class RhythmFactoryStage : MonoBehaviour
     {
         [SerializeField, Tooltip("카드 중심에서 작업자가 도착하는 곳까지의 거리입니다. 기준 픽셀 단위입니다.")]
-        private Vector2 arrivalOffset = new Vector2(-310f, -95f);
+        private Vector2 arrivalOffset = new Vector2(0f, 72f);
         [SerializeField] private Text number, title;
         [SerializeField, Tooltip("잠금 아이콘의 표시와 임시 해제 애니메이션을 제어합니다.")]
         private CanvasGroup lockIcon;
+        [SerializeField] private GameObject unlockAccent;
         [SerializeField, FormerlySerializedAs("labelInk"), Tooltip("잠긴 스테이지에서 흐리게 보이는 스테이지 카드입니다.")]
         private CanvasGroup cardInk;
         [SerializeField, Tooltip("카드를 선택했을 때 보이는 종이 포인트입니다.")]
@@ -91,6 +92,7 @@ namespace Shift
                 yield return frameDuration;
             }
 
+            if (unlockAccent != null) unlockAccent.SetActive(true);
             const float seconds = 0.32f;
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
@@ -100,6 +102,7 @@ namespace Shift
                 yield return null;
             }
             lockIcon.gameObject.SetActive(false);
+            if (unlockAccent != null) unlockAccent.SetActive(false);
             lockIcon.alpha = 1f;
             icon.anchoredPosition = start;
             artwork.uvRect = closedFrame;

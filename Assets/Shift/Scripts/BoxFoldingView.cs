@@ -11,7 +11,7 @@ namespace Shift
         [SerializeField, Tooltip("상자와 컨베이어의 3D 오브젝트를 갱신하는 씬 컴포넌트입니다.")]
         private FoldingLineVisual line;
 
-        [SerializeField, Tooltip("납품 작업표, 박자 레일과 판정 도장을 연결합니다.")]
+        [SerializeField, Tooltip("납품 작업표, 박자 표시등과 판정 도장을 연결합니다.")]
         private WorkOrderHud workOrder;
 
         [Header("점수판과 안내")]
@@ -20,9 +20,6 @@ namespace Shift
 
         [SerializeField, Tooltip("스테이지, 준비 박자와 현재 상자 번호를 표시합니다.")]
         private Text status;
-
-        [SerializeField, Tooltip("연습 중에는 연속 납품 수, 스테이지에서는 현재 상자의 날개 구성을 표시합니다.")]
-        private Text patternLabel;
 
         [SerializeField, Tooltip("실전 또는 튜토리얼에 맞는 단축키를 표시합니다.")]
         private Text controlsHint;
@@ -72,7 +69,7 @@ namespace Shift
 
         internal bool InitializeDisplay(Action skipTutorial)
         {
-            if (line == null || tempo == null || status == null || patternLabel == null || controlsHint == null || deliveredCount == null
+            if (line == null || tempo == null || status == null || controlsHint == null || deliveredCount == null
                 || rejectedCount == null || lastBoxResult == null || liveLesson == null || liveLessonTitle == null || liveSkip == null
                 || foremanBubble == null || blackout == null || beatCards == null
                 || beatCards.Length != BoxFoldingRun.BeatsPerBox || !Array.TrueForAll(beatCards, card => card != null && card.IsBound))
@@ -120,7 +117,6 @@ namespace Shift
             controlsHint.text = words.Get(tutorial ? "game.hint.lesson" : "game.hint");
             deliveredCount.text = run.Delivered.ToString();
             rejectedCount.text = run.Rejected.ToString();
-            patternLabel.text = tutorial ? words.Get("lesson.streak", run.DeliveryStreak, tutorialGoal) : PatternText(run.PatternAt(box));
             status.text = powerOut ? words.Get("game.blackout") : preview ? stageName
                 : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
@@ -132,8 +128,6 @@ namespace Shift
             else
             {
                 status.text = stageName;
-                if (!tutorial)
-                    patternLabel.text = powerOut ? words.Get("game.blackout") : $"{box + 1:00} / {run.TotalBoxes:00}   ·   {patternLabel.text}";
                 workOrder.Present(run, box, beat, time, preview, tutorial, tutorialGoal, words, options);
             }
             bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
@@ -212,14 +206,6 @@ namespace Shift
             lastBoxResult.text = words.Get("box.result", completed, words.Get(outcome));
             lastBoxResult.color = result == BoxResult.Rejected ? failureColor : successColor;
         }
-
-        private string PatternText(BoxPattern pattern) => words.Get(pattern switch
-        {
-            BoxPattern.BothOpen => "pattern.both",
-            BoxPattern.LeftOpen => "pattern.left",
-            BoxPattern.RightOpen => "pattern.right",
-            _ => "pattern.closed"
-        });
 
         [Serializable]
         private sealed class BeatCard

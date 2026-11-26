@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Shift
 {
@@ -19,6 +20,11 @@ namespace Shift
         private GameObject shakeMarks;
         [SerializeField, Tooltip("상자의 경첩을 기준으로 펼쳐지는 좌우 종이 뚜껑입니다.")]
         private RhythmPaperLid leftLid, rightLid;
+        [SerializeField] private GameObject originalBox;
+        [SerializeField] private RawImage animatedBox;
+        [SerializeField] private RhythmSpriteSheet boxFrames;
+        [SerializeField] private RawImage openingPuff;
+        [SerializeField] private Texture2D[] puffFrames;
         [SerializeField, Tooltip("타이틀을 가리는 상자 앞면의 윗선입니다.")]
         private RectTransform boxRim;
 
@@ -160,6 +166,13 @@ namespace Shift
             openingPaper.alpha = 1f - fade;
             boxArtwork.alpha = 1f - fade;
             title.PresentRise(progress, boxRim.position);
+            if (openingPuff != null && puffFrames != null && puffFrames.Length > 0)
+            {
+                float puff = Mathf.Clamp01(progress / 0.52f);
+                openingPuff.enabled = puff < 1f;
+                openingPuff.texture = puffFrames[Mathf.Min(Mathf.FloorToInt(puff * puffFrames.Length), puffFrames.Length - 1)];
+                openingPuff.color = new Color(1f, 1f, 1f, 1f - puff);
+            }
         }
 
         private float Progress(double now, float duration) => Mathf.Clamp01((float)((now - phaseStartedAt) / Math.Max(0.001, duration)));
@@ -191,6 +204,12 @@ namespace Shift
 
         private void SetLids(float progress)
         {
+            if (openingPuff != null) openingPuff.enabled = false;
+            bool useSheet = animatedBox != null && boxFrames.IsAvailable;
+            if (originalBox != null) originalBox.SetActive(!useSheet);
+            boxFrames.ShowProgress(animatedBox, progress);
+            if (useSheet) return;
+
             leftLid.Present(progress);
             rightLid.Present(progress);
         }

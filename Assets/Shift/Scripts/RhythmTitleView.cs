@@ -9,6 +9,9 @@ namespace Shift
     public sealed class RhythmTitleView : MonoBehaviour
     {
         private const int DefaultSelection = 0;
+        private const double PromptBlinkSeconds = 0.5;
+        private const double LogoSwaySeconds = 2;
+        private const float LogoSwayDegrees = 5f;
 
         [SerializeField, Tooltip("종이 타이틀과 메뉴 버튼을 담는 프레임입니다. 로고의 편집 모드 위치가 메뉴에서의 최종 위치입니다.")]
         private RectTransform logo, layout;
@@ -38,7 +41,8 @@ namespace Shift
         private Vector2 menuLogoPosition, receiptPosition;
         private RectTransform receipt;
         private Vector3 logoScale, layoutScale;
-        private double shownAt;
+        private Quaternion logoRestRotation;
+        private double shownAt, logoSwayStartedAt;
         private float menuAnimationTime;
         private int selectedIndex = -1;
         private bool menuReady, animateMenu, hidingMenu, selectedByPointer;
@@ -51,6 +55,7 @@ namespace Shift
         internal void Bind(BoxFoldingPrototype game)
         {
             logoScale = logo.localScale;
+            logoRestRotation = logo.localRotation;
             layoutScale = layout.localScale;
             menuLogoPosition = logo.anchoredPosition;
             receipt = (RectTransform)menuGroup.transform;
@@ -84,7 +89,11 @@ namespace Shift
             standbyPrompt.SetActive(standby);
             menuGroup.gameObject.SetActive(menu);
             if (standby)
+            {
+                logoSwayStartedAt = shownAt;
                 PlaceLogo(standbyAnchor.anchoredPosition, 1f);
+            }
+            if (!animateMenu) logo.localRotation = logoRestRotation;
             if (menu)
                 Present(mode);
         }
@@ -122,7 +131,17 @@ namespace Shift
             if (hidingMenu)
                 return;
 
-            float elapsed = (float)(Time.unscaledTimeAsDouble - shownAt);
+            double now = Time.unscaledTimeAsDouble;
+            if (mode is FoldingMode.Standby or FoldingMode.Title)
+                PresentLogoSway(now);
+            if (mode == FoldingMode.Standby)
+            {
+                bool promptVisible = (long)((now - shownAt) / PromptBlinkSeconds) % 2 == 0;
+                if (standbyPrompt.activeSelf != promptVisible) standbyPrompt.SetActive(promptVisible);
+                return;
+            }
+
+            float elapsed = (float)(now - shownAt);
             float settings = mode == FoldingMode.Settings ? Mathf.SmoothStep(0f, 1f, elapsed / 0.23f) : 0f;
             layout.localScale = layoutScale * Mathf.Lerp(1f, 0.78f, settings);
 
@@ -168,14 +187,23 @@ namespace Shift
 
             RectTransform mask = receiptMask.rectTransform;
             Rect paper = menuPaper.rect;
+            float paperHeight = paper.height * menuPaper.localScale.y;
             float printed = Mathf.SmoothStep(0f, 1f, (time - receiptDelay) / receiptTravelSeconds);
-            receipt.anchoredPosition = receiptPosition + Vector2.up * (paper.height * (1f - printed));
+            float unprintedHeight = paperHeight * (1f - printed);
+            receipt.anchoredPosition = receiptPosition + Vector2.up * unprintedHeight;
             Vector3 paperTop = menuPaper.TransformPoint(0f, paper.yMax, 0f);
-            float slotY = mask.InverseTransformPoint(paperTop).y - paper.height * (1f - printed);
+            float slotY = mask.InverseTransformPoint(paperTop).y - unprintedHeight;
             receiptMask.padding = new Vector4(0f, 0f, 0f, Mathf.Max(0f, mask.rect.yMax - slotY));
 
             foreach (RhythmTitleButton button in buttons)
                 button.Present();
+        }
+
+        private void PresentLogoSway(double now)
+        {
+            float phase = (float)((now - logoSwayStartedAt) % LogoSwaySeconds / LogoSwaySeconds);
+            float angle = Mathf.Sin(phase * 2f * Mathf.PI) * LogoSwayDegrees;
+            logo.localRotation = logoRestRotation * Quaternion.AngleAxis(angle, Vector3.forward);
         }
 
         private void PlaceLogo(Vector2 position, float scale)

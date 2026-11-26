@@ -19,8 +19,8 @@ namespace Shift
         [SerializeField, Tooltip("판정, 소리, 입력, 기타 순서의 탭 버튼과 화면입니다.")]
         private Button[] tabButtons;
         [SerializeField] private GameObject[] tabPages;
-        [SerializeField, Tooltip("선택한 탭에 순서대로 그려지는 타원입니다.")]
-        private RhythmOvalOutline[] tabRings;
+        [SerializeField, Tooltip("용지에 이어지는 탭 그림입니다. 용지 교체 중에는 함께 숨깁니다.")]
+        private GameObject[] tabArtwork = System.Array.Empty<GameObject>();
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 아이콘입니다.")]
         private Graphic[] rebindIcons;
         [SerializeField, Tooltip("설정에 들어갈 때 화면 위에서 내려오는 패널입니다.")]
@@ -35,9 +35,12 @@ namespace Shift
         [SerializeField] private Button[] keyButtons, languageButtons;
         [SerializeField] private Text[] keyValues, languageValues;
         [SerializeField] private Text settingsMessage, offsetValue, flashValue, replayHint;
-        [SerializeField] private Button flash, reset, settingsBack, replayTutorial;
+        [SerializeField] private Button flash, reset, replayTutorial;
+        [SerializeField, Tooltip("각 설정 탭에 배치된 돌아가기 버튼입니다.")]
+        private Button[] pageBackButtons;
 
         private const double RebindBlinkSeconds = 0.25;
+        private const float PageExitSeconds = 0.20f;
 
         private EventSystem eventSystem;
         private RhythmWords words;
@@ -49,6 +52,8 @@ namespace Shift
         private CanvasGroup[] pageGroups;
         private Vector2[] pagePositions;
         private int listeningSlot = -1;
+
+        internal bool IsChangingTabs => visibleTab != nextTab;
 
         internal void Bind(BoxFoldingPrototype game, RhythmWords translations, EventSystem events)
         {
@@ -95,7 +100,8 @@ namespace Shift
                 offsetButtons[index].onClick.AddListener(() => game.AdjustOffset(step));
             }
             reset.onClick.AddListener(game.ResetSettings);
-            settingsBack.onClick.AddListener(game.CancelSettings);
+            foreach (Button back in pageBackButtons)
+                back.onClick.AddListener(game.CancelSettings);
             replayTutorial.onClick.AddListener(game.ReplaySettingsTutorial);
         }
 
@@ -177,36 +183,40 @@ namespace Shift
         private void PresentTabs()
         {
             if (nextTab < 0) return;
-            const float duration = 0.32f;
-            float elapsed = (float)(Time.unscaledTimeAsDouble - tabChangedAt);
-            bool changing = visibleTab != nextTab;
-            float progress = changing ? Mathf.Clamp01(elapsed / duration) : 1f;
-            bool oldInFront = progress < 0.5f;
-            int front = oldInFront ? visibleTab : nextTab;
-            if (reset.transform.parent != pageRects[front])
-                reset.transform.SetParent(pageRects[front], false);
-            for (int i = 0; i < tabPages.Length; i++)
-            {
-                bool active = i == front || changing && (i == visibleTab || i == nextTab);
-                Set(tabPages[i], active);
-                float tucked = !changing ? 0f : i == visibleTab ? Mathf.Clamp01(progress * 2f) : Mathf.Clamp01((1f - progress) * 2f);
-                Vector2 slide = Vector2.down * (95f * Mathf.SmoothStep(0f, 1f, tucked));
-                pageRects[i].anchoredPosition = pagePositions[i] + slide;
-                Set(tabButtons[i].gameObject, progress >= 1f);
-                pageGroups[i].interactable = pageGroups[i].blocksRaycasts = i == front && progress >= 1f;
-                bool marked = i == nextTab;
-                Set(tabRings[i].gameObject, marked);
-                if (marked) tabRings[i].ShowStroke(elapsed / 0.23f);
-            }
-            // Page roots share the same parent; place the front sheet above the other sheet only.
+
+            RectTransform incoming = pageRects[nextTab];
+            incoming.anchoredPosition = pagePositions[nextTab];
+
+            bool changing = IsChangingTabs;
+            RectTransform outgoing = pageRects[visibleTab];
+            if (changing && incoming.GetSiblingIndex() > outgoing.GetSiblingIndex())
+                incoming.SetSiblingIndex(outgoing.GetSiblingIndex());
+
+            float progress = changing
+                ? Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - tabChangedAt) / PageExitSeconds)
+                : 1f;
+            bool ready = progress >= 1f;
+            int front = ready ? nextTab : visibleTab;
             if (changing)
             {
-                int behind = front == nextTab ? visibleTab : nextTab;
-                int frontOrder = pageRects[front].GetSiblingIndex();
-                int behindOrder = pageRects[behind].GetSiblingIndex();
-                if (frontOrder < behindOrder) pageRects[front].SetSiblingIndex(behindOrder);
-                if (progress >= 1f) visibleTab = nextTab;
+                float height = ((RectTransform)settingsPanel.transform).rect.height;
+                outgoing.anchoredPosition = pagePositions[visibleTab] + Vector2.down * (height * progress * progress);
             }
+
+            if (reset.transform.parent != pageRects[front])
+                reset.transform.SetParent(pageRects[front], false);
+
+            for (int i = 0; i < tabPages.Length; i++)
+            {
+                Set(tabPages[i], i == front || i == nextTab);
+                Set(tabButtons[i].gameObject, ready);
+                pageGroups[i].interactable = pageGroups[i].blocksRaycasts = i == front && ready;
+            }
+            foreach (GameObject art in tabArtwork)
+                if (art != null) Set(art, ready);
+
+            if (ready)
+                visibleTab = nextTab;
         }
 
         internal void PresentTiming(float progress)

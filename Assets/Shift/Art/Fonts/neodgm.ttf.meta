@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 9e5f185ec06d4ac5b81a661149667af1
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - NeoDunggeunmo
+  - Yomogi
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: ec677a46b8ac4a8bb2345ac512b49c3a, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:

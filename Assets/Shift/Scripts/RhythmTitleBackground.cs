@@ -35,7 +35,7 @@ namespace Shift
             }
         }
 
-        [SerializeField, Tooltip("왼쪽 기계팔의 회전부, 손목 기준점, 수직 링크와 집게입니다.")]
+        [SerializeField, Tooltip("왼쪽 기계팔의 회전부, 손목 기준점, 수직 레일이 보이는 영역과 집게입니다.")]
         private RectTransform boom, wrist, clawLink, claw;
         [SerializeField, Tooltip("열린 자세로 배치한 좌우 집게발입니다.")]
         private RectTransform leftJaw, rightJaw;
@@ -162,6 +162,7 @@ namespace Shift
 
             float wristY = wristRest.y + wristTravel.y;
             clawLink.anchoredPosition = new Vector2(claw.anchoredPosition.x, wristY);
+            // The mask reveals more of the fixed rail as the claw descends.
             clawLink.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
                 Mathf.Max(1f, wristY - claw.anchoredPosition.y));
         }
