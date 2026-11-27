@@ -9,7 +9,6 @@ namespace Shift
     public sealed class RhythmTitleView : MonoBehaviour
     {
         private const int DefaultSelection = 0;
-        private const double PromptBlinkSeconds = 0.5;
         private const double LogoSwaySeconds = 2;
         private const float LogoSwayDegrees = 5f;
 
@@ -17,14 +16,12 @@ namespace Shift
         private RectTransform logo, layout;
         [SerializeField, Tooltip("오프닝과 메뉴에서 공유하는 공장 배경 레이어입니다.")]
         private RectTransform factoryBackground;
-        [SerializeField, Tooltip("상자에서 타이틀이 다 나온 뒤 클릭을 기다리는 위치입니다.")]
+        [SerializeField, Tooltip("메인메뉴의 컨베이어와 전달 작업자입니다.")]
+        private RhythmPackingLine packingLine;
+        [SerializeField, Tooltip("상자에서 타이틀이 나온 뒤의 위치입니다.")]
         private RectTransform standbyAnchor;
         [SerializeField, Tooltip("타이틀이 상자 앞면을 뚫고 보이지 않도록 아래를 가립니다.")]
         private RectMask2D logoReveal;
-        [SerializeField, Tooltip("타이틀을 눌러서 메뉴를 여는 버튼입니다.")]
-        private Button standbyButton;
-        [SerializeField, Tooltip("타이틀에서 클릭이나 Space를 기다리는 안내입니다.")]
-        private GameObject standbyPrompt;
         [SerializeField] private CanvasGroup menuGroup;
         [SerializeField] private RectMask2D receiptMask;
         [SerializeField, Tooltip("게임 시작, 설정, 종료 버튼 순서입니다.")]
@@ -33,7 +30,7 @@ namespace Shift
         private RectTransform menuPaper;
         [SerializeField, Range(0.1f, 1f), Tooltip("타이틀이 상자에서 나오기 시작할 때의 크기 비율입니다.")]
         private float riseStartScale = 0.5f;
-        [SerializeField, Min(0f), Tooltip("타이틀을 누른 뒤 게시판이 내려오기 시작할 때까지의 시간입니다. 단위는 초입니다.")]
+        [SerializeField, Min(0f), Tooltip("타이틀이 나타난 뒤 게시판이 내려오기 시작할 때까지의 시간입니다. 단위는 초입니다.")]
         private float receiptDelay = 0.24f;
         [SerializeField, Min(0.05f), Tooltip("게시판이 제자리에 닿기까지 걸리는 시간입니다. 단위는 초입니다.")]
         private float receiptTravelSeconds = 0.84f;
@@ -45,13 +42,15 @@ namespace Shift
         private double shownAt, logoSwayStartedAt;
         private float menuAnimationTime;
         private int selectedIndex = -1;
-        private bool menuReady, animateMenu, hidingMenu, selectedByPointer;
+        private bool menuReady, animateMenu, selectedByPointer;
         private FoldingMode shownMode;
         private Coroutine pendingActivation;
 
         internal RectTransform FactoryBackground => factoryBackground;
 
         private float MenuRevealSeconds => receiptDelay + receiptTravelSeconds;
+        private float DogTravelSeconds => receiptTravelSeconds * 0.62f;
+        private float DogRevealSeconds => receiptDelay + DogTravelSeconds / 0.75f;
 
         internal void Bind(BoxFoldingPrototype game)
         {
@@ -64,7 +63,6 @@ namespace Shift
             foreach (RhythmTitleButton button in buttons)
                 button.Capture(OnPointerChanged);
 
-            standbyButton.onClick.AddListener(game.OpenTitle);
             buttons[0].Control.onClick.AddListener(() => ConfirmButton(buttons[0], game.StartFromTitle));
             buttons[1].Control.onClick.AddListener(() => ConfirmButton(buttons[1], game.OpenSettings));
             buttons[2].Control.onClick.AddListener(() => ConfirmButton(buttons[2], game.ExitGame));
@@ -73,24 +71,26 @@ namespace Shift
         internal void Show(FoldingMode mode)
         {
             CancelActivation();
-            animateMenu = shownMode == FoldingMode.Standby && mode == FoldingMode.Title;
+            animateMenu = shownMode == FoldingMode.Opening && mode == FoldingMode.Title;
             shownMode = mode;
             shownAt = Time.unscaledTimeAsDouble;
-            hidingMenu = false;
             SetMenuReady(false);
             ChangeSelection(-1);
 
-            bool standby = mode == FoldingMode.Standby;
             bool menu = mode is FoldingMode.Title or FoldingMode.Settings;
+            if (packingLine != null)
+            {
+                packingLine.gameObject.SetActive(mode == FoldingMode.Opening || menu);
+                packingLine.SetServing(menu, animateMenu ? DogRevealSeconds : 0f);
+                packingLine.SetDogReveal(menu && !animateMenu ? 1f : 0f);
+            }
             layout.localScale = layoutScale;
             logoReveal.padding = Vector4.zero;
-            logo.gameObject.SetActive(standby || menu);
-            standbyButton.gameObject.SetActive(standby);
-            standbyPrompt.SetActive(standby);
+            logo.gameObject.SetActive(menu);
             menuGroup.gameObject.SetActive(menu);
-            if (standby || menu)
+            if (menu)
                 PlaceLogo(standbyAnchor.anchoredPosition, 1f);
-            if (standby)
+            if (animateMenu)
                 logoSwayStartedAt = shownAt;
             if (!animateMenu) logo.localRotation = logoRestRotation;
             if (menu)
@@ -127,18 +127,9 @@ namespace Shift
 
         internal void Present(FoldingMode mode)
         {
-            if (hidingMenu)
-                return;
-
             double now = Time.unscaledTimeAsDouble;
-            if (mode is FoldingMode.Standby or FoldingMode.Title)
+            if (mode == FoldingMode.Title)
                 PresentLogoSway(now);
-            if (mode == FoldingMode.Standby)
-            {
-                bool promptVisible = (long)((now - shownAt) / PromptBlinkSeconds) % 2 == 0;
-                if (standbyPrompt.activeSelf != promptVisible) standbyPrompt.SetActive(promptVisible);
-                return;
-            }
 
             float elapsed = (float)(now - shownAt);
             float settings = mode == FoldingMode.Settings ? Mathf.SmoothStep(0f, 1f, elapsed / 0.23f) : 0f;
@@ -149,25 +140,6 @@ namespace Shift
             menuAnimationTime = revealing ? Mathf.Min(elapsed, revealSeconds) : revealSeconds;
             SetMenuReady(mode == FoldingMode.Title && menuAnimationTime >= revealSeconds);
             PresentMenu(menuAnimationTime);
-        }
-
-        internal IEnumerator HideMenu()
-        {
-            CancelActivation();
-            hidingMenu = true;
-            SetMenuReady(false);
-            ChangeSelection(-1);
-
-            float from = menuAnimationTime;
-            double startedAt = Time.unscaledTimeAsDouble;
-            do
-            {
-                float elapsed = (float)(Time.unscaledTimeAsDouble - startedAt);
-                menuAnimationTime = Mathf.Max(0f, from - elapsed);
-                PresentMenu(menuAnimationTime);
-                yield return null;
-            }
-            while (menuAnimationTime > 0f);
         }
 
         private void SetMenuReady(bool available)
@@ -183,6 +155,10 @@ namespace Shift
         {
             RectTransform viewport = receiptMask.rectTransform;
             float drop = Mathf.SmoothStep(0f, 1f, (time - receiptDelay) / receiptTravelSeconds);
+            if (packingLine != null)
+            {
+                packingLine.SetDogReveal(Mathf.InverseLerp(receiptDelay, DogRevealSeconds, time));
+            }
             float travel = viewport.rect.height - (menuPaper.anchoredPosition.y - menuPaper.rect.height * 0.5f
                 - viewport.rect.yMin) + 8f;
             receipt.anchoredPosition = receiptPosition + Vector2.up * (travel * (1f - drop));

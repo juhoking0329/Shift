@@ -45,6 +45,17 @@ namespace Shift
 
         [SerializeField, Tooltip("상자 진행 중 화면 일부를 가리는 작업반장 말풍선입니다.")]
         private GameObject foremanBubble;
+        [SerializeField, Tooltip("반장이 작업 결과를 말하는 말풍선 문구와 캐릭터입니다.")]
+        private Text foremanLine;
+        [SerializeField] private RawImage foremanArt;
+        [SerializeField] private Texture foremanBad, foremanGreat, foremanPerfect;
+        private Texture foremanIdle;
+        private Rect foremanIdleUv;
+        private Quaternion bubbleRotation;
+        private BoxFoldingRun foremanRun;
+        private int previousForemanResult;
+        private string previousForemanLine;
+        private double foremanSpokeAt;
 
         [SerializeField, Tooltip("정전에서 작업장만 어둡게 가리는 레이어입니다. 박자 카드와 점수판은 위에 표시됩니다.")]
         private GameObject blackout;
@@ -81,6 +92,9 @@ namespace Shift
             foreach (BeatCard card in beatCards)
                 card.CaptureStyle();
 
+            bubbleRotation = foremanBubble.transform.localRotation;
+            foremanIdle = foremanArt.texture;
+            foremanIdleUv = foremanArt.uvRect;
             liveSkip.onClick.AddListener(() => skipTutorial());
             blackoutShade = blackout.GetComponent<Image>();
             if (blackoutShade != null)
@@ -110,7 +124,7 @@ namespace Shift
             float travel = preview ? 0 : run.BoxProgress(box, time);
             bool disruption = playing && box == stage.DisruptionBox && travel >= 0.12f && travel <= 0.88f;
             bool powerOut = disruption && stage.Disruption == FoldingDisruption.Blackout;
-            SetVisible(foremanBubble, disruption && stage.Disruption == FoldingDisruption.Foreman);
+            PresentForeman(run, time, preview, disruption && stage.Disruption == FoldingDisruption.Foreman);
             SetVisible(blackout, powerOut);
 
             tempo.text = $"{run.TempoAt(box)} BPM";
@@ -138,6 +152,43 @@ namespace Shift
                     activeBeatColor, successColor, failureColor, words, options);
             }
         }
+
+        private void PresentForeman(BoxFoldingRun run, double time, bool preview, bool warning)
+        {
+            SetVisible(foremanBubble, true);
+            int completed = run.Delivered + run.Rejected;
+            BoxResult result = completed > 0 ? run.ResultAt(completed - 1) : BoxResult.Pending;
+            string message = warning ? words.Get("game.foremanline")
+                : preview || completed == 0 ? "" : BoxVerdict(result);
+            if (foremanRun != run || completed != previousForemanResult || message != previousForemanLine)
+            {
+                foremanRun = run;
+                previousForemanResult = completed;
+                previousForemanLine = message;
+                foremanSpokeAt = time;
+                foremanLine.text = message;
+                foremanArt.texture = (warning ? null : result switch
+                {
+                    BoxResult.Rejected => foremanBad,
+                    BoxResult.Delivered => foremanGreat,
+                    BoxResult.Perfect => foremanPerfect,
+                    _ => null
+                }) ?? foremanIdle;
+                foremanArt.uvRect = foremanArt.texture == foremanIdle ? foremanIdleUv : new Rect(0f, 0f, 1f, 1f);
+            }
+
+            float age = Mathf.Max(0f, (float)(time - foremanSpokeAt));
+            float shake = message.Length == 0 ? 0f : Mathf.Sin(age * 36f) * (1f - Mathf.Clamp01(age / 0.32f));
+            foremanBubble.transform.localRotation = bubbleRotation * Quaternion.Euler(0f, 0f, shake * (options.ReduceFlash ? 2f : 6f));
+        }
+
+        internal static string BoxVerdict(BoxResult result) => result switch
+        {
+            BoxResult.Rejected => "Bad",
+            BoxResult.Delivered => "Great",
+            BoxResult.Perfect => "Perfect",
+            _ => ""
+        };
 
         internal bool HasFinishedShowing(BoxFoldingRun run, double time) =>
             line.HasDeparted(run, run.Delivered + run.Rejected - 1, time, options.TimingOffset / 1000d);

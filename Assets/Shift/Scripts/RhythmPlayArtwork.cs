@@ -19,12 +19,18 @@ namespace Shift
         private const float FoldSeconds = 0.12f;
         private const float FoldPawSeconds = 0.25f;
         private Vector2 restPosition;
+        private Vector2 inkRestPosition;
+        private Vector3 inkRestScale;
 
         internal bool InitializeDisplay()
         {
             bool ready = parcel != null && leftFlap != null && rightFlap != null && leftFold.IsAvailable && rightFold.IsAvailable;
             if (ready)
+            {
                 restPosition = parcel.anchoredPosition;
+                inkRestPosition = ink.rectTransform.anchoredPosition;
+                inkRestScale = ink.rectTransform.localScale;
+            }
             gameObject.SetActive(ready);
             return ready;
         }
@@ -61,7 +67,15 @@ namespace Shift
             float stampProgress = Age(stamp, time, stampSeconds);
             bool stamped = stampProgress >= stampContact || (stampProgress >= 0f && departure > 0f);
             RhythmSpriteSheet inkArt = Select(stamp, true, inkHit, inkMiss);
-            int inkFrame = Frame(inkArt, Mathf.Clamp01((stampProgress - stampContact) / (1f - stampContact)));
+            float fold = Mathf.Min(FoldProgress(left, leftOpen, time), FoldProgress(right, rightOpen, time));
+            float inkProgress = Mathf.InverseLerp(stampContact, 1f, stampProgress);
+            int inkFrame = Frame(inkArt, stamp.Passed ? Mathf.Min(inkProgress, fold) : inkProgress);
+            RectTransform mark = ink.rectTransform;
+            float scale = stamp.Passed ? Mathf.Lerp(0.72f, 1f, fold) : 1f;
+            mark.localScale = inkRestScale * scale;
+            // 성공 시트의 도안은 타일 중앙보다 왼쪽 위에 있다.
+            Vector2 correction = Vector2.Scale(mark.rect.size, new Vector2(0.1361f, -0.0698f));
+            mark.anchoredPosition = inkRestPosition + (stamp.Passed ? correction * scale : Vector2.zero);
             inkArt.Show(ink, stamped && !showDispatch ? inkFrame : -1);
 
             float leftAge = leftOpen ? Age(left, time, FoldPawSeconds) : -1f;
@@ -89,6 +103,9 @@ namespace Shift
 
         private static float Age(FoldingBeat beat, double time, float duration) =>
             beat.HasInput ? (float)((time - beat.InputTime) / duration) : -1f;
+
+        private static float FoldProgress(FoldingBeat beat, bool startsOpen, double time) =>
+            startsOpen ? (beat.Passed ? Mathf.Clamp01(Age(beat, time, FoldSeconds)) : 0f) : 1f;
 
         private static int FoldFrame(RhythmSpriteSheet sheet, bool startsOpen, FoldingBeat beat, double time) =>
             startsOpen ? Frame(sheet, Age(beat, time, FoldSeconds)) : sheet.LastFrame;

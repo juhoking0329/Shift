@@ -147,8 +147,7 @@ namespace Shift
             BoxResult result = completed > 0 ? run.ResultAt(completed - 1) : BoxResult.Pending;
             int count = run.CountInNumber(time);
             stampNumber.text = counting ? count.ToString() : completed.ToString("00");
-            stampTitle.text = counting ? words.Get("hud.ready") : words.Get(result == BoxResult.Rejected ? "box.rejected" :
-                result == BoxResult.Perfect ? "box.perfect" : "box.delivered");
+            stampTitle.text = counting ? words.Get("hud.ready") : BoxFoldingView.BoxVerdict(result);
             stampTitle.color = result == BoxResult.Rejected && !counting ? new Color32(137, 53, 41, 255) : new Color32(45, 83, 65, 255);
             stampDetail.text = counting ? words.Get("game.countin", count) :
                 words.Get("hud.streak", run.DeliveryStreak);

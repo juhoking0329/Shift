@@ -1,0 +1,81 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Shift
+{
+    [DisallowMultipleComponent]
+    public sealed class RhythmFactoryTraffic : MonoBehaviour
+    {
+        [Serializable]
+        private sealed class Worker
+        {
+            public RawImage artwork;
+            public RhythmSpriteSheet frames;
+            [Tooltip("초당 이동하는 파노라마 너비의 비율입니다.")]
+            public float speed;
+            [Tooltip("걷기 또는 달리기 시트의 초당 프레임 수입니다.")]
+            public float framesPerSecond;
+            [Tooltip("오브젝트마다 다른 출발 위치를 정합니다.")]
+            public float phase;
+        }
+
+        [SerializeField, Tooltip("아래로 갈수록 앞에 표시되는 세 이동선의 작업자입니다.")]
+        private Worker[] workers;
+        [SerializeField, Tooltip("메인메뉴에서 지정된 작업자 위치 중 앞뒤 한 명씩과 선택적으로 한 명을 표시합니다.")]
+        private bool randomizeMenuWorkers;
+        private int visibleWorkers;
+        private int[] appearanceOrder;
+
+        private void OnEnable()
+        {
+            visibleWorkers = workers.Length;
+            if (!randomizeMenuWorkers) return;
+
+            visibleWorkers = UnityEngine.Random.Range(2, workers.Length + 1);
+            appearanceOrder ??= new int[workers.Length];
+            for (int index = 0; index < workers.Length; index++)
+            {
+                appearanceOrder[index] = index;
+                workers[index].artwork.enabled = index < visibleWorkers;
+                workers[index].phase = (index + UnityEngine.Random.Range(0f, 0.5f)) / workers.Length;
+            }
+            for (int index = workers.Length - 1; index > 0; index--)
+            {
+                int other = UnityEngine.Random.Range(0, index + 1);
+                (appearanceOrder[index], appearanceOrder[other]) = (appearanceOrder[other], appearanceOrder[index]);
+            }
+        }
+
+        private const float Left = 0.07f;
+        private const float Right = 0.97f;
+        private const float TurnSeconds = 0.32f;
+
+        private void LateUpdate()
+        {
+            double now = Time.unscaledTimeAsDouble;
+            for (int index = 0; index < visibleWorkers; index++)
+            {
+                Worker worker = workers[index];
+                RhythmSpriteSheet frames = randomizeMenuWorkers ? workers[appearanceOrder[index]].frames : worker.frames;
+                RectTransform actor = worker.artwork.rectTransform;
+                float oneWay = (Right - Left) / worker.speed;
+                float leg = oneWay + TurnSeconds;
+                float t = (float)((now + worker.phase * leg * 2f) % (2f * leg));
+                bool leftward = t >= leg;
+                if (leftward) t -= leg;
+                float travel = Mathf.Clamp01(t / oneWay);
+                float x = leftward ? Mathf.Lerp(Right, Left, travel) : Mathf.Lerp(Left, Right, travel);
+                float flip = Mathf.Cos(Mathf.PI * Mathf.InverseLerp(oneWay, leg, t));
+                float facing = leftward ? -flip : flip;
+
+                Vector2 position = actor.anchoredPosition;
+                position.x = (x - actor.anchorMin.x) * ((RectTransform)actor.parent).rect.width;
+                actor.anchoredPosition = position;
+                actor.localScale = new Vector3(Mathf.Max(0.03f, Mathf.Abs(facing)), 1f, 1f);
+                int frame = (int)(now * worker.framesPerSecond % (frames.LastFrame + 1));
+                frames.Show(worker.artwork, frame, facing < 0f);
+            }
+        }
+    }
+}

@@ -23,6 +23,9 @@ namespace Shift
         private GameObject[] tabArtwork = System.Array.Empty<GameObject>();
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 아이콘입니다.")]
         private Graphic[] rebindIcons;
+        [SerializeField, Tooltip("탭 전환 중 들었다 다시 내려놓는 클립보드 집게입니다.")]
+        private RawImage clipboardClamp, clipboardAnimation;
+        [SerializeField] private RhythmSpriteSheet clipboardLift;
         [SerializeField, Tooltip("설정에 들어갈 때 화면 위에서 내려오는 패널입니다.")]
         private CanvasGroup settingsPanel;
         [SerializeField, Tooltip("측정한 보정값을 표시하는 눈금과 읽기 전용 포인터입니다.")]
@@ -41,6 +44,7 @@ namespace Shift
 
         private const double RebindBlinkSeconds = 0.25;
         private const float PageExitSeconds = 0.20f;
+        private const float ClipboardHalfSeconds = 0.26f;
 
         private EventSystem eventSystem;
         private RhythmWords words;
@@ -59,6 +63,8 @@ namespace Shift
         {
             words = translations;
             eventSystem = events;
+            clipboardAnimation.enabled = false;
+            clipboardClamp.enabled = true;
             settingsPanelPosition = ((RectTransform)settingsPanel.transform).anchoredPosition;
             pageRects = new RectTransform[tabPages.Length];
             pageGroups = new CanvasGroup[tabPages.Length];
@@ -192,10 +198,13 @@ namespace Shift
             if (changing && incoming.GetSiblingIndex() > outgoing.GetSiblingIndex())
                 incoming.SetSiblingIndex(outgoing.GetSiblingIndex());
 
-            float progress = changing
-                ? Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - tabChangedAt) / PageExitSeconds)
-                : 1f;
-            bool ready = progress >= 1f;
+            float elapsed = (float)(Time.unscaledTimeAsDouble - tabChangedAt);
+            float progress = changing ? Mathf.InverseLerp(ClipboardHalfSeconds * 0.4f,
+                ClipboardHalfSeconds * 0.4f + PageExitSeconds, elapsed) : 1f;
+            bool ready = !changing || elapsed >= ClipboardHalfSeconds * 2f;
+            clipboardClamp.enabled = ready;
+            clipboardLift.Show(clipboardAnimation, ready ? -1 : Mathf.RoundToInt(
+                (1f - Mathf.Abs(elapsed / ClipboardHalfSeconds - 1f)) * clipboardLift.LastFrame));
             int front = ready ? nextTab : visibleTab;
             if (changing)
             {

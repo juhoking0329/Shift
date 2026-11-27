@@ -202,3 +202,12 @@ hud.workorder	근무 지시서	WORK ORDER	作業指示書	作业单
 hud.quota	납품 목표	QUOTA	納品目標	交货目标
 hud.ready	작업 준비	GET READY	作業準備	准备开工
 hud.streak	연속 납품 {0}	Streak ×{0}	連続納品 {0}	连续交货 {0}
+waybill.title	택배 송장	Shipping Waybill	送り状	快递运单
+waybill.from	보내는 곳	Sender	差出人	寄件方
+waybill.sender	리듬머신 물류센터	Rhythm Machine Logistics	リズムマシン物流センター	节奏机器物流中心
+waybill.to	받는 곳	Destination	届け先	收件方
+waybill.line	1번 포장 라인	Packing Line 1	梱包ライン 1	1 号包装线
+waybill.work	작업 안내	Work Instructions	作業ガイド	作业指南
+waybill.how	하나 · 둘   좌우 날개를 접어요.\n셋           눌러 발도장을 찍어요.\n넷           떼고 왼쪽으로 납품해요.	One · Two   Fold the left and right flaps.\nThree         Press to stamp.\nFour           Release to send the box left.	1・2　左右のふたを折る。\n3　　 押して肉球スタンプを押す。\n4　　 離して左へ出荷する。	一、二　折好左右盖板。\n三　　　按下盖爪印。\n四　　　松开，向左交货。
+waybill.ready	출근	ON SHIFT	出勤	上工
+waybill.ready.sub	준비 완료	READY FOR WORK	準備完了	准备就绪

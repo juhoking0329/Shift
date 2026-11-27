@@ -59,6 +59,24 @@ namespace Shift
             return Create("Rhythm Machine Timing Preview", rate, samples);
         }
 
+        public static AudioClip Segment(AudioClip source, float startSeconds, float endSeconds, bool padToEnd = false)
+        {
+            if (source == null) return null;
+            int start = Mathf.RoundToInt(startSeconds * source.frequency);
+            int length = Mathf.RoundToInt((endSeconds - startSeconds) * source.frequency);
+            if (length <= 0 || start < 0 || start >= source.samples) return null;
+            int available = Mathf.Min(length, source.samples - start);
+            if (!padToEnd && available < length) return null;
+
+            var data = new float[available * source.channels];
+            if (!source.GetData(data, start)) return null;
+            if (available < length)
+                System.Array.Resize(ref data, length * source.channels);
+            AudioClip clip = AudioClip.Create(source.name + " Segment", length, source.channels, source.frequency, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
         private static void AddTone(float[] samples, int start, int window, int rate, float frequency, float amplitude, float decay, float seconds)
         {
             int length = Mathf.Min(window, Mathf.RoundToInt(rate * seconds));

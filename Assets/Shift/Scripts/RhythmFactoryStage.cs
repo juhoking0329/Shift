@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -24,13 +23,12 @@ namespace Shift
         private float selectionSeconds = 0.5f;
         [SerializeField, Tooltip("스테이지 이름 위에 남는 클리어 등급과 움직이는 도장의 등급입니다.")]
         private Text clearGrade;
-        [SerializeField, Tooltip("카드에 닿아 등급을 남기는 인장 이미지입니다.")]
-        private RectTransform strikingSeal;
 
         private bool available, progressKnown, focused;
         private double selectionStartedAt;
 
         internal RectTransform Card => (RectTransform)transform;
+        internal RectTransform GradeStampPoint => (RectTransform)clearGrade.transform.parent;
         internal Vector2 Arrival => Card.anchoredPosition + arrivalOffset;
 
         internal void Initialize(RhythmWords words, Font font, int index)
@@ -116,49 +114,6 @@ namespace Shift
         {
             clearGrade.text = grade ?? string.Empty;
             clearGrade.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(grade));
-        }
-
-        internal IEnumerator Stamp(string grade, RectTransform viewport, Action impact)
-        {
-            if (string.IsNullOrEmpty(grade)) yield break;
-
-            RectTransform stamp = strikingSeal;
-            Vector3 restingPosition = stamp.localPosition;
-            Vector3 target = stamp.parent.InverseTransformPoint(clearGrade.transform.parent.position);
-            Quaternion restingAngle = stamp.localRotation;
-            Vector3 restScale = stamp.localScale;
-            float belowViewport = stamp.parent.InverseTransformPoint(viewport.TransformPoint(
-                new Vector3(viewport.rect.center.x, viewport.rect.yMin, 0f))).y;
-            Vector3 offscreen = new Vector3(target.x, belowViewport - stamp.rect.height * 1.6f, target.z);
-            Vector3 arcControl = target + Vector3.up * 175f;
-            Quaternion tilted = restingAngle * Quaternion.Euler(0f, -10f, -10f);
-            stamp.gameObject.SetActive(true);
-            yield return MoveStamp(stamp, offscreen, arcControl, target, tilted, restingAngle, restScale * 1.5f, restScale, 0.42f);
-            ShowGrade(grade);
-            impact?.Invoke();
-            yield return MoveStamp(stamp, target, arcControl, offscreen, restingAngle, tilted, restScale, restScale * 1.5f, 0.28f);
-            stamp.gameObject.SetActive(false);
-            stamp.localPosition = restingPosition;
-            stamp.localRotation = restingAngle;
-            stamp.localScale = restScale;
-        }
-
-        private static IEnumerator MoveStamp(RectTransform stamp, Vector3 from, Vector3 control, Vector3 to,
-            Quaternion fromAngle, Quaternion toAngle, Vector3 fromScale, Vector3 toScale, float seconds)
-        {
-            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
-            {
-                float amount = Mathf.SmoothStep(0f, 1f, elapsed / seconds);
-                Vector3 rise = Vector3.Lerp(from, control, amount);
-                Vector3 fall = Vector3.Lerp(control, to, amount);
-                stamp.localPosition = Vector3.Lerp(rise, fall, amount);
-                stamp.localRotation = Quaternion.Slerp(fromAngle, toAngle, amount);
-                stamp.localScale = Vector3.Lerp(fromScale, toScale, amount);
-                yield return null;
-            }
-            stamp.localPosition = to;
-            stamp.localRotation = toAngle;
-            stamp.localScale = toScale;
         }
     }
 }

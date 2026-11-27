@@ -3879,7 +3879,7 @@ MonoBehaviour:
     columns: 5
     rows: 9
   shutFrame: 23
-  showSealTape: 0
+  showSealTape: 1
 --- !u!1 &2139920001
 GameObject:
   m_ObjectHideFlags: 0

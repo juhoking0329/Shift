@@ -174,7 +174,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -376,7 +376,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -445,58 +445,60 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 85d640fb230b436790e37d0291298efb, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   stages:
   - title: Tutorial
-    songName:
+    songName: 
     difficulty: 0
-    tipKey:
+    tipKey: 
     openingBpm: 90
     closingBpm: 90
     boxes: 000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
     disruption: 0
     disruptionBox: 3
   - title: First Shift
-    songName:
+    songName: 
     difficulty: 0
-    tipKey:
+    tipKey: 
     openingBpm: 100
     closingBpm: 100
     boxes: 00000000000000000000000000000000000000000000000000000000000000000000000000000000
     disruption: 0
     disruptionBox: 3
   - title: Getting the Hang of It
-    songName:
+    songName: 
     difficulty: 0
-    tipKey:
+    tipKey: 
     openingBpm: 112
     closingBpm: 112
     boxes: 00000000010000000000000002000000030000000100000002000000000000000300000000000000
     disruption: 1
     disruptionBox: 4
   - title: Pick Up the Pace!
-    songName:
+    songName: One Box Behind
+    recording: {fileID: 8300000, guid: 68357fc73ba742b7b6299867850beedc, type: 3}
     difficulty: 1
-    tipKey:
+    tipKey: 
     openingBpm: 114
     closingBpm: 146
     boxes: 00000000020000000100000000000000030000000200000000000000010000000300000000000000
     disruption: 2
     disruptionBox: 5
   - title: Busy Workstation
-    songName:
+    songName: Right Stamp, Wrong Box
+    recording: {fileID: 8300000, guid: c558615c67a64074891e36c8d02af18b, type: 3}
     difficulty: 1
-    tipKey:
+    tipKey: 
     openingBpm: 127
     closingBpm: 156
     boxes: 00000000010000000000000002000000030000000100000002000000000000000300000001000000
     disruption: 1
     disruptionBox: 6
   - title: Closing Shift
-    songName:
+    songName: 
     difficulty: 2
-    tipKey:
+    tipKey: 
     openingBpm: 137
     closingBpm: 164
     boxes: 000000000200000001000000030000000000000002000000010000000300000000000000020000000100000000000000
@@ -510,8 +512,18 @@ MonoBehaviour:
   stampSound: {fileID: 8300000, guid: 31546da95cf5eff45982a28c6db9436d, type: 3}
   sendSound: {fileID: 8300000, guid: 585a256ba3b0f5f4886cfee01a7301aa, type: 3}
   acceptedSound: {fileID: 8300000, guid: b884c43bda2d9e04cb2990f0f61230d3, type: 3}
-  rejectedSound: {fileID: 8300000, guid: 886c332dbd0d07e43a7af97ea0a0ad1a, type: 3}
-  selectSound: {fileID: 8300000, guid: 6c149c0fcc5ddfa48aecfda76a69fc82, type: 3}
+  rejectedSound: {fileID: 8300000, guid: 332896424f0a4e38b6086311ccaaf0dd, type: 3}
+  selectSound: {fileID: 8300000, guid: 6b5feccd7f2c42aa8583188b87b50f27, type: 3}
+  menuRecording: {fileID: 8300000, guid: f6606f4c56d745f7b01be4be9c2da685, type: 3}
+  settingsTick: {fileID: 8300000, guid: 106cadbe4029492784bccc3a395e13cd, type: 3}
+  openingTitleSound: {fileID: 8300000, guid: b61b83b7af50444ca10e11f5655a44ee, type: 3}
+  openingTitleVoice: {fileID: 8300000, guid: 74a4948b010b4ebf99fbf22c927f7571, type: 3}
+  roundEndSound: {fileID: 8300000, guid: 5027410392754fce97cfa3ad3bdd24b4, type: 3}
+  gradeAPlus: {fileID: 8300000, guid: 7f36bbd7cc6643acaf7cfd27b3a8dbe5, type: 3}
+  gradeA: {fileID: 8300000, guid: 290f1bafc44748778aa45c768b4529c2, type: 3}
+  gradeBPlus: {fileID: 8300000, guid: f46215854a5c4555bfced42f59d27bf3, type: 3}
+  gradeB: {fileID: 8300000, guid: e3d644b7707641b3b984ce5cbd3a52e7, type: 3}
+  gradeC: {fileID: 8300000, guid: e4a9a9238e984338a9d8ddd419d7583c, type: 3}
   judgement: {fileID: 11400000, guid: 3d8ad85d306945839faae1a888413d51, type: 2}
   foldingControls: {fileID: -944628639613478452, guid: 67f35c3c6aaf453eaec1d5323f6e3e26, type: 3}
   menu: {fileID: 2130000992}
@@ -687,7 +699,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
@@ -710,7 +722,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -812,7 +824,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.50980395, g: 0.34117648, b: 0.20784314, a: 1}
@@ -888,7 +900,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.59607846, g: 0.40784314, b: 0.2509804, a: 1}
@@ -963,7 +975,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 2100000, guid: adc1bb63bc91433f8e2ec52ef56e23eb, type: 2}
   m_Color: {r: 0.09803922, g: 0.09411765, b: 0.18039216, a: 1}
@@ -1038,7 +1050,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.09803922, g: 0.09411765, b: 0.18039216, a: 1}
@@ -1101,7 +1113,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 0
@@ -1116,7 +1128,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
@@ -1277,7 +1289,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9dcaddc64378433aa2509bb5849986a0, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmMenuView
   eventSystem: {fileID: 2130000987}
   translations: {fileID: 4900000, guid: 48fd5dd422f246dc8f78c3e105c74c3d, type: 3}
@@ -1345,7 +1357,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e7b3f704ffeae345b02cbbb66ec1242, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmSceneContent
   displayRoots:
   - {fileID: 2142000001}
@@ -1423,7 +1435,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
@@ -1446,7 +1458,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -1503,7 +1515,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 3
   m_AspectRatio: 1.7777778
@@ -1625,7 +1637,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -10.53047}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &2142000019
@@ -1695,7 +1707,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1789,7 +1801,7 @@ RectTransform:
   m_Father: {fileID: 2142000025}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: -0.00614567, y: 0.21703722}
-  m_AnchorMax: {x: 0.51000033, y: 0.76240722}
+  m_AnchorMax: {x: 0.51000035, y: 0.76240724}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1848,7 +1860,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1926,7 +1938,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2006,7 +2018,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33fe87a0316b46e9b11f3225dd59aea8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperLid
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2091,7 +2103,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 33fe87a0316b46e9b11f3225dd59aea8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperLid
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2153,8 +2165,8 @@ RectTransform:
   - {fileID: 2142000051}
   m_Father: {fileID: 2142000025}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: -0.23791667, y: -0.04777778}
-  m_AnchorMax: {x: 0.76208333, y: 0.95222222}
+  m_AnchorMin: {x: -0.23791666, y: -0.04777778}
+  m_AnchorMax: {x: 0.76208335, y: 0.9522222}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2213,7 +2225,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2293,7 +2305,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2351,7 +2363,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.15, y: 0.22}
   m_AnchorMax: {x: 0.35, y: 0.43}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -3.53047}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2142000056
@@ -2399,9 +2411,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ad1b4c9c07a4a2585a4a84edb733837, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmOpeningView
   pullbackArtwork: {fileID: 2166000010}
+  closeupTapeCenter: 0.453125
   pullbackFrames:
     texture: {fileID: 2800000, guid: 8ae39364c910448685a4a89ef164f921, type: 3}
     columns: 6
@@ -2483,7 +2496,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.02, g: 0.016, b: 0.024, a: 0.48}
@@ -2561,7 +2574,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.98, g: 0.89, b: 0.72, a: 1}
@@ -2644,7 +2657,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.2, g: 0.12, b: 0.09, a: 1}
@@ -2717,7 +2730,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.93, g: 0.7, b: 0.41, a: 1}
@@ -2755,7 +2768,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -2844,7 +2857,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.2, g: 0.12, b: 0.09, a: 1}
@@ -2917,7 +2930,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.84, g: 0.77, b: 0.63, a: 1}
@@ -2955,7 +2968,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -3044,7 +3057,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.2, g: 0.12, b: 0.09, a: 1}
@@ -3198,7 +3211,7 @@ RectTransform:
   m_Father: {fileID: 2142000025}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.0213141, y: 0.08547009}
-  m_AnchorMax: {x: 0.48285256, y: 0.90598291}
+  m_AnchorMax: {x: 0.48285255, y: 0.9059829}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3220,7 +3233,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3294,7 +3307,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3324,7 +3337,6 @@ GameObject:
   - component: {fileID: 2166000009}
   - component: {fileID: 2166000011}
   - component: {fileID: 2166000010}
-  - component: {fileID: 2142000016}
   m_Layer: 5
   m_Name: Top-view box pullback frames - transparent
   m_TagString: Untagged
@@ -3361,7 +3373,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3372,7 +3384,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Texture: {fileID: 2800000, guid: 8ae39364c910448685a4a89ef164f921, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0.8, width: 0.16666667, height: 0.2}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0.8
+    width: 0.16666667
+    height: 0.2
   outline: []
   feather: 0
 --- !u!222 &2166000011

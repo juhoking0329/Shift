@@ -169,6 +169,9 @@ namespace Shift
             if (action == FoldingAction.Rest || index < 0 || index >= beats.Length)
                 return false;
 
+            if (action == FoldingAction.StampPress && !CanStamp(index / BeatsPerBox))
+                return false;
+
             ref FoldingBeat beat = ref beats[index];
             if (beat.Resolved || beat.Action != action)
                 return false;
@@ -197,25 +200,18 @@ namespace Shift
             }
         }
 
+        private bool CanStamp(int box) => FoldCompleted(BeatAt(box, 0)) && FoldCompleted(BeatAt(box, 1));
+
+        private static bool FoldCompleted(FoldingBeat beat) => beat.Action == FoldingAction.Rest || beat.Passed;
+
         private void FinishBox(int box)
         {
-            int failures = 0;
-            int perfect = 0;
-            int required = 0;
+            int successful = 0;
             for (int step = 0; step < BeatsPerBox; step++)
-            {
-                FoldingBeat beat = BeatAt(box, step);
-                if (beat.Action == FoldingAction.Rest)
-                    continue;
+                if (FoldCompleted(BeatAt(box, step)))
+                    successful++;
 
-                required++;
-                if (!beat.Passed)
-                    failures++;
-                if (beat.Judgement == TimingJudgement.Perfect)
-                    perfect++;
-            }
-
-            if (failures >= 2)
+            if (successful <= 2)
             {
                 results[box] = BoxResult.Rejected;
                 Rejected++;
@@ -223,8 +219,9 @@ namespace Shift
                 return;
             }
 
-            results[box] = perfect == BeatsPerBox ? BoxResult.Perfect : BoxResult.Delivered;
-            if (perfect == required)
+            bool perfect = successful == BeatsPerBox;
+            results[box] = perfect ? BoxResult.Perfect : BoxResult.Delivered;
+            if (perfect)
                 perfectBoxes++;
 
             Delivered++;

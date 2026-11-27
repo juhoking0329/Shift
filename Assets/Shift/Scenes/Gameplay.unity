@@ -304,6 +304,11 @@ MonoBehaviour:
   rejectedCount: {fileID: 2100000052}
   lastBoxResult: {fileID: 2100000198}
   foremanBubble: {fileID: 2120100167}
+  foremanLine: {fileID: 2120100325}
+  foremanArt: {fileID: 2166000025}
+  foremanBad: {fileID: 2800000, guid: d1601f4ebbd8456f811d7e7bb222c3ab, type: 3}
+  foremanGreat: {fileID: 2800000, guid: db6e06a994e14c83a34274eb8abe9a1a, type: 3}
+  foremanPerfect: {fileID: 2800000, guid: 6e582807e10341f58b9bdfe905b2e64f, type: 3}
   blackout: {fileID: 2100000005}
   beatCards:
   - background: {fileID: 2100000204}
@@ -8407,7 +8412,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2120100168
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8701,7 +8706,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Hey! Keep the belt moving!"
+  m_Text: ""
 --- !u!1 &2130000934
 GameObject:
   m_ObjectHideFlags: 0

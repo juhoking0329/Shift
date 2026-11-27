@@ -13,6 +13,8 @@ namespace Shift
         [Header("탑뷰 시점 전환")]
         [SerializeField, Tooltip("배경 위에서 탑뷰부터 정면까지 움직이는 상자 프레임입니다.")]
         private RawImage pullbackArtwork;
+        [SerializeField, Range(0.1f, 0.9f), Tooltip("첫 프레임에서 테이프 중심의 가로 위치입니다. 프레임 왼쪽은 0, 오른쪽은 1입니다.")]
+        private float closeupTapeCenter = 0.453125f;
         [SerializeField, Tooltip("왼쪽 위부터 순서대로 배치한 탑뷰 시점 전환 프레임입니다.")]
         private RhythmSpriteSheet pullbackFrames;
         [SerializeField, Min(0.05f), Tooltip("클릭 후 시점 전환을 재생하는 시간입니다. 단위는 초입니다.")]
@@ -62,14 +64,16 @@ namespace Shift
         private Vector3 boxScale;
         private Quaternion boxRotation;
         private RhythmTitleView title;
+        private Action titleAppeared;
         private bool HasPullback => pullbackArtwork != null && pullbackFrames.IsAvailable;
 
-        internal void Bind(RhythmTitleView titleView)
+        internal void Bind(RhythmTitleView titleView, Action onTitleAppeared)
         {
             boxPosition = boxMotion.anchoredPosition;
             boxScale = boxMotion.localScale;
             boxRotation = boxMotion.localRotation;
             title = titleView;
+            titleAppeared = onTitleAppeared;
         }
 
         internal void Show(FoldingMode mode)
@@ -78,7 +82,7 @@ namespace Shift
             bool showPullback = opening && HasPullback;
             PresentFactoryPullback(showPullback ? 0f : 1f);
             pullbackFrames.Show(pullbackArtwork, showPullback ? 0 : -1);
-            if (!opening && mode is not (FoldingMode.Standby or FoldingMode.Title or FoldingMode.Settings))
+            if (!opening && mode is not (FoldingMode.Title or FoldingMode.Settings))
                 return;
 
             phase = opening ? Phase.Waiting : Phase.Finished;
@@ -86,7 +90,7 @@ namespace Shift
             shakePose = ShakePoses.Length;
             boxMotion.anchoredPosition = boxPosition;
             boxMotion.localScale = boxScale;
-            boxArtwork.alpha = showPullback ? 0f : 1f;
+            boxArtwork.alpha = opening && !showPullback ? 1f : 0f;
             SetLids(opening ? 0f : 1f);
             SetRoll(0f);
         }
@@ -164,6 +168,7 @@ namespace Shift
                     {
                         phase = Phase.Rising;
                         phaseStartedAt = now;
+                        titleAppeared?.Invoke();
                         PresentRise(0f);
                     }
                     break;
@@ -196,6 +201,27 @@ namespace Shift
 
         private void PresentFactoryPullback(float progress)
         {
+            float framingScale = 1f;
+            float framingOffsetX = 0f;
+            if (HasPullback)
+            {
+                RectTransform artwork = pullbackArtwork.rectTransform;
+                var frame = (RectTransform)artwork.parent;
+                var viewport = (RectTransform)frame.parent;
+                float width = frame.rect.width;
+                float height = frame.rect.height;
+                if (width > 0f && height > 0f)
+                {
+                    float tapeSide = Mathf.Min(closeupTapeCenter, 1f - closeupTapeCenter);
+                    float cover = Mathf.Max(viewport.rect.width / (width * 2f * tapeSide), viewport.rect.height / height);
+                    float closeup = Mathf.SmoothStep(1f, 0f, progress / 0.22f);
+                    framingScale = Mathf.Lerp(1f, Mathf.Max(1f, cover * 1.01f), closeup);
+                    framingOffsetX = (0.5f - closeupTapeCenter) * width * framingScale * closeup;
+                }
+                artwork.localScale = new Vector3(framingScale, framingScale, 1f);
+                artwork.anchoredPosition = Vector2.right * framingOffsetX;
+            }
+
             RectTransform background = title.FactoryBackground;
             if (background == null) return;
 
@@ -206,12 +232,18 @@ namespace Shift
             float zoom = Mathf.Pow(closeupZoom, Mathf.Pow(1f - progress, 2.15f));
             float pan = Mathf.SmoothStep(0f, 1f, progress / 0.95f);
             Vector2 viewCenter = Vector2.Lerp(closeupCenter, frameCenter, pan);
+            zoom *= framingScale;
             background.localScale = new Vector3(zoom, zoom, 1f);
-            background.anchoredPosition = Vector2.Scale(frameCenter - viewCenter, background.rect.size) * zoom;
+            background.anchoredPosition = Vector2.Scale(frameCenter - viewCenter, background.rect.size) * zoom
+                + Vector2.right * framingOffsetX;
         }
 
         private void PresentRise(float progress)
         {
+            float drop = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.24f, 1f, progress));
+            float height = ((RectTransform)boxMotion.parent).rect.height;
+            boxMotion.anchoredPosition = boxPosition - Vector2.up * (height * 0.48f * drop);
+            boxArtwork.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 1f, progress));
             title.PresentRise(progress, boxRim.position);
             if (openingPuff != null && puffFrames != null && puffFrames.Length > 0)
             {

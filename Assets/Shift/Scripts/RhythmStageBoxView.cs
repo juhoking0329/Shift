@@ -67,6 +67,8 @@ namespace Shift
         private float tapeSeconds = 0.34f;
         [SerializeField, Tooltip("로딩 중 테이프를 가르는 커터칼과 절개선입니다.")]
         private RectTransform cutter, cutLine;
+        [SerializeField, Tooltip("일반 스테이지 로딩 화면의 송장과 작업 안내를 표시합니다.")]
+        private GameObject[] loadingArtwork = Array.Empty<GameObject>();
         [SerializeField, Tooltip("칼날이 그림의 오른쪽 변에 닿는 지점입니다. 커터칼 아트를 바꿀 때 이 점을 칼날 끝에 맞춥니다.")]
         private RectTransform bladeContact;
         [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
@@ -74,7 +76,7 @@ namespace Shift
         [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
         private RectTransform cutStart, cutEnd;
         [SerializeField, Min(0.01f), Tooltip("커터칼이 테이프의 위에서 아래까지 내려가는 시간입니다. 단위는 초입니다.")]
-        private float cutSeconds = 5f;
+        private float cutSeconds = 3f;
 
         [Header("상자에 인쇄할 정보")]
         [SerializeField, Tooltip("챕터, 노래, 난이도, 닉네임, 팁, ESC 순서로 나타납니다.")]
@@ -163,6 +165,8 @@ namespace Shift
             string playerName, string stageTip)
         {
             ResetCover(true);
+            foreach (GameObject artwork in loadingArtwork)
+                artwork.SetActive(true);
             if (cutter != null)
             {
                 ResetCutter();
@@ -195,7 +199,7 @@ namespace Shift
             nickname.SetText(playerName);
             if (cutter != null)
                 challenger.SetText(words.Get("paper.challenger", playerName));
-            tip.SetText(words.Get("box.tip", stageTip));
+            tip.SetText(loadingArtwork.Length > 0 ? words.Get("waybill.how") + "\n\n" + stageTip : words.Get("box.tip", stageTip));
             escape.SetText(words.Get("box.escape"));
             if (receiptShift != null)
                 receiptShift.text = words.Get("paper.receipt.shift", stage, words.Get("factory.chapter"));
@@ -290,6 +294,8 @@ namespace Shift
 
         internal IEnumerator Open()
         {
+            foreach (GameObject artwork in loadingArtwork)
+                artwork.SetActive(false);
             foreach (Note note in notes)
                 note.Present(0f);
             badgeSlot.SetActive(false);
