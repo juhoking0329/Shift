@@ -25,6 +25,8 @@ namespace Shift
             [SerializeField, Tooltip("글씨와 밑줄이 왼쪽부터 드러나는 범위입니다.")]
             private RectMask2D reveal;
 
+            public bool IsBound => label != null && reveal != null;
+
             public void SetText(string value) => label.text = value;
 
             public void Present(float amount)
@@ -180,9 +182,8 @@ namespace Shift
                 retry.gameObject.SetActive(false);
                 retryHint.gameObject.SetActive(false);
             }
-            notes ??= cutter == null
-                ? new[] { chapter, song, difficulty, nickname, tip, escape }
-                : new[] { chapter, song, difficulty, nickname, challenger, tip, escape };
+            notes ??= Array.FindAll(new[] { chapter, song, difficulty, nickname, cutter != null ? challenger : null, tip, escape },
+                note => note != null && note.IsBound);
             badgeSlot.SetActive(false);
             foreach (Note note in notes)
                 note.Present(0f);
@@ -196,8 +197,9 @@ namespace Shift
                 _ => "<color=#24633F>EASY</color>"
             };
             difficulty.SetText(words.Get("box.difficulty", coloredLevel));
-            nickname.SetText(playerName);
-            if (cutter != null)
+            if (nickname != null && nickname.IsBound)
+                nickname.SetText(playerName);
+            if (cutter != null && challenger != null && challenger.IsBound)
                 challenger.SetText(words.Get("paper.challenger", playerName));
             tip.SetText(loadingArtwork.Length > 0 ? words.Get("waybill.how") + "\n\n" + stageTip : words.Get("box.tip", stageTip));
             escape.SetText(words.Get("box.escape"));

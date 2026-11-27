@@ -43,8 +43,8 @@ namespace Shift
         private Button[] pageBackButtons;
 
         private const double RebindBlinkSeconds = 0.25;
-        private const float PageExitSeconds = 0.20f;
-        private const float ClipboardHalfSeconds = 0.26f;
+        private const float PageExitSeconds = 0.20f / 1.5f;
+        private const float ClipboardHalfSeconds = 0.26f / 1.5f;
 
         private EventSystem eventSystem;
         private RhythmWords words;

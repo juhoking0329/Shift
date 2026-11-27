@@ -35,9 +35,6 @@ namespace Shift
         [SerializeField, Tooltip("대기 중 작업자, 선택한 작업자와 선택 표시입니다.")]
         private GameObject idlePose, selectedPose;
         [SerializeField] private Text playerSelection;
-        [SerializeField, Tooltip("스테이지 사이를 이동하는 강아지의 걷기 시트입니다.")]
-        private RawImage walkingArtwork;
-        [SerializeField] private RhythmSpriteSheet walkingFrames;
         [SerializeField, Min(1f), Tooltip("작업자가 걸어가는 초당 거리입니다. 1920×1080 기준 픽셀입니다.")]
         private float walkSpeed = 720f;
 
@@ -53,7 +50,6 @@ namespace Shift
         private RhythmFactoryStage[] stages;
         private Vector2 playerStart, routeStart;
         private Vector3 playerScale;
-        private bool facingLeft;
         private Vector3 idleScale, selectedScale;
         private Quaternion playerRotation;
         private float authoredExtensionWidth;
@@ -275,7 +271,6 @@ namespace Shift
 
         internal void ResetPlayer()
         {
-            walkingFrames.Show(walkingArtwork, -1);
             player.anchoredPosition = playerStart;
             player.localRotation = playerRotation;
             player.localScale = playerScale;
@@ -319,7 +314,6 @@ namespace Shift
 
         private void FaceLeft(bool left)
         {
-            facingLeft = left;
             float side = left ? -1f : 1f;
             idlePose.transform.localScale = new Vector3(idleScale.x * side, idleScale.y, idleScale.z);
             selectedPose.transform.localScale = new Vector3(selectedScale.x * side, selectedScale.y, selectedScale.z);
@@ -332,23 +326,21 @@ namespace Shift
             if (!Mathf.Approximately(target.x, start.x))
                 FaceLeft(target.x < start.x);
             float seconds = distance / walkSpeed;
-            bool restoreIdle = idlePose.activeSelf;
-            bool restoreSelected = selectedPose.activeSelf;
-            if (seconds > 0f)
-            {
-                idlePose.SetActive(false);
-                selectedPose.SetActive(false);
-            }
+            float strides = Mathf.Max(1f, Mathf.Round(distance / 110f));
+            float direction = target.x < start.x ? -1f : 1f;
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
-                float travel = Mathf.SmoothStep(0f, 1f, elapsed / seconds);
-                player.anchoredPosition = Vector2.Lerp(start, target, travel);
-                walkingFrames.Show(walkingArtwork, (int)(elapsed * 18f) % (walkingFrames.LastFrame + 1), facingLeft);
+                float progress = elapsed / seconds;
+                float travel = Mathf.SmoothStep(0f, 1f, progress);
+                float phase = progress * strides * 2f * Mathf.PI;
+                float lift = Mathf.Abs(Mathf.Sin(phase));
+                float blend = Mathf.Sin(progress * Mathf.PI);
+                float step = lift * blend;
+                player.anchoredPosition = Vector2.Lerp(start, target, travel) + Vector2.up * (9f * step);
+                player.localRotation = playerRotation * Quaternion.AngleAxis(direction * Mathf.Sin(phase) * blend * 5f, Vector3.forward);
+                player.localScale = Vector3.Scale(playerScale, new Vector3(1f - 0.025f * step, 1f + 0.035f * step, 1f));
                 yield return null;
             }
-            walkingFrames.Show(walkingArtwork, -1);
-            idlePose.SetActive(restoreIdle);
-            selectedPose.SetActive(restoreSelected);
             player.anchoredPosition = target;
             player.localRotation = playerRotation;
             player.localScale = playerScale;

@@ -137,7 +137,7 @@ namespace Shift
         {
             RhythmSpriteSheet frames = moving ? runFrames : idleFrames;
             double frame = Time.unscaledTimeAsDouble * (moving ? RunRate : IdleRate);
-            frames.Show(artwork, (int)(frame % (frames.LastFrame + 1)), lookingLeft);
+            frames.Show(artwork, (int)(frame % (frames.LastFrame + 1)), moving && lookingLeft);
         }
     }
 }
