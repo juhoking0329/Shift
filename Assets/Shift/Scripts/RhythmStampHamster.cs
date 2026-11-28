@@ -30,6 +30,7 @@ namespace Shift
         private bool cameraWasMoving;
         private bool stamping;
         private bool lookingLeft;
+        private bool pinnedHome;
 
         private void Awake()
         {
@@ -40,11 +41,8 @@ namespace Shift
 
         private void OnEnable()
         {
-            actor.anchoredPosition = home;
-            previousRouteX = route.anchoredPosition.x;
-            factoryPosition = home - Vector2.right * previousRouteX;
-            cameraMoveStartedAt = double.NegativeInfinity;
-            cameraWasMoving = false;
+            pinnedHome = false;
+            ResetAtHome();
             stamping = false;
             lookingLeft = false;
             idleFrames.Show(artwork, 0);
@@ -53,6 +51,12 @@ namespace Shift
         private void LateUpdate()
         {
             if (stamping) return;
+            if (pinnedHome)
+            {
+                ResetAtHome();
+                ShowPose(moving: false);
+                return;
+            }
 
             double now = Time.unscaledTimeAsDouble;
             float routeX = route.anchoredPosition.x;
@@ -72,6 +76,22 @@ namespace Shift
 
             MoveTowards(home);
             factoryPosition = actor.anchoredPosition - cameraOffset;
+        }
+
+        internal void PinAtHome(bool pinned)
+        {
+            if (pinnedHome == pinned) return;
+            pinnedHome = pinned;
+            ResetAtHome();
+        }
+
+        private void ResetAtHome()
+        {
+            actor.anchoredPosition = home;
+            previousRouteX = route.anchoredPosition.x;
+            factoryPosition = home - Vector2.right * previousRouteX;
+            cameraMoveStartedAt = double.NegativeInfinity;
+            cameraWasMoving = false;
         }
 
         internal IEnumerator Stamp(RectTransform target, Action impact)

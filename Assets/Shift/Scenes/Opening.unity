@@ -458,7 +458,9 @@ MonoBehaviour:
     disruption: 0
     disruptionBox: 3
   - title: First Shift
-    songName: 
+    songName: Clock Out
+    recording: {fileID: 8300000, guid: 0353086641a3467eb3b8bb1873695825, type: 3}
+    songChart: {fileID: 4900000, guid: d3f690a75cb74887bf090a36c32d5862, type: 3}
     difficulty: 0
     tipKey: 
     openingBpm: 100
@@ -467,7 +469,9 @@ MonoBehaviour:
     disruption: 0
     disruptionBox: 3
   - title: Getting the Hang of It
-    songName: 
+    songName: Coffee Break
+    recording: {fileID: 8300000, guid: ee56973c8a6f4c0480d56798375f3549, type: 3}
+    songChart: {fileID: 4900000, guid: 5cd20c6ebbba4967a58291e2674e144d, type: 3}
     difficulty: 0
     tipKey: 
     openingBpm: 112
@@ -478,6 +482,7 @@ MonoBehaviour:
   - title: Pick Up the Pace!
     songName: One Box Behind
     recording: {fileID: 8300000, guid: 68357fc73ba742b7b6299867850beedc, type: 3}
+    songChart: {fileID: 4900000, guid: 9903be4e99d644b493698d964441e51c, type: 3}
     difficulty: 1
     tipKey: 
     openingBpm: 114
@@ -488,6 +493,7 @@ MonoBehaviour:
   - title: Busy Workstation
     songName: Right Stamp, Wrong Box
     recording: {fileID: 8300000, guid: c558615c67a64074891e36c8d02af18b, type: 3}
+    songChart: {fileID: 4900000, guid: 3ad033ba1d3e4e44b81e8c9fe525a652, type: 3}
     difficulty: 1
     tipKey: 
     openingBpm: 127
@@ -496,7 +502,9 @@ MonoBehaviour:
     disruption: 1
     disruptionBox: 6
   - title: Closing Shift
-    songName: 
+    songName: The Line Won't Stop
+    recording: {fileID: 8300000, guid: 7fdf3e4dbfbf4de1bc6a434e8ac10c4e, type: 3}
+    songChart: {fileID: 4900000, guid: e0049a334ea742d484c7cc4b0282c936, type: 3}
     difficulty: 2
     tipKey: 
     openingBpm: 137
@@ -519,6 +527,14 @@ MonoBehaviour:
   openingTitleSound: {fileID: 8300000, guid: b61b83b7af50444ca10e11f5655a44ee, type: 3}
   openingTitleVoice: {fileID: 8300000, guid: 74a4948b010b4ebf99fbf22c927f7571, type: 3}
   roundEndSound: {fileID: 8300000, guid: 5027410392754fce97cfa3ad3bdd24b4, type: 3}
+  songCueRecordings:
+  - {fileID: 8300000, guid: d083bf84586c4dd794110448e62b2999, type: 3}
+  - {fileID: 8300000, guid: 52342adced224129b9e5db0ba9f29a71, type: 3}
+  - {fileID: 8300000, guid: 7a117fa9c266456593be6a9e579501f2, type: 3}
+  - {fileID: 8300000, guid: a683e0eac9884cfbb9b645a7168ca0a3, type: 3}
+  - {fileID: 8300000, guid: 1391be5a1ad847c4886ced12ce538991, type: 3}
+  - {fileID: 8300000, guid: 49cd6f00f4ba4bdcb26a4f55468d562a, type: 3}
+  - {fileID: 8300000, guid: f7082c452422488dadfa97c4de0abaca, type: 3}
   gradeAPlus: {fileID: 8300000, guid: 7f36bbd7cc6643acaf7cfd27b3a8dbe5, type: 3}
   gradeA: {fileID: 8300000, guid: 290f1bafc44748778aa45c768b4529c2, type: 3}
   gradeBPlus: {fileID: 8300000, guid: f46215854a5c4555bfced42f59d27bf3, type: 3}
@@ -1299,7 +1315,7 @@ MonoBehaviour:
   - {fileID: 12800000, guid: ec677a46b8ac4a8bb2345ac512b49c3a, type: 3}
   - {fileID: 12800000, guid: ea7ee5196ccb456e97804054a873482f, type: 3}
   receiptFonts:
-  - {fileID: 12800000, guid: 9e5f185ec06d4ac5b81a661149667af1, type: 3}
+  - {fileID: 12800000, guid: 3ff5c42d82592d74e87dfbaba2df4903, type: 3}
   - {fileID: 12800000, guid: 8dba4e80bfb44233a341fe27297c3672, type: 3}
   - {fileID: 12800000, guid: 2570a8ffd5094c32931ec682be77f497, type: 3}
   - {fileID: 12800000, guid: 1345e5befec6450786cfb073d39fba4e, type: 3}
@@ -1309,12 +1325,12 @@ MonoBehaviour:
   paperRight: {fileID: 2130000974}
   pixelCurtain: {fileID: 2130000980}
   simpleCurtain: {fileID: 2130000984}
-  tutorialExitDialog: {fileID: 2144000001}
-  tutorialExitQuestion: {fileID: 2144000012}
-  tutorialExitYesLabel: {fileID: 2144000021}
-  tutorialExitNoLabel: {fileID: 2144000030}
-  tutorialExitYes: {fileID: 2144000017}
-  tutorialExitNo: {fileID: 2144000026}
+  confirmationDialog: {fileID: 2144000001}
+  confirmationQuestion: {fileID: 2144000012}
+  confirmationYesLabel: {fileID: 2144000021}
+  confirmationNoLabel: {fileID: 2144000030}
+  confirmationYes: {fileID: 2144000017}
+  confirmationNo: {fileID: 2144000026}
 --- !u!4 &2141000006
 Transform:
   m_ObjectHideFlags: 0
@@ -2460,7 +2476,7 @@ GameObject:
   - component: {fileID: 2144000003}
   - component: {fileID: 2144000004}
   m_Layer: 5
-  m_Name: Tutorial Exit Confirmation
+  m_Name: Action Confirmation
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2614,7 +2630,7 @@ GameObject:
   - component: {fileID: 2144000011}
   - component: {fileID: 2144000012}
   m_Layer: 5
-  m_Name: Exit Question
+  m_Name: Action Confirmation Question
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

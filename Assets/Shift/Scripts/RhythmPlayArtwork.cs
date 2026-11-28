@@ -9,6 +9,12 @@ namespace Shift
         [Header("상자와 앞발 레이어")]
         [SerializeField] private RectTransform parcel;
         [SerializeField] private RawImage leftFlap, rightFlap, ink, sentParcel, leftPaw, rightPaw;
+        [SerializeField, Tooltip("상자 내부에 순서대로 표시하는 소품입니다.")]
+        private Texture[] parcelContents;
+        [SerializeField, Tooltip("상자 내부와 대기 중인 왼쪽·오른쪽 팔 레이어입니다.")]
+        private RawImage contents, leftIdleArm, rightIdleArm;
+        [SerializeField, Tooltip("도장 동작이 끝날 때 상자에 남는 성공과 실패 자국입니다.")]
+        private Texture finalHit, finalMiss;
         [SerializeField] private float entryDistance = 1530f;
         [SerializeField] private float exitDistance = 1530f;
         [Header("4행 4열 동작 시트")]
@@ -19,15 +25,22 @@ namespace Shift
         private const float FoldSeconds = 0.12f;
         private const float FoldPawSeconds = 0.25f;
         private Vector2 restPosition;
+        private Vector2 contentsRestPosition, contentsRestSize;
         private Vector2 inkRestPosition;
         private Vector3 inkRestScale;
 
         internal bool InitializeDisplay()
         {
-            bool ready = parcel != null && leftFlap != null && rightFlap != null && leftFold.IsAvailable && rightFold.IsAvailable;
+            bool ready = parcel != null && leftFlap != null && rightFlap != null && ink != null
+                && leftFold.IsAvailable && rightFold.IsAvailable;
             if (ready)
             {
                 restPosition = parcel.anchoredPosition;
+                if (contents != null)
+                {
+                    contentsRestPosition = contents.rectTransform.anchoredPosition;
+                    contentsRestSize = contents.rectTransform.sizeDelta;
+                }
                 inkRestPosition = ink.rectTransform.anchoredPosition;
                 inkRestScale = ink.rectTransform.localScale;
             }
@@ -40,10 +53,13 @@ namespace Shift
         {
             if (parcel.gameObject.activeSelf != visible) parcel.gameObject.SetActive(visible);
             if (!visible)
+            {
+                ShowIdleArms(true, true);
                 return;
+            }
 
             BoxPattern pattern = run.PatternAt(index);
-            FoldingBeat left = run.BeatAt(index, pattern == BoxPattern.LeftOpen ? 1 : 0);
+            FoldingBeat left = run.LeftFoldAt(index);
             FoldingBeat right = run.BeatAt(index, 1);
             FoldingBeat stamp = run.BeatAt(index, 2);
             bool leftOpen = pattern is BoxPattern.BothOpen or BoxPattern.LeftOpen;
@@ -53,7 +69,11 @@ namespace Shift
                 (!leftOpen || left.Passed) && (!rightOpen || right.Passed) && run.BeatAt(index, 3).Passed;
 
             float reach = EaseOut(flight);
-            float x = Mathf.Lerp(entryDistance, 0f, EaseOut(arrival)) - (showDispatch ? exitDistance * .82f : exitDistance) * reach;
+            float halfViewport = ((RectTransform)parcel.parent).rect.width * 0.5f;
+            float halfParcel = parcel.rect.size.magnitude * parcel.localScale.x * 0.5f;
+            float extraTravel = Mathf.Max(0f, halfViewport + halfParcel - Mathf.Min(entryDistance, exitDistance));
+            float x = Mathf.Lerp(entryDistance + extraTravel, 0f, EaseOut(arrival)) -
+                ((showDispatch ? exitDistance * 0.82f : exitDistance) + extraTravel) * reach;
             float y = Mathf.Sin((flight > 0f ? flight : arrival) * Mathf.PI) * 20f;
             parcel.anchoredPosition = restPosition + new Vector2(x, y);
             parcel.localRotation = Quaternion.Euler(0, 0, 9f * (1f - arrival) + 9f * reach);
@@ -67,16 +87,28 @@ namespace Shift
             float stampProgress = Age(stamp, time, stampSeconds);
             bool stamped = stampProgress >= stampContact || (stampProgress >= 0f && departure > 0f);
             RhythmSpriteSheet inkArt = Select(stamp, true, inkHit, inkMiss);
-            float fold = Mathf.Min(FoldProgress(left, leftOpen, time), FoldProgress(right, rightOpen, time));
+            float leftProgress = FoldProgress(left, leftOpen, time);
+            float rightProgress = FoldProgress(right, rightOpen, time);
+            ShowContents(index, showDispatch, leftProgress, rightProgress);
+            float fold = Mathf.Min(leftProgress, rightProgress);
             float inkProgress = Mathf.InverseLerp(stampContact, 1f, stampProgress);
             int inkFrame = Frame(inkArt, stamp.Passed ? Mathf.Min(inkProgress, fold) : inkProgress);
             RectTransform mark = ink.rectTransform;
             float scale = stamp.Passed ? Mathf.Lerp(0.72f, 1f, fold) : 1f;
             mark.localScale = inkRestScale * scale;
-            // 성공 시트의 도안은 타일 중앙보다 왼쪽 위에 있다.
-            Vector2 correction = Vector2.Scale(mark.rect.size, new Vector2(0.1361f, -0.0698f));
-            mark.anchoredPosition = inkRestPosition + (stamp.Passed ? correction * scale : Vector2.zero);
-            inkArt.Show(ink, stamped && !showDispatch ? inkFrame : -1);
+            // 원본 자국이 타일 왼쪽 위에 있으므로 실제 그려진 자국을 상자 중앙에 맞춘다.
+            Vector2 centerCorrection = stamp.Passed ? new Vector2(0.138f, -0.070f) : new Vector2(0.122f, -0.052f);
+            mark.anchoredPosition = inkRestPosition + Vector2.Scale(mark.rect.size, centerCorrection) * scale;
+            bool showInk = stamped && !showDispatch;
+            Texture finalImprint = stamp.Passed ? finalHit : finalMiss;
+            if (showInk && inkFrame == inkArt.LastFrame && finalImprint != null)
+            {
+                ink.enabled = true;
+                ink.texture = finalImprint;
+                ink.uvRect = new Rect(0f, 0f, 1f, 1f);
+            }
+            else
+                inkArt.Show(ink, showInk ? inkFrame : -1);
 
             float leftAge = leftOpen ? Age(left, time, FoldPawSeconds) : -1f;
             float rightAge = rightOpen ? Age(right, time, FoldPawSeconds) : -1f;
@@ -96,6 +128,34 @@ namespace Shift
             }
             leftPawArt.Show(leftPaw, leftPawFrame);
             rightPawArt.Show(rightPaw, rightPawFrame, mirrored: true);
+            ShowIdleArms(leftPawFrame < 0, rightPawFrame < 0);
+        }
+
+        private void ShowContents(int index, bool dispatched, float leftFoldProgress, float rightFoldProgress)
+        {
+            if (contents == null || parcelContents == null || parcelContents.Length == 0)
+                return;
+
+            // 양쪽 뚜껑이 덮는 만큼 그림과 UV를 함께 잘라 상자 안쪽에만 소품을 남긴다.
+            float start = leftFoldProgress * 0.5f;
+            float end = 1f - rightFoldProgress * 0.5f;
+            contents.enabled = !dispatched && end > start;
+            if (!contents.enabled)
+                return;
+
+            contents.texture = parcelContents[index % parcelContents.Length];
+            contents.uvRect = new Rect(start, 0f, end - start, 1f);
+            RectTransform rect = contents.rectTransform;
+            rect.sizeDelta = new Vector2(contentsRestSize.x * (end - start), contentsRestSize.y);
+            rect.anchoredPosition = contentsRestPosition + Vector2.right * ((start + end - 1f) * 0.5f * contentsRestSize.x);
+        }
+
+        private void ShowIdleArms(bool left, bool right)
+        {
+            if (leftIdleArm != null)
+                leftIdleArm.enabled = left;
+            if (rightIdleArm != null)
+                rightIdleArm.enabled = right;
         }
 
         private static RhythmSpriteSheet Select(FoldingBeat beat, bool available, RhythmSpriteSheet success, RhythmSpriteSheet failure) =>

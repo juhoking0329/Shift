@@ -30,8 +30,8 @@ namespace Shift
         [SerializeField, Tooltip("반려된 상자의 개수를 표시합니다.")]
         private Text rejectedCount;
 
-        [SerializeField, Tooltip("직전에 끝난 상자의 납품 결과를 표시합니다.")]
-        private Text lastBoxResult;
+        [SerializeField, Tooltip("박자에 맞춰 흘러오는 노트를 그리는 레인입니다.")]
+        private RhythmNoteLane noteLane;
 
         [Header("튜토리얼과 방해 연출")]
         [SerializeField, Tooltip("연습 중에만 사용하는 안내입니다.")]
@@ -43,12 +43,14 @@ namespace Shift
         [SerializeField, Min(0f), Tooltip("글자 양옆과 타원 사이의 여백입니다. 단위는 UI 좌표입니다.")]
         private float deliveryHighlightPadding = 11f;
 
-        [SerializeField, Tooltip("상자 진행 중 화면 일부를 가리는 작업반장 말풍선입니다.")]
+        [SerializeField, Tooltip("작업 준비와 상자별 판정을 표시하는 반장 말풍선입니다.")]
         private GameObject foremanBubble;
         [SerializeField, Tooltip("반장이 작업 결과를 말하는 말풍선 문구와 캐릭터입니다.")]
         private Text foremanLine;
         [SerializeField] private RawImage foremanArt;
         [SerializeField] private Texture foremanBad, foremanGreat, foremanPerfect;
+        [SerializeField, Min(0f), Tooltip("상자 하나가 끝났을 때 판정 표정을 보여 주는 시간입니다. 단위는 초입니다.")]
+        private float foremanReactionSeconds = 0.5f;
         private Texture foremanIdle;
         private Rect foremanIdleUv;
         private Quaternion bubbleRotation;
@@ -56,6 +58,7 @@ namespace Shift
         private int previousForemanResult;
         private string previousForemanLine;
         private double foremanSpokeAt;
+        private double foremanReactedAt;
 
         [SerializeField, Tooltip("정전에서 작업장만 어둡게 가리는 레이어입니다. 박자 카드와 점수판은 위에 표시됩니다.")]
         private GameObject blackout;
@@ -81,8 +84,8 @@ namespace Shift
         internal bool InitializeDisplay(Action skipTutorial)
         {
             if (line == null || tempo == null || status == null || controlsHint == null || deliveredCount == null
-                || rejectedCount == null || lastBoxResult == null || liveLesson == null || liveLessonTitle == null || liveSkip == null
-                || foremanBubble == null || blackout == null || beatCards == null
+                || rejectedCount == null || liveLesson == null || liveLessonTitle == null || liveSkip == null
+                || foremanBubble == null || foremanLine == null || foremanArt == null || blackout == null || beatCards == null
                 || beatCards.Length != BoxFoldingRun.BeatsPerBox || !Array.TrueForAll(beatCards, card => card != null && card.IsBound))
             {
                 Debug.LogError("Gameplay 씬의 작업장, 점수판, 튜토리얼 안내와 박자 카드 연결을 확인해 주세요.", this);
@@ -118,13 +121,17 @@ namespace Shift
             bool preview, bool tutorial, bool playing, int tutorialGoal)
         {
             const int beatsPerBox = BoxFoldingRun.BeatsPerBox;
-            int beat = preview ? -1 : run.NearestBeat(time);
+            double inputTime = run.UsesSongChart ? time - options.TimingOffset / 1000d : time;
+            int beat = preview ? -1 : run.NearestBeat(inputTime);
             int box = Mathf.Clamp(beat / beatsPerBox, 0, run.TotalBoxes - 1);
-            int step = beat < 0 || beat >= run.TotalBeats ? -1 : beat % beatsPerBox;
+            int step = run.IsActionNear(beat, inputTime) ? beat % beatsPerBox : -1;
             float travel = preview ? 0 : run.BoxProgress(box, time);
-            bool disruption = playing && box == stage.DisruptionBox && travel >= 0.12f && travel <= 0.88f;
+            bool hasCue = run.TryCueAt(time, out ChartCueKind cue);
+            bool disruption = playing && (run.UsesSongChart ? hasCue && cue == ChartCueKind.Stop
+                : box == stage.DisruptionBox && travel >= 0.12f && travel <= 0.88f);
             bool powerOut = disruption && stage.Disruption == FoldingDisruption.Blackout;
-            PresentForeman(run, time, preview, disruption && stage.Disruption == FoldingDisruption.Foreman);
+            PresentForeman(run, time, beat, preview, !run.UsesSongChart && disruption && stage.Disruption == FoldingDisruption.Foreman,
+                hasCue ? cue : null);
             SetVisible(blackout, powerOut);
 
             tempo.text = $"{run.TempoAt(box)} BPM";
@@ -132,19 +139,20 @@ namespace Shift
             deliveredCount.text = run.Delivered.ToString();
             rejectedCount.text = run.Rejected.ToString();
             status.text = powerOut ? words.Get("game.blackout") : preview ? stageName
+                : run.UsesSongChart && beat < 0 ? words.Get("chart.listen")
                 : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
             int visibleBoxes = tutorial && run.DeliveryStreak >= tutorialGoal ? run.Delivered + run.Rejected : run.TotalBoxes;
             line.Present(run, visibleBoxes, preview ? 0d : time, options.TimingOffset / 1000d);
-            if (workOrder == null)
-                PresentResult(run);
-            else
+            if (workOrder != null)
             {
                 status.text = stageName;
-                workOrder.Present(run, box, beat, time, preview, tutorial, tutorialGoal, words, options);
+                workOrder.Present(run, box, beat, time, inputTime, preview, tutorial, tutorialGoal, words, options);
             }
-            bool pulse = !options.ReduceFlash && step >= 0 && time >= run.TimeAt(beat) && time - run.TimeAt(beat) < 0.11;
+            if (noteLane != null)
+                noteLane.Present(run, time - options.TimingOffset / 1000d, preview);
+            bool pulse = !options.ReduceFlash && step >= 0 && inputTime >= run.TimeAt(beat) && inputTime - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {
                 bool active = index == step;
@@ -153,36 +161,70 @@ namespace Shift
             }
         }
 
-        private void PresentForeman(BoxFoldingRun run, double time, bool preview, bool warning)
+        private void PresentForeman(BoxFoldingRun run, double time, int beat, bool preview, bool warning, ChartCueKind? cue)
         {
             SetVisible(foremanBubble, true);
             int completed = run.Delivered + run.Rejected;
             BoxResult result = completed > 0 ? run.ResultAt(completed - 1) : BoxResult.Pending;
-            string message = warning ? words.Get("game.foremanline")
-                : preview || completed == 0 ? "" : BoxVerdict(result);
-            if (foremanRun != run || completed != previousForemanResult || message != previousForemanLine)
+            if (foremanRun != run)
             {
                 foremanRun = run;
+                previousForemanResult = 0;
+                foremanReactedAt = double.NegativeInfinity;
+                previousForemanLine = null;
+            }
+            if (completed != previousForemanResult)
+            {
                 previousForemanResult = completed;
+                foremanReactedAt = !preview && completed > 0 ? time : double.NegativeInfinity;
+            }
+
+            string message = warning ? words.Get("game.foremanline")
+                : preview ? words.Get("hud.ready")
+                : cue.HasValue ? CueMessage(cue.Value)
+                : run.UsesSongChart && beat < 0 ? words.Get("chart.listen")
+                : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
+                : BoxVerdict(result);
+            if (message != previousForemanLine)
+            {
                 previousForemanLine = message;
                 foremanSpokeAt = time;
                 foremanLine.text = message;
-                foremanArt.texture = (warning ? null : result switch
+            }
+            Texture expression = !preview && time - foremanReactedAt < foremanReactionSeconds
+                ? result switch
                 {
                     BoxResult.Rejected => foremanBad,
                     BoxResult.Delivered => foremanGreat,
                     BoxResult.Perfect => foremanPerfect,
                     _ => null
-                }) ?? foremanIdle;
+                } ?? foremanIdle
+                : foremanIdle;
+            if (foremanArt.texture != expression)
+            {
+                foremanArt.texture = expression;
                 foremanArt.uvRect = foremanArt.texture == foremanIdle ? foremanIdleUv : new Rect(0f, 0f, 1f, 1f);
             }
 
             float age = Mathf.Max(0f, (float)(time - foremanSpokeAt));
-            float shake = message.Length == 0 ? 0f : Mathf.Sin(age * 36f) * (1f - Mathf.Clamp01(age / 0.32f));
+            bool reacting = warning || cue.HasValue || (!preview && beat >= 0 && completed > 0);
+            float shake = reacting ? Mathf.Sin(age * 36f) * (1f - Mathf.Clamp01(age / 0.32f)) : 0f;
             foremanBubble.transform.localRotation = bubbleRotation * Quaternion.Euler(0f, 0f, shake * (options.ReduceFlash ? 2f : 6f));
         }
 
-        internal static string BoxVerdict(BoxResult result) => result switch
+        private string CueMessage(ChartCueKind cue) => cue switch
+        {
+            ChartCueKind.Stop => words.Get("chart.stop"),
+            ChartCueKind.Three => "3",
+            ChartCueKind.Two => "2",
+            ChartCueKind.One => "1",
+            ChartCueKind.Go => words.Get("chart.go"),
+            ChartCueKind.Slow => words.Get("chart.slow"),
+            ChartCueKind.Fast => words.Get("chart.fast"),
+            _ => ""
+        };
+
+        private static string BoxVerdict(BoxResult result) => result switch
         {
             BoxResult.Rejected => "Bad",
             BoxResult.Delivered => "Great",
@@ -236,26 +278,6 @@ namespace Shift
         {
             if (element.activeSelf != visible)
                 element.SetActive(visible);
-        }
-
-        private void PresentResult(BoxFoldingRun run)
-        {
-            int completed = run.Delivered + run.Rejected;
-            if (completed == 0)
-            {
-                lastBoxResult.text = "";
-                return;
-            }
-
-            BoxResult result = run.ResultAt(completed - 1);
-            string outcome = result switch
-            {
-                BoxResult.Perfect => "box.perfect",
-                BoxResult.Delivered => "box.delivered",
-                _ => "box.rejected"
-            };
-            lastBoxResult.text = words.Get("box.result", completed, words.Get(outcome));
-            lastBoxResult.color = result == BoxResult.Rejected ? failureColor : successColor;
         }
 
         [Serializable]

@@ -29,6 +29,8 @@ namespace Shift
         private float cycleSeconds = 4.2f;
         [SerializeField, Min(0.01f), Tooltip("벨트가 1초 동안 이동하는 거리입니다. 화면 너비를 1로 계산합니다.")]
         private float beltSpeed = 0.155f;
+        [SerializeField, Range(0f, 1f), Tooltip("메뉴 높이를 1로 했을 때 상자가 놓이는 벨트 높이입니다.")]
+        private float beltHeight = 0.185f;
 
         private const float WalkIn = 0.04f;
         private const float Pickup = 0.18f;
@@ -36,7 +38,6 @@ namespace Shift
         private const float Arrive = 0.48f;
         private const float TurnToWorker = 0.43f;
         private const float Receive = 0.55f;
-        private const float BeltHeight = 0.185f;
         private const float PickupX = 0.32f;
         private const float WalkRate = 15f;
         private const float PickupPose = 0.34f;
@@ -139,7 +140,7 @@ namespace Shift
             {
                 float x = firstX + i * spacing;
                 parcels[i].enabled = passed + i != pickedCycle && x >= -halfWidth && x <= 1f + halfWidth;
-                Place(parcels[i], new Vector2(x, BeltHeight));
+                Place(parcels[i], new Vector2(x, beltHeight));
             }
         }
 
@@ -148,7 +149,7 @@ namespace Shift
             handoffParcel.enabled = holding && t < Receive;
             if (!handoffParcel.enabled) return;
 
-            Vector2 onBelt = new Vector2(PickupX, BeltHeight);
+            Vector2 onBelt = new Vector2(PickupX, beltHeight);
             float dogX = dog.rectTransform.anchorMin.x + dog.rectTransform.anchoredPosition.x / Mathf.Max(1f, frame.rect.width);
             Vector2 rightHand = new Vector2(dogX + 0.042f, 0.263f);
             Vector2 leftHand = new Vector2(dogX - 0.042f, 0.263f);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Shift
@@ -68,8 +69,12 @@ namespace Shift
         private readonly int[] beatSamples;
         private readonly int[] tempos;
         private readonly int countInStride;
+        private readonly int[] chartNotes;
+        private readonly int[] nextChartNote;
+        private readonly RhythmChartCue[] chartCues;
         private int nextBeatToClose;
         private int perfectBoxes;
+        private int heldStampBox = -1;
 
         public BoxFoldingRun(BoxPattern[] patterns, JudgementSettings judgement, int openingBpm, int closingBpm, int sampleRate)
         {
@@ -104,11 +109,59 @@ namespace Shift
             }
         }
 
+        public BoxFoldingRun(RhythmChart chart, double songSeconds, JudgementSettings judgement, int sampleRate)
+        {
+            this.judgement = judgement;
+            SampleRate = sampleRate;
+            boxes = new BoxPattern[chart.boxes.Length];
+            beats = new FoldingBeat[boxes.Length * BeatsPerBox];
+            results = new BoxResult[boxes.Length];
+            tempos = new int[boxes.Length];
+            beatSamples = new int[beats.Length + 1];
+            countInStride = SamplesPerBeat(chart.boxes[0].bpm);
+            chartCues = chart.cues ?? Array.Empty<RhythmChartCue>();
+            var notes = new List<int>(beats.Length);
+
+            for (int box = 0; box < boxes.Length; box++)
+            {
+                RhythmChartBox authored = chart.boxes[box];
+                int first = box * BeatsPerBox;
+                boxes[box] = authored.Pattern;
+                tempos[box] = authored.bpm;
+                AddChartNote(first, authored.left, FoldingAction.FoldLeft, notes);
+                AddChartNote(first + 1, authored.right, FoldingAction.FoldRight, notes);
+                AddChartNote(first + 2, authored.stamp, FoldingAction.StampPress, notes);
+                AddChartNote(first + 3, authored.release, FoldingAction.SwipeRelease, notes);
+            }
+
+            chartNotes = notes.ToArray();
+            beatSamples[TotalBeats] = Math.Max(SampleForTime(songSeconds), beatSamples[TotalBeats - 1] + 1);
+            nextChartNote = new int[TotalBeats];
+            int next = TotalBeats;
+            for (int index = TotalBeats - 1; index >= 0; index--)
+            {
+                nextChartNote[index] = next;
+                if (beats[index].Action == FoldingAction.Rest)
+                    beatSamples[index] = beatSamples[next];
+                else next = index;
+            }
+        }
+
+        private void AddChartNote(int index, float time, FoldingAction action, List<int> notes)
+        {
+            beats[index] = new FoldingBeat(time < 0f ? FoldingAction.Rest : action);
+            if (time < 0f) return;
+            beatSamples[index] = SampleForTime(time);
+            notes.Add(index);
+        }
+
         public int SampleRate { get; }
         public int TotalBeats => beats.Length;
         public int EndSample => beatSamples[TotalBeats];
         public double EndTime => TimeAt(TotalBeats);
         public int TotalBoxes => boxes.Length;
+        public bool UsesSongChart => chartNotes != null;
+        public IReadOnlyList<RhythmChartCue> Cues => chartCues;
         public int Delivered { get; private set; }
         public int Rejected { get; private set; }
         public int DeliveryStreak { get; private set; }
@@ -121,9 +174,13 @@ namespace Shift
         public BoxResult ResultAt(int box) => results[box];
         public FoldingBeat BeatAt(int box, int step) => beats[box * BeatsPerBox + step];
         public int TempoAt(int box) => tempos[box];
+        public FoldingBeat LeftFoldAt(int box) =>
+            BeatAt(box, 0).Action == FoldingAction.FoldLeft ? BeatAt(box, 0) : BeatAt(box, 1);
         public int SampleAt(int beat) => beat < 0 ? beatSamples[0] + beat * countInStride : beatSamples[beat];
+        public int SampleForTime(double seconds) => (int)Math.Round(seconds * SampleRate);
         public double TimeAt(int beat) => (double)SampleAt(beat) / SampleRate;
-        public double BeatLengthAt(int beat) => TimeAt(beat + 1) - TimeAt(beat);
+        public double NextNoteTime(int beat) => TimeAt(UsesSongChart ? nextChartNote[beat] : beat + 1);
+        public double BeatLengthAt(int beat) => NextNoteTime(beat) - TimeAt(beat);
         public double BeatDeadline(int beat) => Math.Min(TimeAt(beat) + judgement.RecognitionWindowMs / 1000d, Midpoint(beat));
 
         public int CountInNumber(double time)
@@ -134,6 +191,8 @@ namespace Shift
 
         public int NearestBeat(double time)
         {
+            if (UsesSongChart)
+                return NearestChartNote(time);
             if (time < Midpoint(-1))
                 return -1;
 
@@ -151,6 +210,46 @@ namespace Shift
             return time < Midpoint(before) ? before : after;
         }
 
+        private int NearestChartNote(double time)
+        {
+            int first = chartNotes[0];
+            if (time < TimeAt(first) - judgement.RecognitionWindowMs / 1000d)
+                return -1;
+
+            int before = 0;
+            int after = chartNotes.Length;
+            while (after - before > 1)
+            {
+                int middle = (before + after) / 2;
+                if (time < TimeAt(chartNotes[middle])) after = middle;
+                else before = middle;
+            }
+
+            int earlier = chartNotes[before];
+            int later = after < chartNotes.Length ? chartNotes[after] : TotalBeats;
+            return time <= (TimeAt(earlier) + TimeAt(later)) * 0.5 ? earlier : later;
+        }
+
+        public bool IsActionNear(int beat, double time) => beat >= 0 && beat < TotalBeats
+            && (!UsesSongChart || Math.Abs(time - TimeAt(beat)) <= Math.Max(0.13, judgement.RecognitionWindowMs / 1000d));
+
+        public bool TryCueAt(double time, out ChartCueKind kind)
+        {
+            if (chartCues != null)
+            {
+                for (int index = chartCues.Length - 1; index >= 0; index--)
+                {
+                    RhythmChartCue cue = chartCues[index];
+                    if (time < cue.time) continue;
+                    kind = cue.kind;
+                    double duration = kind is ChartCueKind.Stop or ChartCueKind.Slow or ChartCueKind.Fast ? 1.15 : 0.55;
+                    return time - cue.time < duration;
+                }
+            }
+            kind = default;
+            return false;
+        }
+
         public double BoxStart(int box) => Midpoint(box * BeatsPerBox - 1);
 
         public float BoxProgress(int box, double time)
@@ -160,12 +259,19 @@ namespace Shift
         }
 
         private int SamplesPerBeat(int bpm) => Math.Max(1, (int)Math.Round(SampleRate * 60d / Math.Max(1, bpm)));
-        private double Midpoint(int beat) => (TimeAt(beat) + TimeAt(beat + 1)) * 0.5;
+        private double Midpoint(int beat) => (TimeAt(beat) + (beat < 0 ? TimeAt(beat + 1) : NextNoteTime(beat))) * 0.5;
 
         public bool RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
         {
             double correctedTime = time - timingOffsetMs / 1000d;
             int index = NearestBeat(correctedTime);
+            if (UsesSongChart && action == FoldingAction.SwipeRelease)
+            {
+                int pressedBox = heldStampBox;
+                CancelStampHold();
+                if (index < 0 || index / BeatsPerBox != pressedBox)
+                    return false;
+            }
             if (action == FoldingAction.Rest || index < 0 || index >= beats.Length)
                 return false;
 
@@ -182,13 +288,18 @@ namespace Shift
             if (result == TimingJudgement.OutsideWindow)
                 return false;
             beat.Resolve(result, offsetMs, time);
+            if (UsesSongChart && action == FoldingAction.StampPress && beat.Passed)
+                heldStampBox = index / BeatsPerBox;
             return true;
         }
+
+        public void CancelStampHold() => heldStampBox = -1;
 
         public void Advance(double time)
         {
             // Assign each input to one beat, including when a large window overlaps the next beat.
-            while (nextBeatToClose < beats.Length && time > BeatDeadline(nextBeatToClose))
+            while (nextBeatToClose < beats.Length &&
+                (UsesSongChart && beats[nextBeatToClose].Action == FoldingAction.Rest || time > BeatDeadline(nextBeatToClose)))
             {
                 ref FoldingBeat beat = ref beats[nextBeatToClose];
                 if (!beat.Resolved && beat.Action != FoldingAction.Rest)
@@ -207,11 +318,16 @@ namespace Shift
         private void FinishBox(int box)
         {
             int successful = 0;
+            int required = 0;
             for (int step = 0; step < BeatsPerBox; step++)
-                if (FoldCompleted(BeatAt(box, step)))
-                    successful++;
+            {
+                FoldingBeat beat = BeatAt(box, step);
+                if (beat.Action != FoldingAction.Rest) required++;
+                if (beat.Passed) successful++;
+            }
 
-            if (successful <= 2)
+            bool released = BeatAt(box, BeatsPerBox - 1).Passed;
+            if (UsesSongChart ? !released || successful < Math.Max(2, required - 1) : successful + BeatsPerBox - required <= 2)
             {
                 results[box] = BoxResult.Rejected;
                 Rejected++;
@@ -219,7 +335,7 @@ namespace Shift
                 return;
             }
 
-            bool perfect = successful == BeatsPerBox;
+            bool perfect = successful == required;
             results[box] = perfect ? BoxResult.Perfect : BoxResult.Delivered;
             if (perfect)
                 perfectBoxes++;

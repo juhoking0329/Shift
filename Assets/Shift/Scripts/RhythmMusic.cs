@@ -35,6 +35,50 @@ namespace Shift
             return Create(click ? "Rhythm Machine Metronome" : "Rhythm Machine Work Loop", run.SampleRate, samples);
         }
 
+        public static AudioClip ChartVoiceTrack(BoxFoldingRun run, AudioClip[] recordings)
+        {
+            var cues = run.Cues;
+            if (recordings == null || cues.Count == 0) return null;
+
+            int lastSample = run.SampleForTime(cues[cues.Count - 1].time + 1d);
+            var samples = new float[Mathf.Min(run.EndSample, lastSample)];
+            for (int index = 0; index < cues.Count; index++)
+            {
+                RhythmChartCue cue = cues[index];
+                int voice = (int)cue.kind;
+                if (voice < 0 || voice >= recordings.Length || recordings[voice] == null) continue;
+                AudioClip recording = recordings[voice];
+                int start = run.SampleForTime(cue.time);
+                int end = index + 1 < cues.Count ? run.SampleForTime(cues[index + 1].time + .025f) : samples.Length;
+                int duration = Mathf.Min(Mathf.Min(end, samples.Length) - start, Mathf.CeilToInt(recording.length * run.SampleRate));
+                AddVoice(samples, start, duration, run.SampleRate, recording);
+            }
+            return Create("Rhythm Machine Chart Voices", run.SampleRate, samples);
+        }
+
+        private static void AddVoice(float[] track, int start, int duration, int rate, AudioClip recording)
+        {
+            if (start < 0 || duration <= 0) return;
+            int channels = recording.channels;
+            float[] audio = new float[recording.samples * channels];
+            if (!recording.GetData(audio, 0)) return;
+
+            double sampleStep = recording.frequency / (double)rate;
+            int fade = Mathf.Max(1, Mathf.RoundToInt(rate * .025f));
+            for (int index = 0; index < duration; index++)
+            {
+                double position = index * sampleStep;
+                int frame = Mathf.Min((int)position, recording.samples - 1);
+                int next = Mathf.Min(frame + 1, recording.samples - 1);
+                float amount = (float)(position - frame);
+                float sum = 0f;
+                for (int channel = 0; channel < channels; channel++)
+                    sum += Mathf.Lerp(audio[frame * channels + channel], audio[next * channels + channel], amount);
+                float envelope = Mathf.Min(1f, (duration - index) / (float)fade);
+                track[start + index] += sum / channels * envelope;
+            }
+        }
+
         public static AudioClip Menu(int rate)
         {
             int stride = Mathf.RoundToInt(rate * MenuBeatSeconds);

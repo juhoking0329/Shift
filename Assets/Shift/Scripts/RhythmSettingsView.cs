@@ -154,7 +154,7 @@ namespace Shift
             }
         }
 
-        internal void ShowSettings(RhythmOptions options, string message)
+        internal void ShowSettings(RhythmOptions options, string message, bool fromPause)
         {
             var volumes = new[] { options.Background, options.Music, options.Effects, options.Buttons };
             for (int index = 0; index < volumes.Length; index++)
@@ -170,8 +170,9 @@ namespace Shift
             offsetValue.text = words.Get("settings.timingvalue", options.TimingOffset);
             PresentTiming(Mathf.InverseLerp(-300f, 300f, (float)options.TimingOffset));
             settingsMessage.text = message;
-            replayTutorial.interactable = RhythmProgress.TutorialCompleted;
-            replayHint.text = replayTutorial.interactable ? "" : words.Get("settings.replaylocked");
+            replayTutorial.interactable = !fromPause && RhythmProgress.TutorialCompleted;
+            replayHint.text = replayTutorial.interactable ? "" :
+                words.Get(fromPause ? "pause.replaylocked" : "settings.replaylocked");
             for (int i = 0; i < languageButtons.Length; i++)
                 languageButtons[i].targetGraphic.color = i == (int)options.Language ? selectedColor : unselectedColor;
         }

@@ -66,39 +66,17 @@ namespace Shift
         private Texture doneSeal, activeSeal;
         [SerializeField, Tooltip("왼쪽부터 1~4박 작업표입니다.")]
         private Ticket[] tickets;
-        [SerializeField] private Image[] beatIndicators = Array.Empty<Image>();
-        [SerializeField] private Sprite beatOff, beatOn;
 
         [Header("납품 집계")]
         [SerializeField, Tooltip("작업 지시서와 할당량 인쇄 문구입니다.")]
         private Text workLabel, quotaLabel, quotaValue;
         [SerializeField, Tooltip("납품 막대 안쪽과 목표 수량의 기준선입니다.")]
         private RectTransform fill, goalNotch;
-        [SerializeField, Tooltip("준비 카운트와 상자별 납품 결과가 찍히는 전표입니다.")]
-        private RectTransform resultSlip;
-        [SerializeField, Tooltip("전표 위의 큰 수와 판정, 연속 납품 문구입니다.")]
-        private Text stampNumber, stampTitle, stampDetail;
-        private BoxFoldingRun currentRun;
-        private int previousCompleted, previousQuota = -1;
-        private double resultAt;
-        private Vector2 slipRest;
-        private bool initialized;
+        private int previousQuota = -1;
 
-        internal void Present(BoxFoldingRun run, int box, int nearest, double time, bool preview,
+        internal void Present(BoxFoldingRun run, int box, int nearest, double time, double inputTime, bool preview,
             bool tutorial, int tutorialGoal, RhythmWords words, RhythmOptions options)
         {
-            if (!initialized)
-            {
-                slipRest = resultSlip.anchoredPosition;
-                initialized = true;
-            }
-            if (currentRun != run)
-            {
-                currentRun = run;
-                previousCompleted = 0;
-                previousQuota = -1;
-                resultAt = double.NegativeInfinity;
-            }
             workLabel.text = words.Get("hud.workorder");
             quotaLabel.text = words.Get("hud.quota");
             int total = tutorial ? tutorialGoal : run.TotalBoxes;
@@ -114,50 +92,16 @@ namespace Shift
             goalNotch.anchorMin = goalNotch.anchorMax = new Vector2(targetFraction, .5f);
 
             int first = box * BoxFoldingRun.BeatsPerBox;
-            double beatSeconds = run.BeatLengthAt(first);
-            double phase = (time - run.TimeAt(first)) / beatSeconds;
-            bool onBeat = !preview && nearest >= 0 && nearest < run.TotalBeats;
+            double beatSeconds = run.UsesSongChart ? 60d / run.TempoAt(box) : run.BeatLengthAt(first);
+            bool onBeat = !preview && run.IsActionNear(nearest, inputTime);
             int step = onBeat ? nearest % BoxFoldingRun.BeatsPerBox : -1;
             for (int index = 0; index < tickets.Length; index++)
-                tickets[index].Draw(this, run.BeatAt(box, index), step == index,
-                    onBeat ? phase - index : 2.0, beatSeconds, time, options.ReduceFlash);
-            for (int index = 0; index < beatIndicators.Length; index++)
             {
-                Sprite light = index == step ? beatOn : beatOff;
-                if (beatIndicators[index].sprite != light) beatIndicators[index].sprite = light;
+                FoldingBeat beat = run.BeatAt(box, index);
+                double distance = onBeat && (!run.UsesSongChart || beat.Action != FoldingAction.Rest)
+                    ? (inputTime - run.TimeAt(first + index)) / beatSeconds : 2.0;
+                tickets[index].Draw(this, beat, step == index, distance, beatSeconds, time, options.ReduceFlash);
             }
-
-            DrawSlip(run, time, nearest, preview, words, options.ReduceFlash);
-        }
-
-        private void DrawSlip(BoxFoldingRun run, double time, int nearest, bool preview, RhythmWords words, bool reduceFlash)
-        {
-            int completed = run.Delivered + run.Rejected;
-            if (completed != previousCompleted)
-            {
-                resultAt = time;
-                previousCompleted = completed;
-            }
-            bool counting = !preview && nearest < 0;
-            double age = time - resultAt;
-            bool showing = !preview && (counting || (completed > 0 && age >= 0 && age < 1.16));
-            if (resultSlip.gameObject.activeSelf != showing) resultSlip.gameObject.SetActive(showing);
-            if (!showing) return;
-
-            BoxResult result = completed > 0 ? run.ResultAt(completed - 1) : BoxResult.Pending;
-            int count = run.CountInNumber(time);
-            stampNumber.text = counting ? count.ToString() : completed.ToString("00");
-            stampTitle.text = counting ? words.Get("hud.ready") : BoxFoldingView.BoxVerdict(result);
-            stampTitle.color = result == BoxResult.Rejected && !counting ? new Color32(137, 53, 41, 255) : new Color32(45, 83, 65, 255);
-            stampDetail.text = counting ? words.Get("game.countin", count) :
-                words.Get("hud.streak", run.DeliveryStreak);
-
-            float punch = counting ? 0f : Mathf.Clamp01(1f - (float)age / .17f);
-            float lift = !counting && !reduceFlash ? Mathf.SmoothStep(0, 12, Mathf.InverseLerp(.96f, 1.16f, (float)age)) : 0f;
-            resultSlip.anchoredPosition = slipRest + Vector2.up * lift;
-            float scale = 1f + punch * (reduceFlash ? .045f : .16f);
-            resultSlip.localScale = new Vector3(scale, scale, 1f);
-            resultSlip.localRotation = Quaternion.Euler(0, 0, -2f + punch * (reduceFlash ? 1f : 6f));
         }
     }
 }

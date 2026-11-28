@@ -8,8 +8,6 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmFactoryStage : MonoBehaviour
     {
-        [SerializeField, Tooltip("카드 중심에서 작업자가 도착하는 곳까지의 거리입니다. 기준 픽셀 단위입니다.")]
-        private Vector2 arrivalOffset = new Vector2(0f, 72f);
         [SerializeField] private Text number, title;
         [SerializeField, Tooltip("잠금 아이콘의 표시와 임시 해제 애니메이션을 제어합니다.")]
         private CanvasGroup lockIcon;
@@ -19,6 +17,10 @@ namespace Shift
         [SerializeField, Tooltip("선택 슬롯의 강조 이미지입니다.")]
         private RawImage selectionRing;
         [SerializeField] private RhythmSpriteSheet selectionFrames;
+        [SerializeField, Tooltip("선택 테두리 오른쪽 위에 표시할 강조선 이미지입니다.")]
+        private RawImage selectionAccent;
+        [SerializeField, Tooltip("강조선의 4×4 애니메이션 시트입니다.")]
+        private RhythmSpriteSheet accentFrames;
         [SerializeField, Min(0.01f), Tooltip("선택 테두리가 완성되는 시간입니다. 단위는 초입니다.")]
         private float selectionSeconds = 0.5f;
         [SerializeField, Tooltip("스테이지 이름 위에 남는 클리어 등급과 움직이는 도장의 등급입니다.")]
@@ -29,7 +31,6 @@ namespace Shift
 
         internal RectTransform Card => (RectTransform)transform;
         internal RectTransform GradeStampPoint => (RectTransform)clearGrade.transform.parent;
-        internal Vector2 Arrival => Card.anchoredPosition + arrivalOffset;
 
         internal void Initialize(RhythmWords words, Font font, int index)
         {
@@ -50,6 +51,7 @@ namespace Shift
             focused = selected;
             selectionStartedAt = Time.unscaledTimeAsDouble;
             selectionFrames.Show(selectionRing, selected ? 0 : -1);
+            accentFrames.Show(selectionAccent, selected ? 0 : -1);
         }
 
         private void LateUpdate()
@@ -59,6 +61,7 @@ namespace Shift
 
             float progress = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - selectionStartedAt) / selectionSeconds);
             selectionFrames.ShowProgress(selectionRing, progress);
+            accentFrames.ShowProgress(selectionAccent, progress);
         }
 
         internal void Refresh(bool unlocked)
@@ -79,35 +82,39 @@ namespace Shift
         {
             RectTransform icon = (RectTransform)lockIcon.transform;
             Vector2 start = icon.anchoredPosition;
-            Refresh(true);
-            lockIcon.gameObject.SetActive(true);
             RawImage artwork = lockIcon.GetComponent<RawImage>();
             Rect closedFrame = artwork.uvRect;
             const int columns = 3;
             const int rows = 3;
             const float frameSize = 1f / columns;
             var frameDuration = new WaitForSecondsRealtime(0.07f);
-            for (int frame = 0; frame < columns * rows; frame++)
+            try
             {
-                artwork.uvRect = new Rect((frame % columns) * frameSize,
-                    (rows - 1 - frame / columns) * frameSize, frameSize, frameSize);
-                yield return frameDuration;
-            }
+                for (int frame = 0; frame < columns * rows; frame++)
+                {
+                    artwork.uvRect = new Rect((frame % columns) * frameSize,
+                        (rows - 1 - frame / columns) * frameSize, frameSize, frameSize);
+                    yield return frameDuration;
+                }
 
-            if (unlockAccent != null) unlockAccent.SetActive(true);
-            const float seconds = 0.32f;
-            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
-            {
-                float progress = Mathf.Clamp01(elapsed / seconds);
-                icon.anchoredPosition = start + Vector2.up * (36f * progress);
-                lockIcon.alpha = 1f - progress;
-                yield return null;
+                if (unlockAccent != null) unlockAccent.SetActive(true);
+                const float seconds = 0.32f;
+                for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
+                {
+                    float progress = Mathf.Clamp01(elapsed / seconds);
+                    icon.anchoredPosition = start + Vector2.up * (36f * progress);
+                    lockIcon.alpha = 1f - progress;
+                    yield return null;
+                }
             }
-            lockIcon.gameObject.SetActive(false);
-            if (unlockAccent != null) unlockAccent.SetActive(false);
-            lockIcon.alpha = 1f;
-            icon.anchoredPosition = start;
-            artwork.uvRect = closedFrame;
+            finally
+            {
+                if (unlockAccent != null) unlockAccent.SetActive(false);
+                lockIcon.alpha = 1f;
+                icon.anchoredPosition = start;
+                artwork.uvRect = closedFrame;
+            }
+            Refresh(true);
         }
 
         internal void ShowGrade(string grade)

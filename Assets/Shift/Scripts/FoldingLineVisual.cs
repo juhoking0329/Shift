@@ -118,9 +118,16 @@ namespace Shift
                 transfer = TransferAfter(run, boxIndex, offsetSeconds);
             }
 
-            bool visible = time < transfer.OffscreenAt;
+            bool waitingForFirst = run.UsesSongChart && boxIndex == 0 &&
+                time < run.TimeAt(0) + offsetSeconds - arrivalSeconds;
+            bool visible = !waitingForFirst && time < transfer.OffscreenAt;
             float arrival = 1f;
-            if (boxIndex > 0)
+            if (run.UsesSongChart && boxIndex == 0)
+            {
+                double firstNote = run.TimeAt(0) + offsetSeconds;
+                arrival = Progress(time, firstNote - arrivalSeconds, firstNote);
+            }
+            else if (boxIndex > 0)
             {
                 var previous = TransferAfter(run, boxIndex - 1, offsetSeconds);
                 arrival = Progress(time, previous.OffscreenAt, previous.ReadyAt);
@@ -153,7 +160,7 @@ namespace Shift
             FoldingBeat release = run.BeatAt(boxIndex, lastStep);
             double swipeAt = release.HasInput ? release.InputTime : run.BeatDeadline(beat) + offsetSeconds;
             float total = swipeSeconds + arrivalSeconds;
-            float available = (float)(run.TimeAt(beat + 1) + offsetSeconds - swipeAt) * 0.94f;
+            float available = (float)(run.NextNoteTime(beat) + offsetSeconds - swipeAt) * 0.94f;
             float duration = Mathf.Clamp(available, 0.01f, total);
             return (swipeAt, swipeAt + duration * (swipeSeconds / total), swipeAt + duration);
         }
@@ -178,7 +185,7 @@ namespace Shift
             box.SetPositionAndRotation(position, rotation);
 
             BoxPattern pattern = run.PatternAt(boxIndex);
-            FoldingBeat left = run.BeatAt(boxIndex, pattern == BoxPattern.LeftOpen ? 1 : 0);
+            FoldingBeat left = run.LeftFoldAt(boxIndex);
             FoldingBeat right = run.BeatAt(boxIndex, 1);
             UpdateFlap(leftHinge, leftFlap, left, pattern is BoxPattern.BothOpen or BoxPattern.LeftOpen, openAngle, time);
             UpdateFlap(rightHinge, rightFlap, right, pattern is BoxPattern.BothOpen or BoxPattern.RightOpen, -openAngle, time);

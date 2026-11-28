@@ -17,6 +17,8 @@ namespace Shift
         private float cloudSpeed;
         [SerializeField, Min(0.01f), Tooltip("구름 무늬가 한 번 반복되는 폭입니다. 창문 폭을 1로 봅니다.")]
         private float cloudRepeatWidth = 1f;
+        [SerializeField, Range(0f, 1f), Tooltip("구름 띠가 이동을 시작하는 위치입니다. 창문 폭을 1로 봅니다.")]
+        private float cloudPhase;
 
         private Vector2 cloudRestPosition;
         private double cloudStartedAt;
@@ -44,7 +46,7 @@ namespace Shift
                 return;
 
             double travel = (Time.unscaledTimeAsDouble - cloudStartedAt) * cloudSpeed;
-            float offset = Mathf.Repeat((float)(travel % cloudRepeatWidth), cloudRepeatWidth);
+            float offset = Mathf.Repeat(cloudPhase + (float)(travel % cloudRepeatWidth), cloudRepeatWidth);
             cloudStrip.anchoredPosition = cloudRestPosition + Vector2.right * (offset * rectTransform.rect.width);
         }
 

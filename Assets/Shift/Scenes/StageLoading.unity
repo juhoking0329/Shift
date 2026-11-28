@@ -227,6 +227,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2139920002}
+  - {fileID: 2142000033}
+  - {fileID: 2142000146}
+  - {fileID: 2142000148}
   - {fileID: 2142000007}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -328,18 +332,14 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2139920002}
   - {fileID: 2194500001}
   - {fileID: 2194500029}
   - {fileID: 2194500033}
-  - {fileID: 2142000033}
   - {fileID: 2142000037}
   - {fileID: 2142000103}
   - {fileID: 2142000110}
   - {fileID: 2142000124}
   - {fileID: 2142000142}
-  - {fileID: 2142000146}
-  - {fileID: 2142000148}
   - {fileID: 2142000150}
   m_Father: {fileID: 2142000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -541,7 +541,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2142000007}
+  m_Father: {fileID: 2142000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.498177, y: 0}
   m_AnchorMax: {x: 0.501823, y: 1}
@@ -2358,7 +2358,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2142000007}
+  m_Father: {fileID: 2142000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
@@ -2393,7 +2393,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2142000007}
+  m_Father: {fileID: 2142000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
@@ -2685,7 +2685,7 @@ RectTransform:
   - {fileID: 2142000013}
   - {fileID: 2142000015}
   - {fileID: 2166000001}
-  m_Father: {fileID: 2142000007}
+  m_Father: {fileID: 2142000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -2940,7 +2940,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.049}
   m_AnchorMax: {x: 1, y: 0.806}
-  m_AnchoredPosition: {x: 100, y: 0}
+  m_AnchoredPosition: {x: 100, y: 145}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2166000006

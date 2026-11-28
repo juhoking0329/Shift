@@ -15,7 +15,7 @@ namespace Shift
     [DisallowMultipleComponent]
     public sealed class RhythmStageBoxView : MonoBehaviour
     {
-        private const float CuttingScale = 0.72f;
+        internal const float CuttingScale = 0.72f;
 
         [Serializable]
         private sealed class Note
@@ -91,7 +91,7 @@ namespace Shift
         private float writeSeconds = 0.08f;
 
         [Header("결과 영수증")]
-        [SerializeField, Tooltip("점수와 직원 평가를 담아 한꺼번에 아래로 내려오는 영수증입니다.")]
+        [SerializeField, Tooltip("점수와 직원 평가를 담아 프린터에서 내려오는 영수증입니다.")]
         private RectTransform receipt;
         [SerializeField, Tooltip("영수증이 위쪽 화면 밖에서부터 내려오는 거리입니다. 단위는 UI 픽셀입니다.")]
         private float receiptTravel = 420f;
@@ -100,6 +100,7 @@ namespace Shift
         [SerializeField, Tooltip("판정별 상자 개수와 영수증의 등급, 직원 평가입니다.")]
         private Text perfect, good, miss, totalLabel, grade, evaluationLabel, evaluation;
         [SerializeField] private Text receiptShift;
+        [SerializeField] private Text receiptFooter;
         [SerializeField, Tooltip("영수증이 멈추면 오른쪽 위 사각형 안에 찍히는 도장입니다.")]
         private RectTransform stamp;
         [SerializeField, Tooltip("도장에 찍힐 등급과 직원 평가 문구입니다.")]
@@ -111,10 +112,13 @@ namespace Shift
         [SerializeField, Tooltip("결과 연출이 끝나면 표시되는 다시하기 버튼과 문구입니다.")]
         private Button retry;
         [SerializeField] private Text retryHint;
+        [SerializeField, Tooltip("결과 영수증과 다시하기 스티커를 인쇄하는 연출입니다.")]
+        private RhythmStageResultsSequence resultsSequence;
 
         private Note[] notes;
         private Vector2 receiptRest, stampRest, cutterRest;
         private Vector3 cutLineScale, cutterScale, stampScale;
+        private Quaternion receiptRotation;
         private bool startRequested;
         private bool HasCoverSheet => animatedCover != null && coverFrames.IsAvailable;
         private int ShutFrame => Mathf.Clamp(shutFrame, 0, coverFrames.LastFrame);
@@ -134,11 +138,15 @@ namespace Shift
             if (receipt != null)
             {
                 receiptRest = receipt.anchoredPosition;
+                receiptRotation = receipt.localRotation;
                 stampRest = stamp.anchoredPosition;
                 stampScale = stamp.localScale;
             }
             if (replay != null)
+            {
                 retry.onClick.AddListener(() => replay());
+                resultsSequence?.Bind(replay);
+            }
         }
 
         internal void ApplyReceiptFont(Font font)
@@ -178,9 +186,12 @@ namespace Shift
             if (receipt != null)
             {
                 receipt.gameObject.SetActive(false);
+                receipt.anchoredPosition = receiptRest;
+                receipt.localRotation = receiptRotation;
                 stamp.gameObject.SetActive(false);
                 retry.gameObject.SetActive(false);
                 retryHint.gameObject.SetActive(false);
+                resultsSequence?.Prepare(words);
             }
             notes ??= Array.FindAll(new[] { chapter, song, difficulty, nickname, cutter != null ? challenger : null, tip, escape },
                 note => note != null && note.IsBound);
@@ -188,7 +199,8 @@ namespace Shift
             foreach (Note note in notes)
                 note.Present(0f);
 
-            chapter.SetText(words.Get("box.chapter", words.Get("factory.chapter"), stage));
+            chapter.SetText(resultsSequence != null ? $"RM-001-{stage:00}" :
+                words.Get("box.chapter", words.Get("factory.chapter"), stage));
             song.SetText(words.Get("box.song", songName));
             string coloredLevel = level switch
             {
@@ -201,10 +213,15 @@ namespace Shift
                 nickname.SetText(playerName);
             if (cutter != null && challenger != null && challenger.IsBound)
                 challenger.SetText(words.Get("paper.challenger", playerName));
-            tip.SetText(loadingArtwork.Length > 0 ? words.Get("waybill.how") + "\n\n" + stageTip : words.Get("box.tip", stageTip));
+            tip.SetText(resultsSequence != null ? words.Get("receipt.worktip") + "\n\n" + stageTip :
+                loadingArtwork.Length > 0 ? words.Get("waybill.how") + "\n\n" + stageTip : words.Get("box.tip", stageTip));
             escape.SetText(words.Get("box.escape"));
             if (receiptShift != null)
-                receiptShift.text = words.Get("paper.receipt.shift", stage, words.Get("factory.chapter"));
+                receiptShift.text = resultsSequence != null
+                    ? $"STAGE 1-{stage}   /   {songName}"
+                    : words.Get("paper.receipt.shift", stage, words.Get("factory.chapter"));
+            if (receiptFooter != null)
+                receiptFooter.text = $"RM   /   01-{stage:00}";
         }
 
         internal void ResetCutter(bool atTapeStart = false)
@@ -215,6 +232,8 @@ namespace Shift
             cutter.gameObject.SetActive(true);
             cutLine.gameObject.SetActive(false);
         }
+
+        internal void HideCutter() => cutter.gameObject.SetActive(false);
 
         internal IEnumerator Seal(bool applyTape = true)
         {
@@ -251,8 +270,13 @@ namespace Shift
 
         internal IEnumerator WriteInformation()
         {
+            if (resultsSequence != null)
+                resultsSequence.ShowWaybill();
+
             for (int index = 0; index < notes.Length; index++)
             {
+                if (resultsSequence != null && index == 3)
+                    yield break;
                 if (index == 3)
                     badgeSlot.SetActive(true);
                 yield return Animate(writeSeconds, notes[index].Present);
@@ -341,19 +365,35 @@ namespace Shift
         {
             string earned = RhythmProgress.GradeFor(run);
             PrepareReceipt(words, earned);
-            receipt.anchoredPosition = receiptRest + Vector2.up * receiptTravel;
-            receipt.gameObject.SetActive(true);
-            yield return Animate(receiptSeconds, progress =>
+            string delivered = run.Delivered.ToString("00");
+            string perfectDeliveries = run.PerfectDeliveries.ToString("00");
+            string rejected = run.Rejected.ToString("00");
+            string comment = words.Get($"receipt.comment.{earned}");
+            if (resultsSequence != null)
             {
-                receipt.anchoredPosition = receiptRest + Vector2.up * (receiptTravel * (1f - Mathf.SmoothStep(0f, 1f, progress)));
-            });
-            yield return TypeReceiptValue(good, (run.Delivered - run.PerfectDeliveries).ToString(), words);
-            yield return TypeReceiptValue(perfect, run.PerfectDeliveries.ToString(), words);
-            yield return TypeReceiptValue(miss, run.Rejected.ToString(), words);
-            yield return TypeReceiptValue(grade, earned);
-            yield return TypeReceiptValue(evaluation, words.Get($"receipt.comment.{earned}"), keepFullLayout: true);
+                good.text = words.Get("paper.receipt.count", delivered);
+                perfect.text = words.Get("paper.receipt.count", perfectDeliveries);
+                miss.text = words.Get("paper.receipt.count", rejected);
+                grade.text = earned;
+                evaluation.text = comment;
+                yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds);
+            }
+            else
+            {
+                Vector2 start = receiptRest + Vector2.up * receiptTravel;
+                receipt.anchoredPosition = start;
+                receipt.gameObject.SetActive(true);
+                yield return Animate(receiptSeconds, progress =>
+                    receipt.anchoredPosition = Vector2.Lerp(start, receiptRest, Mathf.SmoothStep(0f, 1f, progress)));
+                yield return TypeReceiptValue(good, delivered, words);
+                yield return TypeReceiptValue(perfect, perfectDeliveries, words);
+                yield return TypeReceiptValue(miss, rejected, words);
+                yield return TypeReceiptValue(grade, earned);
+                yield return TypeReceiptValue(evaluation, comment, keepFullLayout: true);
+            }
             yield return new WaitForSecondsRealtime(0.18f);
 
+            badgeSlot.SetActive(true);
             stamp.gameObject.SetActive(true);
             yield return Animate(0.12f, progress =>
             {
@@ -363,8 +403,24 @@ namespace Shift
             });
             stampImpact?.Invoke();
             yield return Animate(0.13f, progress => stamp.localScale = stampScale * Mathf.Lerp(0.90f, 1f, progress));
+
+            if (resultsSequence != null)
+            {
+                resultsSequence.ShowDetails();
+                for (int index = 3; index < notes.Length; index++)
+                    yield return Animate(writeSeconds, notes[index].Present);
+                yield return resultsSequence.PrintRetrySticker(receipt, receiptRest);
+                yield break;
+            }
+
             retry.gameObject.SetActive(true);
             retryHint.gameObject.SetActive(true);
+        }
+
+        internal IEnumerator PlayResultRetry()
+        {
+            if (resultsSequence != null)
+                yield return resultsSequence.CutForRetry(receipt);
         }
 
         private static IEnumerator TypeReceiptValue(Text label, string value, RhythmWords countWords = null, bool keepFullLayout = false)
@@ -385,7 +441,7 @@ namespace Shift
             });
         }
 
-        private static IEnumerator Animate(float duration, Action<float> present)
+        internal static IEnumerator Animate(float duration, Action<float> present)
         {
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
             {
@@ -410,7 +466,10 @@ namespace Shift
             rightLid.SetTapeCoverage(height);
         }
 
-        private void PlaceBlade(Vector3 point) => cutter.position += point - bladeContact.position;
+        private void PlaceBlade(Vector3 point) => PlaceBlade(cutter, bladeContact, point);
+
+        internal static void PlaceBlade(RectTransform knife, RectTransform contact, Vector3 point) =>
+            knife.position += point - contact.position;
 
         private void PresentCut(float progress)
         {

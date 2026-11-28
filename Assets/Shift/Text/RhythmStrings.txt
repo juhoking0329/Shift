@@ -133,8 +133,23 @@ box.delivered	납품 완료	Delivered	納品完了	已交货
 box.rejected	반려	Rejected	差し戻し	已退回
 box.result	상자 {0}   ·   {1}	Box {0}   ·   {1}	箱 {0}   ·   {1}	箱子 {0}   ·   {1}
 pause.title	일시정지	Paused	一時停止	已暂停
+chart.listen	곡을 들으며 대기	Wait for the cue	曲を聴いて待機	听音乐，等待提示
+chart.stop	멈춰!	STOP!	ストップ！	停！
+chart.go	시작!	Go!	スタート！	开始！
+chart.slow	천천히	Slowly	ゆっくり	放慢
+chart.fast	빠르게	Speed up	スピードアップ	加速
+pause.resume	계속하기	Resume	再開	继续
+pause.restart	재시작	Restart	リスタート	重新开始
+pause.stages	스테이지 선택	Stage select	ステージ選択	选择关卡
+pause.menu	타이틀 메뉴	Title menu	タイトルメニュー	标题菜单
+pause.replaylocked	튜토리얼 다시하기는 타이틀의 설정에서 열 수 있어요.	Open Settings from the title menu to replay the tutorial.	チュートリアルの再プレイはタイトルの設定から行えます。	请从标题菜单打开设置以重玩教程。
 pause.body	작업과 박자가 잠시 멈췄어요.	Work and the beat are paused.	作業と拍が一時停止しています。	作业和节拍已暂停。
 pause.keys	Enter / Esc 이어 하기     Backspace 근무 선택	Enter / Esc Resume     Backspace Shift select	Enter / Esc 再開     Backspace シフト選択	Enter / Esc 继续     Backspace 选择班次
+pause.confirm.restart	근무를 처음부터 다시 시작할까요?\n현재 진행 상황은 사라져요.	Restart this shift from the beginning?\nYour current progress will be lost.	シフトを最初からやり直しますか？\n現在の進行状況は失われます。	要从头开始当前班次吗？\n本次进度将丢失。
+pause.confirm.stages	스테이지 선택으로 돌아갈까요?\n현재 진행 상황은 사라져요.	Return to stage select?\nYour current progress will be lost.	ステージ選択に戻りますか？\n現在の進行状況は失われます。	要返回关卡选择吗？\n本次进度将丢失。
+pause.confirm.title	타이틀 메뉴로 돌아갈까요?\n현재 진행 상황은 사라져요.	Return to the title menu?\nYour current progress will be lost.	タイトルメニューに戻りますか？\n現在の進行状況は失われます。	要返回标题菜单吗？\n本次进度将丢失。
+dialog.confirm	확인	Confirm	決定	确认
+dialog.cancel	취소	Cancel	キャンセル	取消
 resume.title	{0}초 뒤에 이어 해요	Resuming in {0} s	{0}秒後に再開	{0} 秒后继续
 resume.keys	Esc  일시정지	Esc  Pause	Esc  一時停止	Esc  暂停
 result.pass	근무 완료	Shift complete	シフト完了	班次完成
@@ -188,9 +203,12 @@ paper.stamp.checked	검수 완료	Inspected	検品済み	已验收
 paper.stamp.honors	우수 사원	Outstanding employee	優秀社員	优秀员工
 paper.receipt.title	납품 영수증	Delivery receipt	納品伝票	交货收据
 paper.receipt.shift	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}	{0:00} / {1} - {0}
-paper.receipt.good	일반 납품	Standard deliveries	通常の納品	普通交货
+paper.receipt.good	성공한 납품	Successful deliveries	納品成功	成功交货
 paper.receipt.perfect	완벽한 납품	Perfect deliveries	完璧な納品	完美交货
-paper.receipt.miss	망가진 상자	Damaged boxes	破損した箱	破损纸箱
+paper.receipt.miss	버려진 상자	Rejected boxes	廃棄した箱	废弃纸箱
+receipt.items	납품 항목	Delivery items	納品項目	交货项目
+receipt.quantity	수량	Qty.	数量	数量
+receipt.worktip	작업 TIP	Work tip	作業のヒント	工作提示
 paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
 paper.retry	다시하기	Retry	もう一度	重试
 lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop the tutorial and return to stage select?	チュートリアルを中断してステージ選択に戻りますか？	要退出教程并返回关卡选择吗？

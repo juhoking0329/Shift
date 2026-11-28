@@ -38,10 +38,6 @@ namespace Shift
         [SerializeField, Min(1f), Tooltip("작업자가 걸어가는 초당 거리입니다. 1920×1080 기준 픽셀입니다.")]
         private float walkSpeed = 720f;
 
-        [SerializeField, Tooltip("창문 안에서 오른쪽으로 흐르는 구름 그림입니다.")]
-        private RectTransform[] windowClouds;
-        [SerializeField, Min(0f), Tooltip("구름이 창틀 안에서 움직이는 속도입니다. 단위는 초당 UI 픽셀입니다.")]
-        private float cloudSpeed = 12f;
         [SerializeField] private Text rank, tutorialShortcut;
         [SerializeField] private Button tutorial;
         [SerializeField, Tooltip("로딩과 결과 사원증에 적을 이름입니다. 빈칸이면 현지화된 기본 이름을 씁니다.")]
@@ -52,11 +48,10 @@ namespace Shift
         private Vector3 playerScale;
         private Vector3 idleScale, selectedScale;
         private Quaternion playerRotation;
-        private float authoredExtensionWidth;
-        private float? stampFocusX;
+        private float authoredExtensionWidth, authoredPanoramaWidth;
+        private RhythmFactoryStage cameraStage;
+        private bool hamsterPinnedForUnlock;
         private Quaternion leftJawOpen, rightJawOpen;
-        private Vector2[] cloudPositions;
-        private double cloudsStartedAt;
 
         internal string PlayerName(RhythmWords words) =>
             string.IsNullOrWhiteSpace(playerNickname) ? words.Get("factory.player") : playerNickname.Trim();
@@ -76,11 +71,8 @@ namespace Shift
             rightJawOpen = rightJaw.localRotation;
             routeStart = route.anchoredPosition;
             authoredExtensionWidth = backdropExtension.rect.width;
+            authoredPanoramaWidth = panoramaArtwork != null ? panoramaArtwork.rect.width : 0f;
             tutorial.onClick.AddListener(() => openTutorial());
-            cloudPositions = new Vector2[windowClouds.Length];
-            for (int index = 0; index < windowClouds.Length; index++)
-                cloudPositions[index] = windowClouds[index].anchoredPosition;
-            cloudsStartedAt = Time.unscaledTimeAsDouble;
 
             stages = new RhythmFactoryStage[stageCount];
             for (int index = 0; index < stageCount; index++)
@@ -93,7 +85,14 @@ namespace Shift
 
                 RhythmFactoryStage stage = Instantiate(authored[authored.Length - 1], modules);
                 stage.name = $"Stage {index + 1}";
-                stage.Card.anchoredPosition = stages[index - 1].Card.anchoredPosition + Vector2.right * stageSpacing;
+                RectTransform previous = stages[index - 1].Card;
+                if (authoredPanoramaWidth > 0f)
+                {
+                    Vector2 offset = Vector2.right * (stageSpacing / authoredPanoramaWidth);
+                    stage.Card.anchorMin = previous.anchorMin + offset;
+                    stage.Card.anchorMax = previous.anchorMax + offset;
+                }
+                else stage.Card.anchoredPosition = previous.anchoredPosition + Vector2.right * stageSpacing;
                 stages[index] = stage;
             }
 
@@ -129,7 +128,7 @@ namespace Shift
         {
             if (string.IsNullOrEmpty(grade)) yield break;
 
-            stampFocusX = stage.Card.anchoredPosition.x;
+            cameraStage = stage;
             try
             {
                 void ShowGrade()
@@ -147,7 +146,7 @@ namespace Shift
             }
             finally
             {
-                stampFocusX = null;
+                cameraStage = null;
             }
         }
 
@@ -162,19 +161,31 @@ namespace Shift
                     impact?.Invoke();
                 });
             }
-            stampFocusX = null;
         }
 
         internal IEnumerator RevealLockedStages()
         {
-            foreach (RhythmFactoryStage stage in stages)
+            for (int stage = 1; stage <= stages.Length; stage++)
+                yield return RevealStage(stage);
+        }
+
+        internal IEnumerator RevealStage(int stage)
+        {
+            RhythmFactoryStage card = stages[stage - 1];
+            if (!card.Locked) yield break;
+
+            cameraStage = card;
+            hamsterPinnedForUnlock = stampHamster != null;
+            if (hamsterPinnedForUnlock) stampHamster.PinAtHome(true);
+            try
             {
-                if (!stage.Locked) continue;
-                stampFocusX = stage.Card.anchoredPosition.x;
                 yield return new WaitForSecondsRealtime(0.45f);
-                yield return stage.RevealLock();
+                yield return card.RevealLock();
             }
-            stampFocusX = null;
+            finally
+            {
+                cameraStage = null;
+            }
         }
 
         private void Focus(int stage)
@@ -205,7 +216,8 @@ namespace Shift
         internal IEnumerator WalkToStage(int stage)
         {
             Focus(stage);
-            yield return WalkTo(stages[stage - 1].Arrival);
+            RhythmFactoryStage card = stages[stage - 1];
+            yield return WalkTo(CardPosition(card).x);
             FaceLeft(false);
             playerSelection.gameObject.SetActive(true);
         }
@@ -214,15 +226,16 @@ namespace Shift
 
         internal IEnumerator TransferPlayer(bool arriving)
         {
-            Vector2 gripOffset = Vector2.up * gripHeight;
-            Vector2 contact = player.anchoredPosition + gripOffset;
-            Vector2 parked = new Vector2(contact.x, viewport.rect.yMax + gripHeight + 64f);
+            Vector2 restingPosition = player.anchoredPosition;
+            Vector3 gripOffset = Vector3.up * gripHeight;
+            Vector3 contact = route.InverseTransformPoint(player.position) + gripOffset;
+            Vector3 parked = new Vector3(contact.x, viewport.rect.yMax + gripHeight + 64f, contact.z);
             playerSelection.gameObject.SetActive(false);
-            transferArm.anchoredPosition = parked;
+            transferArm.localPosition = parked;
             SetGrip(arriving ? 1f : 0f);
             if (arriving)
             {
-                player.anchoredPosition = parked - gripOffset;
+                player.position = route.TransformPoint(parked - gripOffset);
                 playerVisibility.alpha = 1f;
             }
             transferArm.gameObject.SetActive(true);
@@ -230,24 +243,21 @@ namespace Shift
             yield return AnimateGrip(arriving);
             yield return MoveArm(contact, parked, gripOffset, !arriving);
             transferArm.gameObject.SetActive(false);
-            if (!arriving)
-            {
-                playerVisibility.alpha = 0f;
-                player.anchoredPosition = contact - gripOffset;
-            }
+            if (!arriving) playerVisibility.alpha = 0f;
+            player.anchoredPosition = restingPosition;
             playerSelection.gameObject.SetActive(arriving && selectedPose.activeSelf);
         }
 
-        private IEnumerator MoveArm(Vector2 from, Vector2 to, Vector2 gripOffset, bool carrying)
+        private IEnumerator MoveArm(Vector3 from, Vector3 to, Vector3 gripOffset, bool carrying)
         {
             for (float elapsed = 0f; elapsed < armTravelSeconds; elapsed += Time.unscaledDeltaTime)
             {
-                transferArm.anchoredPosition = Vector2.Lerp(from, to, Mathf.SmoothStep(0f, 1f, elapsed / armTravelSeconds));
-                if (carrying) player.anchoredPosition = transferArm.anchoredPosition - gripOffset;
+                transferArm.localPosition = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, elapsed / armTravelSeconds));
+                if (carrying) player.position = route.TransformPoint(transferArm.localPosition - gripOffset);
                 yield return null;
             }
-            transferArm.anchoredPosition = to;
-            if (carrying) player.anchoredPosition = to - gripOffset;
+            transferArm.localPosition = to;
+            if (carrying) player.position = route.TransformPoint(to - gripOffset);
         }
 
         private IEnumerator AnimateGrip(bool release)
@@ -276,6 +286,12 @@ namespace Shift
             player.localScale = playerScale;
             playerVisibility.alpha = 1f;
             route.anchoredPosition = routeStart;
+            cameraStage = null;
+            if (hamsterPinnedForUnlock)
+            {
+                hamsterPinnedForUnlock = false;
+                stampHamster.PinAtHome(false);
+            }
             transferArm.gameObject.SetActive(false);
             FaceLeft(false);
             Focus(0);
@@ -283,26 +299,25 @@ namespace Shift
 
         internal void Present()
         {
-            double cloudTravel = (Time.unscaledTimeAsDouble - cloudsStartedAt) * cloudSpeed;
-            for (int index = 0; index < windowClouds.Length; index++)
-            {
-                RectTransform strip = windowClouds[index];
-                strip.anchoredPosition = cloudPositions[index] + Vector2.right * (float)(cloudTravel % Mathf.Max(1f, strip.rect.width));
-            }
-
-            RectTransform lastCard = stages[stages.Length - 1].Card;
-            float requiredWidth = lastCard.anchoredPosition.x + lastCard.rect.xMax - route.rect.xMax + 160f;
-            float scrollLimit = Mathf.Max(authoredExtensionWidth, requiredWidth);
-            if (!Mathf.Approximately(backdropExtension.rect.width, scrollLimit))
-                backdropExtension.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, scrollLimit);
+            float scrollLimit = authoredExtensionWidth;
             if (panoramaArtwork != null)
             {
-                float panoramaWidth = route.rect.width + scrollLimit;
+                float panoramaWidth = Mathf.Max(authoredPanoramaWidth, route.rect.width + authoredExtensionWidth);
                 if (!Mathf.Approximately(panoramaArtwork.rect.width, panoramaWidth))
                     panoramaArtwork.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, panoramaWidth);
+                scrollLimit = panoramaWidth - route.rect.width;
+            }
+            else
+            {
+                RhythmFactoryStage last = stages[stages.Length - 1];
+                float requiredWidth = CardPosition(last).x + last.Card.rect.xMax - route.rect.xMax + 160f;
+                scrollLimit = Mathf.Max(authoredExtensionWidth, requiredWidth);
+                if (!Mathf.Approximately(backdropExtension.rect.width, scrollLimit))
+                    backdropExtension.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, scrollLimit);
             }
 
-            float target = routeStart.x - Mathf.Clamp(stampFocusX ?? player.anchoredPosition.x, 0f, scrollLimit);
+            float focus = cameraStage != null ? CardPosition(cameraStage).x : player.anchoredPosition.x;
+            float target = routeStart.x - Mathf.Clamp(focus, 0f, scrollLimit);
 
             Vector2 position = route.anchoredPosition;
             float blend = 1f - Mathf.Exp(-cameraFollow * Time.unscaledDeltaTime);
@@ -310,7 +325,14 @@ namespace Shift
             if (Mathf.Abs(position.x - target) < 0.5f)
                 position.x = target;
             route.anchoredPosition = position;
+            if (hamsterPinnedForUnlock && cameraStage == null && position.x == target)
+            {
+                hamsterPinnedForUnlock = false;
+                stampHamster.PinAtHome(false);
+            }
         }
+
+        private Vector2 CardPosition(RhythmFactoryStage stage) => route.InverseTransformPoint(stage.Card.position);
 
         private void FaceLeft(bool left)
         {
@@ -319,29 +341,28 @@ namespace Shift
             selectedPose.transform.localScale = new Vector3(selectedScale.x * side, selectedScale.y, selectedScale.z);
         }
 
-        private IEnumerator WalkTo(Vector2 target)
+        private IEnumerator WalkTo(float targetX)
         {
             Vector2 start = player.anchoredPosition;
-            float distance = Vector2.Distance(start, target);
-            if (!Mathf.Approximately(target.x, start.x))
-                FaceLeft(target.x < start.x);
+            float distance = Mathf.Abs(targetX - start.x);
+            bool left = targetX < start.x;
+            if (!Mathf.Approximately(distance, 0f)) FaceLeft(left);
             float seconds = distance / walkSpeed;
             float strides = Mathf.Max(1f, Mathf.Round(distance / 110f));
-            float direction = target.x < start.x ? -1f : 1f;
+            float direction = left ? -1f : 1f;
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
                 float progress = elapsed / seconds;
                 float travel = Mathf.SmoothStep(0f, 1f, progress);
                 float phase = progress * strides * 2f * Mathf.PI;
-                float lift = Mathf.Abs(Mathf.Sin(phase));
-                float blend = Mathf.Sin(progress * Mathf.PI);
-                float step = lift * blend;
-                player.anchoredPosition = Vector2.Lerp(start, target, travel) + Vector2.up * (9f * step);
-                player.localRotation = playerRotation * Quaternion.AngleAxis(direction * Mathf.Sin(phase) * blend * 5f, Vector3.forward);
+                float sway = Mathf.Sin(phase) * Mathf.Sin(progress * Mathf.PI);
+                float step = Mathf.Abs(sway);
+                player.anchoredPosition = new Vector2(Mathf.Lerp(start.x, targetX, travel), start.y);
+                player.localRotation = playerRotation * Quaternion.AngleAxis(direction * sway * 5f, Vector3.forward);
                 player.localScale = Vector3.Scale(playerScale, new Vector3(1f - 0.025f * step, 1f + 0.035f * step, 1f));
                 yield return null;
             }
-            player.anchoredPosition = target;
+            player.anchoredPosition = new Vector2(targetX, start.y);
             player.localRotation = playerRotation;
             player.localScale = playerScale;
         }

@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Shift
@@ -27,23 +29,27 @@ namespace Shift
         private CurtainStyle curtainStyle;
         [SerializeField] private RectTransform curtainRoot, paperLeft, paperRight;
         [SerializeField] private Image pixelCurtain, simpleCurtain;
-        [SerializeField, Tooltip("튜토리얼을 중단하기 전에 표시하는 확인창입니다.")]
-        private GameObject tutorialExitDialog;
-        [SerializeField, Tooltip("중단 확인 문구와 예, 아니요 버튼에 표시하는 글자입니다.")]
-        private Text tutorialExitQuestion, tutorialExitYesLabel, tutorialExitNoLabel;
-        [SerializeField, Tooltip("튜토리얼 중단을 확정하거나 취소하는 버튼입니다.")]
-        private Button tutorialExitYes, tutorialExitNo;
+        [Header("행동 확인창")]
+        [SerializeField, FormerlySerializedAs("tutorialExitDialog"), Tooltip("화면 이동이나 근무 재시작을 확인하는 공통 창입니다.")]
+        private GameObject confirmationDialog;
+        [SerializeField, FormerlySerializedAs("tutorialExitQuestion")] private Text confirmationQuestion;
+        [SerializeField, FormerlySerializedAs("tutorialExitYesLabel")] private Text confirmationYesLabel;
+        [SerializeField, FormerlySerializedAs("tutorialExitNoLabel")] private Text confirmationNoLabel;
+        [SerializeField, FormerlySerializedAs("tutorialExitYes")] private Button confirmationYes;
+        [SerializeField, FormerlySerializedAs("tutorialExitNo")] private Button confirmationNo;
 
         private Material pixelMaterial;
+        private Action confirmAction, cancelAction;
 
         internal RhythmWords Words { get; private set; }
         internal EventSystem Events => eventSystem;
+        internal bool IsConfirmationOpen => confirmationDialog.activeSelf;
 
-        internal void Bind(System.Action confirmTutorialExit, System.Action cancelTutorialExit)
+        internal void Bind()
         {
             Words = new RhythmWords(translations);
-            tutorialExitYes.onClick.AddListener(() => confirmTutorialExit());
-            tutorialExitNo.onClick.AddListener(() => cancelTutorialExit());
+            confirmationYes.onClick.AddListener(Confirm);
+            confirmationNo.onClick.AddListener(CancelConfirmation);
             if (pixelCurtain.material.HasProperty("_Coverage"))
             {
                 pixelMaterial = new Material(pixelCurtain.material);
@@ -51,18 +57,33 @@ namespace Shift
             }
         }
 
-        internal void ShowTutorialExit(bool visible, bool returnsToSettings = false)
+        internal void ShowConfirmation(string questionKey, Action confirm, Action cancel = null,
+            string yesKey = "dialog.confirm", string noKey = "dialog.cancel")
         {
-            if (visible)
-            {
-                Font font = LanguageFont(Words.Language);
-                if (font != null)
-                    tutorialExitQuestion.font = tutorialExitYesLabel.font = tutorialExitNoLabel.font = font;
-                tutorialExitQuestion.text = Words.Get(returnsToSettings ? "lesson.exit.question.settings" : "lesson.exit.question");
-                tutorialExitYesLabel.text = Words.Get("lesson.exit.yes");
-                tutorialExitNoLabel.text = Words.Get("lesson.exit.no");
-            }
-            Set(tutorialExitDialog, visible);
+            confirmAction = confirm;
+            cancelAction = cancel;
+            Font font = LanguageFont(Words.Language);
+            if (font != null)
+                confirmationQuestion.font = confirmationYesLabel.font = confirmationNoLabel.font = font;
+            confirmationQuestion.text = Words.Get(questionKey);
+            confirmationYesLabel.text = Words.Get(yesKey);
+            confirmationNoLabel.text = Words.Get(noKey);
+            Set(confirmationDialog, true);
+        }
+
+        internal void Confirm() => ResolveConfirmation(confirmAction);
+        internal void CancelConfirmation() => ResolveConfirmation(cancelAction);
+
+        private void ResolveConfirmation(Action action)
+        {
+            CloseConfirmation();
+            action?.Invoke();
+        }
+
+        private void CloseConfirmation()
+        {
+            confirmAction = cancelAction = null;
+            Set(confirmationDialog, false);
         }
 
         internal Font ApplyLanguage(RhythmLanguage language, RhythmScenes scenes)
@@ -122,9 +143,16 @@ namespace Shift
             Set(curtainRoot.gameObject, true);
         }
 
+        internal void HideTransientUi()
+        {
+            CloseConfirmation();
+            if (curtainRoot != null)
+                Set(curtainRoot.gameObject, false);
+        }
+
         private static void Set(GameObject target, bool visible)
         {
-            if (target.activeSelf != visible)
+            if (target != null && target.activeSelf != visible)
                 target.SetActive(visible);
         }
 
