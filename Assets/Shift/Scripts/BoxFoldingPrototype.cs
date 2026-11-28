@@ -309,6 +309,7 @@ namespace Shift
                     }
                     else OpenStages();
                     break;
+#if UNITY_EDITOR
                 case RhythmScreen.StageResults:
                     if (sampleRate > 0)
                     {
@@ -318,6 +319,7 @@ namespace Shift
                     }
                     else OpenStages();
                     break;
+#endif
                 default:
                     SetMode(FoldingMode.Opening);
                     break;
@@ -369,12 +371,14 @@ namespace Shift
                     menu.Confirm();
                 return;
             }
+#if UNITY_EDITOR
             if (!IsTutorial && keyboard != null && keyboard.rKey.wasPressedThisFrame
                 && mode is (FoldingMode.StageLoading or FoldingMode.Playing or FoldingMode.Paused or FoldingMode.Resuming))
             {
                 PreviewStageResults();
                 return;
             }
+#endif
             if ((mode == FoldingMode.StageLoading || (mode == FoldingMode.Results && !IsTutorial))
                 && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
@@ -470,9 +474,11 @@ namespace Shift
                 case FoldingMode.StageSelect:
                     if (escape || back) transition = StartCoroutine(LeaveFactory());
                     else if (move != 0) MoveStageFocus(move);
+#if UNITY_EDITOR
                     else if (keyboard.cKey.wasPressedThisFrame) UnlockStagesForTesting();
                     else if (keyboard.iKey.wasPressedThisFrame) ResetStageDataForTesting();
                     else if (keyboard.pKey.wasPressedThisFrame) PerfectStagesForTesting();
+#endif
                     else if (keyboard.tKey.wasPressedThisFrame) OpenTutorial();
                     else if (space && IsStageUnlocked(selectedStage)) QueueRound(selectedStage);
                     break;
@@ -645,6 +651,7 @@ namespace Shift
             }
         }
 
+#if UNITY_EDITOR
         private void UnlockStagesForTesting()
         {
             if (IsStageUnlocked(StageCount)) return;
@@ -678,6 +685,7 @@ namespace Shift
             factory.ResetPlayer();
             factory.ShowProgress(IsStageUnlocked);
         }
+#endif
 
         private void SelectStage(int stage, bool enterOnArrival = false)
         {
@@ -1416,6 +1424,7 @@ namespace Shift
             transition = StartCoroutine(PresentStageResults());
         }
 
+#if UNITY_EDITOR
         private void PreviewStageResults()
         {
             if (transition != null) StopCoroutine(transition);
@@ -1424,6 +1433,7 @@ namespace Shift
             menu.SetCurtain(0f, options.ReduceFlash);
             transition = StartCoroutine(PresentStageResults());
         }
+#endif
 
         private IEnumerator PresentStageResults()
         {

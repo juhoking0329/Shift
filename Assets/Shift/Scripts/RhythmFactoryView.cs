@@ -150,6 +150,7 @@ namespace Shift
             }
         }
 
+#if UNITY_EDITOR
         internal IEnumerator StampPerfectStages(Action impact)
         {
             for (int index = 0; index < stages.Length; index++)
@@ -168,6 +169,7 @@ namespace Shift
             for (int stage = 1; stage <= stages.Length; stage++)
                 yield return RevealStage(stage);
         }
+#endif
 
         internal IEnumerator RevealStage(int stage)
         {

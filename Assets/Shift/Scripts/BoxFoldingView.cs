@@ -52,7 +52,6 @@ namespace Shift
         [SerializeField, Min(0f), Tooltip("상자 하나가 끝났을 때 판정 표정을 보여 주는 시간입니다. 단위는 초입니다.")]
         private float foremanReactionSeconds = 0.5f;
         private Texture foremanIdle;
-        private Rect foremanIdleUv;
         private Quaternion bubbleRotation;
         private BoxFoldingRun foremanRun;
         private int previousForemanResult;
@@ -97,7 +96,6 @@ namespace Shift
 
             bubbleRotation = foremanBubble.transform.localRotation;
             foremanIdle = foremanArt.texture;
-            foremanIdleUv = foremanArt.uvRect;
             liveSkip.onClick.AddListener(() => skipTutorial());
             blackoutShade = blackout.GetComponent<Image>();
             if (blackoutShade != null)
@@ -201,10 +199,7 @@ namespace Shift
                 } ?? foremanIdle
                 : foremanIdle;
             if (foremanArt.texture != expression)
-            {
                 foremanArt.texture = expression;
-                foremanArt.uvRect = foremanArt.texture == foremanIdle ? foremanIdleUv : new Rect(0f, 0f, 1f, 1f);
-            }
 
             float age = Mathf.Max(0f, (float)(time - foremanSpokeAt));
             bool reacting = warning || cue.HasValue || (!preview && beat >= 0 && completed > 0);

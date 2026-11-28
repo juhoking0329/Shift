@@ -14745,8 +14745,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2190000131}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.796, y: 0.779}
-  m_AnchorMax: {x: 0.903, y: 1}
+  m_AnchorMin: {x: 0.7659878, y: 0.7715}
+  m_AnchorMax: {x: 0.9043049, y: 0.9997972}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -14779,7 +14779,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Texture: {fileID: 2800000, guid: 8ea372e5a42e4bb19184b96589a5f4a0, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0.1796875, y: 0.0859375, width: 0.640625, height: 0.828125}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0.0859375, width: 0.828125, height: 0.85546875}
   outline: []
   feather: 0
 --- !u!1 &2166000026
