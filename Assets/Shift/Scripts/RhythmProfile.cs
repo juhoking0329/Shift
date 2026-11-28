@@ -219,20 +219,20 @@ namespace Shift
         public static string ClearGrade(int stage)
         {
             if (!Cleared(stage)) return null;
+            if (Perfect(stage)) return "A+";
             float best = Best(stage);
-            return best >= 0f ? GradeForPercent(best) : "A+";
+            string recovered = best >= 100f ? "A" : best >= 90f ? "B+" : "B";
+            string saved = PlayerPrefs.GetString(GradeKey(stage), "");
+            return GradeRank(saved) > GradeRank(recovered) ? saved : recovered;
         }
 
-        internal static string GradeFor(BoxFoldingRun run) => GradeForPercent(run.DeliveryPercent);
-
-        private static string GradeForPercent(float percent) => percent switch
+        internal static string GradeFor(BoxFoldingRun run)
         {
-            >= 80f => "A+",
-            >= 60f => "A",
-            >= 40f => "B+",
-            >= 20f => "B",
-            _ => "C"
-        };
+            if (run.PerfectRun) return "A+";
+            if (run.Delivered == run.TotalBoxes) return "A";
+            if ((long)run.Delivered * 10 >= (long)run.TotalBoxes * 9) return "B+";
+            return run.Cleared ? "B" : "C";
+        }
 
         private static int GradeRank(string grade) => grade switch
         {
@@ -252,6 +252,7 @@ namespace Shift
             if (result.Cleared)
             {
                 PlayerPrefs.SetInt(ClearKey(stage), 1);
+                PlayerPrefs.SetString(GradeKey(stage), improved ? earned : previous);
                 if (stage < stageCount && !IsStageUnlocked(stage + 1))
                     PlayerPrefs.SetInt(PendingUnlockStageKey, stage + 1);
             }
@@ -267,6 +268,7 @@ namespace Shift
             PlayerPrefs.SetInt(PerfectKey(stage), 1);
             PlayerPrefs.SetInt(ClearKey(stage), 1);
             PlayerPrefs.SetFloat(BestKey(stage), 100f);
+            PlayerPrefs.SetString(GradeKey(stage), "A+");
             PlayerPrefs.Save();
         }
 
@@ -283,10 +285,9 @@ namespace Shift
             }
             PlayerPrefs.Save();
         }
-
-        private static string GradeKey(int stage) => $"Shift.Progress.ClearGrade.{stage}";
 #endif
 
+        private static string GradeKey(int stage) => $"Shift.Progress.ClearGrade.{stage}";
         private static string PerfectKey(int stage) => $"Shift.Prototype.Perfect.{stage}";
         private static string ClearKey(int stage) => $"Shift.Progress.Cleared.{stage}";
         private static string BestKey(int stage) => $"Shift.Progress.Best.{stage}";

@@ -181,10 +181,10 @@ receipt.good	GOOD / NOT BAD  ·  {0}개	GOOD / NOT BAD  ·  {0}	GOOD / NOT BAD  
 receipt.miss	MISS  ·  {0}개	MISS  ·  {0}	MISS  ·  {0}箱	MISS  ·  {0}箱
 receipt.total	총점	Grade	総合評価	总评
 receipt.evaluation	직원 평가	Staff feedback	スタッフのコメント	员工评价
-receipt.comment.A+	김: 오늘 납품 목표를 달성했어요!\n나: 다음 근무도 이 박자로 가요.	Kim: We met today’s delivery target!\nNa: Keep that rhythm for the next shift.	キム：今日の納品目標を達成したね！\nナ：次のシフトもこのリズムでいこう。	金：今天的交货目标达成了！\n罗：下个班次也保持这个节奏。
-receipt.comment.A	김: 상자를 대부분 납품했네요.\n나: 접는 박자를 맞춰서 목표를 채워 봐요.	Kim: Most boxes made it out.\nNa: Time each fold to reach the target.	キム：ほとんどの箱を納品できたね。\nナ：折るタイミングを合わせて目標を達成しよう。	金：大部分箱子都交出去了。\n罗：踩准折箱的拍子，争取达到目标。
-receipt.comment.B+	김: 상자를 절반쯤 납품했어요.\n나: 찍고 쳐내는 박자를 더 맞춰 봐요.	Kim: About half the boxes made it out.\nNa: Work on the stamp and swipe beats.	キム：半分ほどの箱を納品できたね。\nナ：印を押してはじくタイミングを練習しよう。	金：交出了大约一半的箱子。\n罗：再练练盖印和拍出的节奏。
-receipt.comment.B	김: 납품률을 더 올려 봐요.\n나: 하나, 둘에 맞춰 날개를 접어 봐요.	Kim: Let’s get more boxes out.\nNa: Try folding on one and two.	キム：もう少し納品数を伸ばそう。\nナ：1、2拍目に合わせてフラップを折ろう。	金：争取多交出一些箱子。\n罗：试着在第 1、2 拍折好箱盖。
+receipt.comment.A+	김: 전부 완벽하게 포장했어요!\n나: 이 박자 그대로 갑시다.	Kim: Every box was perfect!\nNa: Keep that rhythm going.	キム：全部きれいに梱包できたね！\nナ：そのリズムでいこう。	金：每个箱子都封得很完美！\n罗：就保持这个节奏。
+receipt.comment.A	김: 상자를 전부 납품했네요.\n나: 다음엔 접는 박자도 맞춰 봐요.	Kim: Every box made it.\nNa: Try hitting each fold right on the beat next time.	キム：全箱を納品できたね。\nナ：次は折るタイミングも合わせてみよう。	金：每个箱子都交出去了。\n罗：下次试试踩准折箱的拍子。
+receipt.comment.B+	김: 대부분 제시간에 나갔어요.\n나: 포장 마무리만 더 다듬어 봐요.	Kim: Most boxes went out on time.\nNa: Work on that last sealing step.	キム：ほとんど時間どおりに出せたね。\nナ：最後のテープ留めをもう少し練習しよう。	金：大部分箱子都按时交出去了。\n罗：再练一下最后的封箱步骤。
+receipt.comment.B	김: 오늘 목표는 채웠어요.\n나: 다음 근무도 박자부터 잡아 봐요.	Kim: We met today's target.\nNa: Find the beat first on the next shift.	キム：今日の目標は達成したよ。\nナ：次のシフトもまず拍をつかもう。	金：今天的目标达成了。\n罗：下个班次也先找准拍子。
 receipt.comment.C	김: 납품률 80%가 목표예요.\n나: 접고, 찍고, 쳐내는 박자를 다시 맞춰 봐요.	Kim: Aim to deliver 80% of the boxes.\nNa: Listen for the fold, stamp, and swipe beats.	キム：納品率80%を目指そう。\nナ：折る、印を押す、はじく。それぞれの拍をもう一度よく聞こう。	金：目标是交出八成的箱子。\n罗：再听听折箱、盖印和拍出的节拍。
 receipt.retry	테이프 클릭 · 재도전	Click the tape to retry	テープをクリックして再挑戦	点击胶带重试
 paper.hand.left	왼손	Left hand	左手	左手
