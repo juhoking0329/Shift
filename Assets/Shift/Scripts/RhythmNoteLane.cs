@@ -21,6 +21,10 @@ namespace Shift
         private RectTransform[] measureMarkers;
         [SerializeField, Min(1f), Tooltip("노트가 1초에 이동하는 UI 좌표 거리입니다.")]
         private float speed = 164f;
+        [SerializeField, Min(0.1f), Tooltip("채보의 '빠르게' 구간에서 노트 이동 속도에 곱하는 배율입니다. 2를 넣으면 노트 사이 거리가 기본 구간과 같아집니다.")]
+        private float fastSpeedScale = 2f;
+        [SerializeField, Min(0.1f), Tooltip("채보의 '느리게' 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
+        private float slowSpeedScale = 0.5f;
         [SerializeField, Range(0.1f, 1f), Tooltip("기존 크기 대비 노트 아이콘의 배율입니다.")]
         private float iconScale = 0.75f;
         [SerializeField, Tooltip("L, R, 누르기, 떼기 그림의 왼쪽 투명 여백 비율입니다.")]
@@ -36,6 +40,14 @@ namespace Shift
         [SerializeField, Range(0f, 1f), Tooltip("실패한 노트에 섞는 검은색의 비율입니다.")]
         private float missDarkness = 0.25f;
 
+        // 구간 속도가 바뀌는 시각과 그 시각까지 누적된 이동량(기본 속도 기준 초)입니다.
+        private BoxFoldingRun scrollRun;
+        private double[] scrollTimes = System.Array.Empty<double>();
+        private double[] scrollOffsets = System.Array.Empty<double>();
+        private float[] scrollScales = System.Array.Empty<float>();
+
+        private void OnValidate() => scrollRun = null;
+
         internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead)
         {
             double playhead = preview ? run.TimeAt(0) - 0.65 : judgementTime;
@@ -43,14 +55,18 @@ namespace Shift
             float judgementX = track.InverseTransformPoint(lineEdge).x;
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
-            playhead -= resumeLead * ((rightEdge - judgementX + 12f) / speed);
+            PrepareScroll(run);
+            double scroll = ScrollAt(playhead) - resumeLead * ((rightEdge - judgementX + 12f) / speed);
+            if (resumeLead > 0f)
+                playhead = TimeAtScroll(scroll);
             int first = Mathf.Max(0, run.NearestBeat(playhead) - BoxFoldingRun.BeatsPerBox);
-            PresentMeasureMarkers(run, playhead, first / BoxFoldingRun.BeatsPerBox, judgementX, leftEdge, rightEdge);
+            PresentMeasureMarkers(run, scroll, first / BoxFoldingRun.BeatsPerBox, judgementX, leftEdge, rightEdge);
             int visible = 0;
 
             for (int index = first; index < run.TotalBeats && visible < notes.Length; index++)
             {
-                float leadingX = judgementX + (float)(run.TimeAt(index) - playhead) * speed;
+                double noteScroll = ScrollAt(run.TimeAt(index));
+                float leadingX = judgementX + (float)(noteScroll - scroll) * speed;
                 if (leadingX > rightEdge)
                     break;
 
@@ -96,7 +112,7 @@ namespace Shift
                 if (beat.Action == FoldingAction.StampPress)
                 {
                     // 띠의 끝이 Space를 떼는 위치에 닿도록 입력 사이의 실제 간격을 유지합니다.
-                    float holdWidth = (float)run.BeatLengthAt(index) * speed;
+                    float holdWidth = (float)(ScrollAt(run.NextNoteTime(index)) - noteScroll) * speed;
                     if (leadingX + holdWidth >= leftEdge && visible + (showIcon ? 1 : 0) < notes.Length)
                         Draw(notes[visible++], stampNote, HoldPaper, leadingX + holdWidth * 0.5f, holdWidth, 12f * iconScale, tint);
                 }
@@ -108,13 +124,59 @@ namespace Shift
                 notes[index].enabled = false;
         }
 
-        private void PresentMeasureMarkers(BoxFoldingRun run, double playhead, int firstBox, float lineX, float left, float right)
+        // 박스의 첫 노트가 기준선에 닿는 순간부터 그 박스의 구간 속도를 적용합니다.
+        private void PrepareScroll(BoxFoldingRun run)
+        {
+            if (scrollRun == run) return;
+            scrollRun = run;
+            var times = new System.Collections.Generic.List<double>();
+            var offsets = new System.Collections.Generic.List<double>();
+            var scales = new System.Collections.Generic.List<float>();
+            if (run.UsesSongChart)
+            {
+                int baseTempo = Mathf.Max(1, run.TempoAt(0));
+                float scale = 1f;
+                double changedAt = 0d, offset = 0d;
+                for (int box = 0; box < run.TotalBoxes; box++)
+                {
+                    float ratio = (float)run.TempoAt(box) / baseTempo;
+                    float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? slowSpeedScale : 1f;
+                    if (Mathf.Approximately(next, scale)) continue;
+                    double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
+                    offset += (time - changedAt) * scale;
+                    changedAt = time;
+                    scale = next;
+                    times.Add(time);
+                    offsets.Add(offset);
+                    scales.Add(scale);
+                }
+            }
+            scrollTimes = times.ToArray();
+            scrollOffsets = offsets.ToArray();
+            scrollScales = scales.ToArray();
+        }
+
+        private double ScrollAt(double time)
+        {
+            int index = scrollTimes.Length - 1;
+            while (index >= 0 && time < scrollTimes[index]) index--;
+            return index < 0 ? time : scrollOffsets[index] + (time - scrollTimes[index]) * scrollScales[index];
+        }
+
+        private double TimeAtScroll(double scroll)
+        {
+            int index = scrollOffsets.Length - 1;
+            while (index >= 0 && scroll < scrollOffsets[index]) index--;
+            return index < 0 ? scroll : scrollTimes[index] + (scroll - scrollOffsets[index]) / scrollScales[index];
+        }
+
+        private void PresentMeasureMarkers(BoxFoldingRun run, double scroll, int firstBox, float lineX, float left, float right)
         {
             if (measureMarkers == null) return;
             int visible = 0;
             for (int box = firstBox; box < run.TotalBoxes && visible < measureMarkers.Length; box++)
             {
-                float x = lineX + (float)(run.TimeAt(box * BoxFoldingRun.BeatsPerBox) - playhead) * speed;
+                float x = lineX + (float)(ScrollAt(run.TimeAt(box * BoxFoldingRun.BeatsPerBox)) - scroll) * speed;
                 if (x > right) break;
                 if (x < left) continue;
                 RectTransform marker = measureMarkers[visible++];
