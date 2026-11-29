@@ -1,10 +1,78 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Shift
 {
+    internal sealed class CutterBladeHover
+    {
+        private readonly RectTransform blade;
+        private readonly Vector2 retracted, extended;
+        private readonly Action playExtend;
+        private const float TravelSeconds = .18f;
+        private float progress;
+        private bool hovered, locked;
+
+        internal CutterBladeHover(Button button, RectTransform blade, Vector2 extended, float travel,
+            Action playExtend, Action playRetract)
+        {
+            this.blade = blade;
+            this.extended = extended;
+            this.playExtend = playExtend;
+            retracted = extended - Vector2.right * travel;
+            EventTrigger trigger = button.GetComponent<EventTrigger>() ?? button.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ =>
+            {
+                if (locked || hovered || !button.IsInteractable()) return;
+                hovered = true;
+                playExtend?.Invoke();
+            });
+            trigger.triggers.Add(enter);
+            var leave = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            leave.callback.AddListener(_ =>
+            {
+                if (locked || !hovered) return;
+                hovered = false;
+                playRetract?.Invoke();
+            });
+            trigger.triggers.Add(leave);
+        }
+
+        internal void Reset()
+        {
+            hovered = locked = false;
+            progress = 0f;
+            blade.anchoredPosition = retracted;
+        }
+
+        internal void Present()
+        {
+            if (locked) return;
+            SetProgress(Mathf.MoveTowards(progress, hovered ? 1f : 0f, Time.unscaledDeltaTime / TravelSeconds));
+        }
+
+        internal void Lock() => locked = true;
+
+        internal IEnumerator ExtendForCut()
+        {
+            Lock();
+            if (progress >= 1f) yield break;
+            if (!hovered) playExtend?.Invoke();
+            float start = progress;
+            yield return RhythmStageBoxView.Animate(TravelSeconds * (1f - start),
+                amount => SetProgress(Mathf.Lerp(start, 1f, amount)));
+        }
+
+        private void SetProgress(float amount)
+        {
+            progress = amount;
+            blade.anchoredPosition = Vector2.Lerp(retracted, extended, Mathf.SmoothStep(0f, 1f, progress));
+        }
+    }
+
     internal enum StageDifficulty
     {
         [InspectorName("쉬움")] Easy,
@@ -77,6 +145,10 @@ namespace Shift
         private RectTransform bladeContact;
         [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
         private Button startButton;
+        [SerializeField, Tooltip("마우스를 올리면 앞으로 나오는 빨간 커터칼의 칼날입니다.")]
+        private RectTransform loadingBlade;
+        [SerializeField, Tooltip("직전 근무 등급 도장을 표시하는 준비 화면의 이미지입니다.")]
+        private Image loadingStampImage;
         [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
         private RectTransform cutStart, cutEnd;
         [SerializeField, Min(0.01f), Tooltip("커터칼이 테이프의 위에서 아래까지 내려가는 시간입니다. 단위는 초입니다.")]
@@ -122,10 +194,12 @@ namespace Shift
         private Vector3 cutLineScale, cutterScale, stampScale, waybillScale, badgeScale;
         private Quaternion receiptRotation;
         private bool startRequested;
+        private bool hasLoadingStamp, printRetrySticker;
+        private CutterBladeHover bladeHover;
         private bool HasCoverSheet => animatedCover != null && coverFrames.IsAvailable;
         private int ShutFrame => Mathf.Clamp(shutFrame, 0, coverFrames.LastFrame);
 
-        internal void Bind(Action replay = null)
+        internal void Bind(Action replay = null, Action cutterExtend = null, Action cutterRetract = null)
         {
             if (entryPreview != null)
                 entryPreview.SetActive(false);
@@ -135,7 +209,12 @@ namespace Shift
                 cutterScale = cutter.localScale;
                 cutLineScale = cutLine.localScale;
                 if (startButton != null)
+                {
                     startButton.onClick.AddListener(RequestStart);
+                    if (loadingBlade != null)
+                        bladeHover = new CutterBladeHover(startButton, loadingBlade, loadingBlade.anchoredPosition,
+                            82f, cutterExtend, cutterRetract);
+                }
             }
             if (loadingWaybill != null)
             {
@@ -154,7 +233,7 @@ namespace Shift
             if (replay != null)
             {
                 retry.onClick.AddListener(() => replay());
-                resultsSequence?.Bind(replay);
+                resultsSequence?.Bind(replay, cutterExtend, cutterRetract);
             }
         }
 
@@ -181,7 +260,7 @@ namespace Shift
         }
 
         internal void Prepare(RhythmWords words, int stage, string songName, StageDifficulty level,
-            string playerName, string stageTip)
+            string playerName, string stageTip, string lastGrade = null)
         {
             ResetCover(true);
             foreach (GameObject artwork in loadingArtwork)
@@ -197,6 +276,17 @@ namespace Shift
                 loadingWaybill.gameObject.SetActive(false);
                 loadingBadge.gameObject.SetActive(false);
                 HideCutter();
+                bladeHover?.Reset();
+                hasLoadingStamp = !string.IsNullOrEmpty(lastGrade);
+                if (hasLoadingStamp && loadingStampImage != null)
+                {
+                    Sprite artwork = GradeSprite(words, lastGrade);
+                    loadingStampImage.sprite = artwork;
+                    loadingStampImage.enabled = artwork != null;
+                    stampGrade.gameObject.SetActive(artwork == null);
+                    stampCaption.gameObject.SetActive(artwork == null);
+                    SetGradeText(words, lastGrade);
+                }
             }
             if (receipt != null)
             {
@@ -298,7 +388,7 @@ namespace Shift
             {
                 if (resultsSequence != null && index == 3)
                     yield break;
-                if (index == 3)
+                if (index == 3 && (loadingWaybill == null || hasLoadingStamp))
                     badgeSlot.SetActive(true);
                 yield return Animate(writeSeconds, notes[index].Present);
             }
@@ -331,6 +421,7 @@ namespace Shift
             }
             foreach (Note note in notes)
                 note.Present(1f);
+            if (hasLoadingStamp) badgeSlot.SetActive(true);
             HideCutter();
         }
 
@@ -344,12 +435,17 @@ namespace Shift
         {
             startButton.gameObject.SetActive(true);
             while (!startRequested)
+            {
+                bladeHover?.Present();
                 yield return null;
+            }
+            bladeHover?.Lock();
             startButton.gameObject.SetActive(false);
         }
 
-        internal IEnumerator CutTape(bool approachTape = true)
+        internal IEnumerator CutTape(bool approachTape = true, Action cutStarted = null)
         {
+            if (bladeHover != null) yield return bladeHover.ExtendForCut();
             if (approachTape)
             {
                 Vector3 start = bladeContact.position;
@@ -365,6 +461,7 @@ namespace Shift
             cutLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             PresentCut(0f);
             cutLine.gameObject.SetActive(true);
+            cutStarted?.Invoke();
             yield return Animate(cutSeconds, PresentCut);
             cutter.gameObject.SetActive(false);
         }
@@ -373,6 +470,7 @@ namespace Shift
         {
             foreach (GameObject artwork in loadingArtwork)
                 artwork.SetActive(false);
+            if (loadingBadge != null) loadingBadge.gameObject.SetActive(false);
             foreach (Note note in notes)
                 note.Present(0f);
             badgeSlot.SetActive(false);
@@ -403,23 +501,37 @@ namespace Shift
             totalLabel.text = words.Get("receipt.total");
             evaluationLabel.text = words.Get("receipt.evaluation");
             grade.text = evaluation.text = string.Empty;
-            stampGrade.text = earned;
-            stampCaption.text = words.Get(earned == "A+" || earned == "A" ? "paper.stamp.honors" : "paper.stamp.checked");
-            if (stampArtwork != null)
-                stampArtwork.SetArtwork(words.Language == RhythmLanguage.Korean
-                    ? Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork
-                    : null);
+            SetGradeText(words, earned);
+            stampArtwork?.SetArtwork(GradeSprite(words, earned));
             retryHint.text = words.Get("paper.retry");
         }
 
-        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
+        private void SetGradeText(RhythmWords words, string earned)
+        {
+            stampGrade.text = earned;
+            stampCaption.text = words.Get(earned switch
+            {
+                "Perfect" or "A+" or "A" => "paper.stamp.honors",
+                "F" => "result.fail",
+                _ => "paper.stamp.checked"
+            });
+        }
+
+        private Sprite GradeSprite(RhythmWords words, string earned) => words.Language == RhythmLanguage.Korean
+            ? Array.Find(gradeArtwork, entry => entry?.grade == earned)?.artwork : null;
+
+        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null,
+            Action printStarted = null, Action printFinished = null)
         {
             string earned = RhythmProgress.GradeFor(run);
+            printRetrySticker = earned is "F" or "C";
             PrepareReceipt(words, earned);
             string delivered = run.Delivered.ToString("00");
             string perfectDeliveries = run.PerfectDeliveries.ToString("00");
             string rejected = run.Rejected.ToString("00");
-            string comment = words.Get($"receipt.comment.{earned}");
+            string group = earned is "B" or "B+" ? "B" : earned is "A" or "A+" ? "A" : earned;
+            string comment = group == "Perfect" ? words.Get("result.perfect") :
+                words.Get($"receipt.evaluation.{group}.{UnityEngine.Random.Range(1, 9)}");
             if (resultsSequence != null)
             {
                 good.text = words.Get("paper.receipt.count", delivered);
@@ -427,7 +539,8 @@ namespace Shift
                 miss.text = words.Get("paper.receipt.count", rejected);
                 grade.text = earned;
                 evaluation.text = comment;
-                yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds);
+                yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds, printStarted);
+                printFinished?.Invoke();
                 yield return resultsSequence.SettleReceipt(receipt, receiptRest);
             }
             else
@@ -435,8 +548,10 @@ namespace Shift
                 Vector2 start = receiptRest + Vector2.up * receiptTravel;
                 receipt.anchoredPosition = start;
                 receipt.gameObject.SetActive(true);
+                printStarted?.Invoke();
                 yield return Animate(receiptSeconds, progress =>
                     receipt.anchoredPosition = Vector2.Lerp(start, receiptRest, Mathf.SmoothStep(0f, 1f, progress)));
+                printFinished?.Invoke();
                 yield return TypeReceiptValue(good, delivered, words);
                 yield return TypeReceiptValue(perfect, perfectDeliveries, words);
                 yield return TypeReceiptValue(miss, rejected, words);
@@ -469,12 +584,13 @@ namespace Shift
             retryHint.gameObject.SetActive(true);
         }
 
-        internal IEnumerator PlayResultRetry()
+        internal IEnumerator PlayResultRetry(Action cutStarted = null)
         {
             if (resultsSequence != null)
             {
-                yield return resultsSequence.PrintRetrySticker();
-                yield return resultsSequence.CutForRetry(receipt);
+                resultsSequence.LockRetryControls();
+                if (printRetrySticker) yield return resultsSequence.PrintRetrySticker();
+                yield return resultsSequence.CutForRetry(receipt, cutStarted);
             }
         }
 

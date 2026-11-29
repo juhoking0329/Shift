@@ -60,12 +60,12 @@ namespace Shift
         internal void Present(BoxFoldingRun run, int index, double time, bool visible, float arrival, float departure,
             float swipeContact, float stampSeconds, float stampContact)
         {
-            if (parcel.gameObject.activeSelf != visible) parcel.gameObject.SetActive(visible);
             if (!visible)
             {
-                ShowIdleArms(true, true);
+                HideParcel();
                 return;
             }
+            if (!parcel.gameObject.activeSelf) parcel.gameObject.SetActive(true);
 
             BoxPattern pattern = run.PatternAt(index);
             FoldingBeat left = run.LeftFoldAt(index);
@@ -150,6 +150,12 @@ namespace Shift
             leftPawArt.Show(leftPaw, leftPawFrame);
             rightPawArt.Show(rightPaw, rightPawFrame, mirrored: true);
             ShowIdleArms(leftPawFrame < 0, rightPawFrame < 0);
+        }
+
+        internal void HideParcel()
+        {
+            if (parcel.gameObject.activeSelf) parcel.gameObject.SetActive(false);
+            ShowIdleArms(true, true);
         }
 
         private void ShowContents(int index, bool dispatched, float leftFoldProgress, float rightFoldProgress)

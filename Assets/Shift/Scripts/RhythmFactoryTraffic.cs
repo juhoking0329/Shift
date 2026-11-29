@@ -18,6 +18,7 @@ namespace Shift
             public float framesPerSecond;
             [Tooltip("오브젝트마다 다른 출발 위치를 정합니다.")]
             public float phase;
+            public bool frontLane, rearOnly;
         }
 
         [SerializeField, Tooltip("아래로 갈수록 앞에 표시되는 세 이동선의 작업자입니다.")]
@@ -46,6 +47,16 @@ namespace Shift
             {
                 int other = UnityEngine.Random.Range(0, index + 1);
                 (appearanceOrder[index], appearanceOrder[other]) = (appearanceOrder[other], appearanceOrder[index]);
+            }
+            for (int index = 0; index < workers.Length; index++)
+            {
+                if (!workers[index].frontLane || !workers[appearanceOrder[index]].rearOnly) continue;
+                for (int rear = 0; rear < workers.Length; rear++)
+                {
+                    if (workers[rear].frontLane || workers[appearanceOrder[rear]].rearOnly) continue;
+                    (appearanceOrder[index], appearanceOrder[rear]) = (appearanceOrder[rear], appearanceOrder[index]);
+                    break;
+                }
             }
         }
 

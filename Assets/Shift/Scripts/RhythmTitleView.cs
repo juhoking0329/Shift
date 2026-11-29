@@ -136,10 +136,20 @@ namespace Shift
             layout.localScale = layoutScale * Mathf.Lerp(1f, 0.78f, settings);
 
             bool revealing = mode == FoldingMode.Title && animateMenu;
+            PresentTitleFraming(revealing ? Mathf.SmoothStep(0f, 1f, elapsed / 0.58f) : 1f);
             float revealSeconds = MenuRevealSeconds;
             menuAnimationTime = revealing ? Mathf.Min(elapsed, revealSeconds) : revealSeconds;
             SetMenuReady(mode == FoldingMode.Title && menuAnimationTime >= revealSeconds);
             PresentMenu(menuAnimationTime);
+        }
+
+        private void PresentTitleFraming(float amount)
+        {
+            if (factoryBackground == null) return;
+            float zoom = 1f + .08f * amount;
+            Vector2 titlePoint = factoryBackground.parent.InverseTransformPoint(standbyAnchor.position);
+            factoryBackground.localScale = new Vector3(zoom, zoom, 1f);
+            factoryBackground.anchoredPosition = -titlePoint * (zoom - 1f);
         }
 
         private void SetMenuReady(bool available)
@@ -225,7 +235,7 @@ namespace Shift
             selectedByPointer = fromPointer;
             selectedIndex = index;
             for (int i = 0; i < buttons.Length; i++)
-                buttons[i].SetSelected(i == index && (fromPointer || keyboardFocus), i == index && keyboardFocus);
+                buttons[i].SetSelected(i == index && (fromPointer || keyboardFocus));
         }
     }
 }

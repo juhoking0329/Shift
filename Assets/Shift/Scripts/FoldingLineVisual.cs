@@ -116,6 +116,12 @@ namespace Shift
 
         internal void Present(BoxFoldingRun run, int boxCount, double time, double offsetSeconds)
         {
+            if (boxCount == 0)
+            {
+                if (usePlayArtwork) playArtwork.HideParcel();
+                else SetVisible(box, false);
+                return;
+            }
             int beat = run.NearestBeat(time - offsetSeconds);
             int boxIndex = Mathf.Clamp(beat / BoxFoldingRun.BeatsPerBox, 0, boxCount - 1);
             if (boxIndex > 0 && !HasDeparted(run, boxIndex - 1, time, offsetSeconds))
@@ -128,11 +134,12 @@ namespace Shift
                 transfer = TransferAfter(run, boxIndex, offsetSeconds);
             }
 
-            bool waitingForFirst = run.UsesSongChart && boxIndex == 0 &&
+            bool waitsForPickup = run.UsesSongChart || time < run.TimeAt(0) + offsetSeconds;
+            bool waitingForFirst = waitsForPickup && boxIndex == 0 &&
                 time < run.TimeAt(0) + offsetSeconds - arrivalSeconds;
             bool visible = !waitingForFirst && time < transfer.OffscreenAt;
             float arrival = 1f;
-            if (run.UsesSongChart && boxIndex == 0)
+            if (waitsForPickup && boxIndex == 0)
             {
                 double firstNote = run.TimeAt(0) + offsetSeconds;
                 arrival = Progress(time, firstNote - arrivalSeconds, firstNote);

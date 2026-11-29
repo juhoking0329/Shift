@@ -65,6 +65,7 @@ namespace Shift
     internal sealed class BoxFoldingRun
     {
         public const int BeatsPerBox = 4;
+        public const int ClearPercent = 60;
 
         private readonly JudgementSettings judgement;
         private readonly BoxPattern[] boxes;
@@ -73,16 +74,20 @@ namespace Shift
         private readonly int[] beatSamples;
         private readonly int[] tempos;
         private readonly int countInStride;
+        private readonly bool requiresRelease;
         private readonly int[] chartNotes;
         private readonly int[] nextChartNote;
         private readonly RhythmChartCue[] chartCues;
+        private readonly (double time, double distance, double multiplier)[] scrollChanges;
         private int nextBeatToClose;
         private int perfectBoxes;
         private int heldStampBox = -1;
 
-        public BoxFoldingRun(BoxPattern[] patterns, JudgementSettings judgement, int openingBpm, int closingBpm, int sampleRate)
+        public BoxFoldingRun(BoxPattern[] patterns, JudgementSettings judgement, int openingBpm, int closingBpm, int sampleRate,
+            bool requiresRelease = false)
         {
             this.judgement = judgement;
+            this.requiresRelease = requiresRelease;
             SampleRate = sampleRate;
             boxes = (BoxPattern[])patterns.Clone();
             beats = new FoldingBeat[boxes.Length * BeatsPerBox];
@@ -116,6 +121,7 @@ namespace Shift
         public BoxFoldingRun(RhythmChart chart, double songSeconds, JudgementSettings judgement, int sampleRate)
         {
             this.judgement = judgement;
+            requiresRelease = true;
             SampleRate = sampleRate;
             boxes = new BoxPattern[chart.boxes.Length];
             beats = new FoldingBeat[boxes.Length * BeatsPerBox];
@@ -124,6 +130,18 @@ namespace Shift
             beatSamples = new int[beats.Length + 1];
             countInStride = SamplesPerBeat(chart.boxes[0].bpm);
             chartCues = chart.cues ?? Array.Empty<RhythmChartCue>();
+            var changes = new List<(double time, double distance, double multiplier)>();
+            double scrollTime = 0d, scrollDistance = 0d, scrollMultiplier = 1d;
+            foreach (RhythmChartCue cue in chartCues)
+            {
+                if (cue.kind is not (ChartCueKind.Fast or ChartCueKind.Slow)) continue;
+                scrollDistance += (cue.time - scrollTime) * scrollMultiplier;
+                scrollTime = cue.time;
+                // 두 배로 촘촘해지는 채보에서도 빠른 구간의 노트 간격을 확보합니다.
+                scrollMultiplier = cue.kind == ChartCueKind.Fast ? 2.15d : 0.72d;
+                changes.Add((scrollTime, scrollDistance, scrollMultiplier));
+            }
+            scrollChanges = changes.ToArray();
             var notes = new List<int>(beats.Length);
 
             for (int box = 0; box < boxes.Length; box++)
@@ -170,9 +188,9 @@ namespace Shift
         public int Rejected { get; private set; }
         public int DeliveryStreak { get; private set; }
         public int PerfectDeliveries => perfectBoxes;
-        public bool PerfectRun => perfectBoxes == TotalBoxes;
-        public float DeliveryPercent => (float)Delivered / TotalBoxes * 100f;
-        public bool Cleared => (long)Delivered * 5 >= (long)TotalBoxes * 4;
+        public bool PerfectRun => TotalBoxes > 0 && perfectBoxes == TotalBoxes;
+        public float DeliveryPercent => (float)(Delivered * 100d / TotalBoxes);
+        public bool Cleared => (long)Delivered * 100 >= (long)TotalBoxes * ClearPercent;
 
         public BoxPattern PatternAt(int box) => boxes[box];
         public BoxResult ResultAt(int box) => results[box];
@@ -186,6 +204,17 @@ namespace Shift
         public double NextNoteTime(int beat) => TimeAt(UsesSongChart ? nextChartNote[beat] : beat + 1);
         public double BeatLengthAt(int beat) => NextNoteTime(beat) - TimeAt(beat);
         public double BeatDeadline(int beat) => Math.Min(TimeAt(beat) + judgement.RecognitionWindowMs / 1000d, Midpoint(beat));
+
+        public double ScrollTimeAt(double time)
+        {
+            if (scrollChanges == null) return time;
+            for (int index = scrollChanges.Length - 1; index >= 0; index--)
+            {
+                var change = scrollChanges[index];
+                if (time >= change.time) return change.distance + (time - change.time) * change.multiplier;
+            }
+            return time;
+        }
 
         public int CountInNumber(double time)
         {
@@ -309,10 +338,10 @@ namespace Shift
             heldStampBox = -1;
         }
 
-        public void Advance(double time)
+        public void Advance(double time, int deliveryLimit = int.MaxValue)
         {
             // Assign each input to one beat, including when a large window overlaps the next beat.
-            while (nextBeatToClose < beats.Length &&
+            while (Delivered < deliveryLimit && nextBeatToClose < beats.Length &&
                 (UsesSongChart && beats[nextBeatToClose].Action == FoldingAction.Rest || time > BeatDeadline(nextBeatToClose)))
             {
                 ref FoldingBeat beat = ref beats[nextBeatToClose];
@@ -333,15 +362,17 @@ namespace Shift
         {
             int successful = 0;
             int required = 0;
+            int perfectInputs = 0;
             for (int step = 0; step < BeatsPerBox; step++)
             {
                 FoldingBeat beat = BeatAt(box, step);
                 if (beat.Action != FoldingAction.Rest) required++;
                 if (beat.Passed) successful++;
+                if (beat.Judgement == TimingJudgement.Perfect) perfectInputs++;
             }
 
             bool released = BeatAt(box, BeatsPerBox - 1).Passed;
-            if (UsesSongChart ? !released || successful < Math.Max(2, required - 1) : successful + BeatsPerBox - required <= 2)
+            if (requiresRelease ? !released || successful < Math.Max(2, required - 1) : successful + BeatsPerBox - required <= 2)
             {
                 results[box] = BoxResult.Rejected;
                 Rejected++;
@@ -349,7 +380,7 @@ namespace Shift
                 return;
             }
 
-            bool perfect = successful == required;
+            bool perfect = perfectInputs == required;
             results[box] = perfect ? BoxResult.Perfect : BoxResult.Delivered;
             if (perfect)
                 perfectBoxes++;

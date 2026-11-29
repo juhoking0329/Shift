@@ -4058,6 +4058,7 @@ RectTransform:
   m_Children:
   - {fileID: 2142000465}
   - {fileID: 2142000471}
+  - {fileID: 2199800002}
   - {fileID: 2142000481}
   m_Father: {fileID: 2196200001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4386,6 +4387,7 @@ GameObject:
   - component: {fileID: 2142000481}
   - component: {fileID: 2142000482}
   - component: {fileID: 2142000483}
+  - component: {fileID: 2199800005}
   m_Layer: 5
   m_Name: Selection caption
   m_TagString: Untagged
@@ -4402,7 +4404,7 @@ RectTransform:
   m_GameObject: {fileID: 2142000480}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5657, y: 1.5657, z: 1.5657}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2142000462}
@@ -4410,7 +4412,7 @@ RectTransform:
   m_AnchorMin: {x: -0.7, y: -0.159483}
   m_AnchorMax: {x: 1.7, y: 0.00431}
   m_AnchoredPosition: {x: 0, y: 288}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 24}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2142000482
 CanvasRenderer:
@@ -4433,7 +4435,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.662745, g: 0.309804, b: 0.203922, a: 1}
+  m_Color: {r: 1, g: 0.945, b: 0.767, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4442,11 +4444,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
-    m_FontStyle: 1
-    m_BestFit: 1
-    m_MinSize: 14
-    m_MaxSize: 24
+    m_FontSize: 38
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 24
+    m_MaxSize: 38
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
@@ -4486,8 +4488,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.677, y: 0.008}
-  m_AnchorMax: {x: 0.968, y: 0.087}
+  m_AnchorMin: {x: 0.7, y: 0.008}
+  m_AnchorMax: {x: 0.991, y: 0.087}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4567,8 +4569,8 @@ RectTransform:
   - {fileID: 2142000500}
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.017188, y: 0.021296}
-  m_AnchorMax: {x: 0.134896, y: 0.069444}
+  m_AnchorMin: {x: 0.017, y: 0.021}
+  m_AnchorMax: {x: 0.154, y: 0.078}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4579,7 +4581,7 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142000494}
-  m_CullTransparentMesh: 1
+  m_CullTransparentMesh: 0
 --- !u!114 &2142000497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4593,7 +4595,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.002}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4665,6 +4667,7 @@ GameObject:
   - component: {fileID: 2142000500}
   - component: {fileID: 2142000501}
   - component: {fileID: 2142000502}
+  - component: {fileID: 2199800006}
   m_Layer: 5
   m_Name: Tutorial shortcut label
   m_TagString: Untagged
@@ -4712,7 +4715,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.364706, g: 0.407843, b: 0.290196, a: 1}
+  m_Color: {r: 1, g: 0.966, b: 0.847, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4722,7 +4725,7 @@ MonoBehaviour:
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 25
-    m_FontStyle: 1
+    m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 14
     m_MaxSize: 25
@@ -4764,6 +4767,16 @@ MonoBehaviour:
   idlePose: {fileID: 2142000464}
   selectedPose: {fileID: 2142000470}
   playerSelection: {fileID: 2142000483}
+  shortcutFont: {fileID: 12800000, guid: 3ff5c42d82592d74e87dfbaba2df4903, type: 3}
+  playerMotion: {fileID: 2199800004}
+  playerMotionFrames:
+    texture: {fileID: 2800000, guid: e792bc842e2641c1929b533000d47abb, type: 3}
+    columns: 5
+    rows: 5
+  playerIdleFrames:
+    texture: {fileID: 2800000, guid: 68b82a88efe84763be5576fb87c4af0f, type: 3}
+    columns: 5
+    rows: 5
   walkSpeed: 720
   rank: {fileID: 2142000493}
   tutorialShortcut: {fileID: 2142000502}
@@ -4787,7 +4800,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2144000002
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4877,7 +4890,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2144000007
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12691,8 +12704,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.677, y: 0.008}
-  m_AnchorMax: {x: 0.968, y: 0.087}
+  m_AnchorMin: {x: 0.7, y: 0.008}
+  m_AnchorMax: {x: 0.991, y: 0.087}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -17471,3 +17484,102 @@ SceneRoots:
   - {fileID: 2141000001}
   - {fileID: 2142000002}
   - {fileID: 2142000010}
+--- !u!1 &2199800001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2199800002}
+  - component: {fileID: 2199800003}
+  - component: {fileID: 2199800004}
+  m_Layer: 5
+  m_Name: Paper dog animation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2199800002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2199800001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2142000462}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 239, y: 239}
+  m_Pivot: {x: 0.5, y: 0.06}
+--- !u!222 &2199800003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2199800001}
+  m_CullTransparentMesh: 1
+--- !u!114 &2199800004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2199800001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 2800000, guid: 68b82a88efe84763be5576fb87c4af0f, type: 3}
+  m_UVRect: {serializedVersion: 2, x: 0, y: 0.8, width: 0.2, height: 0.2}
+  outline: []
+  feather: 0
+--- !u!114 &2199800005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142000480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.26, g: 0.12, b: 0.08, a: 0.9}
+  m_EffectDistance: {x: 1.35, y: -1.35}
+  m_UseGraphicAlpha: 1
+--- !u!114 &2199800006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142000499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.26, g: 0.12, b: 0.08, a: 0.9}
+  m_EffectDistance: {x: 1.35, y: -1.35}
+  m_UseGraphicAlpha: 1

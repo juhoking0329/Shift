@@ -81,16 +81,16 @@ namespace Shift
         }
 
         internal void Present(BoxFoldingRun run, int box, int step, double time, double inputTime,
-            bool tutorial, int tutorialGoal, RhythmOptions options)
+            bool tutorial, int tutorialGoal, int tutorialDelivered, RhythmOptions options)
         {
             int total = tutorial ? tutorialGoal : run.TotalBoxes;
-            int target = tutorial ? tutorialGoal : Mathf.CeilToInt(total * .8f);
+            int target = tutorial ? tutorialGoal : Mathf.CeilToInt(total * BoxFoldingRun.ClearPercent / 100f);
             if (previousQuota != target)
             {
                 previousQuota = target;
                 quotaValue.text = target.ToString();
             }
-            float fraction = (float)(tutorial ? run.DeliveryStreak : run.Delivered) / total;
+            float fraction = (float)(tutorial ? tutorialDelivered : run.Delivered) / total;
             float targetFraction = (float)target / total;
             Vector2 fillAnchor = new Vector2(Mathf.Clamp01(fraction), 1f);
             Vector2 goalAnchor = new Vector2(targetFraction, .5f);

@@ -160,7 +160,7 @@ result.perfect	완벽 도장을 받았어요.	You earned a perfect stamp.	パー
 result.full	모든 상자를 납품했어요!	Every box made it!	すべての箱を納品できたね！	所有箱子都已交货！
 result.good	잘했어요. 이제 손에 익었네요!	Nice work. You're getting the hang of it!	上手だね。だいぶ慣れてきたね！	干得漂亮，已经上手了！
 result.ok	오늘 근무를 마쳤어요.	You cleared the shift.	今日のシフトはクリアです。	已通过本班次。
-result.reject	납품률이 80%에 못 미쳤어요.	The delivery rate fell below 80%.	納品率が80%に届きませんでした。	交货率未达到 80%。
+result.reject	납품률이 60%에 못 미쳤어요.	The delivery rate fell below 60%.	納品率が60%に届きませんでした。	交货率未达到 60%。
 result.keys	Enter 재도전     Backspace 스테이지 선택	Enter Retry     Backspace Stage select	Enter 再挑戦     Backspace ステージ選択	Enter 重试     Backspace 选择关卡
 result.settingskeys	Enter 재도전     Esc 설정 돌아가기	Enter Retry     Esc Back to settings	Enter やり直し     Esc 設定に戻る	Enter 重试     Esc 返回设置
 factory.chapter	알바	Temp Worker	アルバイト	临时工
@@ -176,17 +176,44 @@ box.tip	TIP : {0}	TIP: {0}	ヒント：{0}	提示：{0}
 box.tip.stamp	3박에 {0} 키를 눌러 발도장을 찍고, 4박에 떼서 상자를 왼쪽으로 쳐내세요.	Press {0} on beat 3 to stamp, then release it on beat 4 to swipe the box left.	3拍目に{0}キーを押して肉球のスタンプを押し、4拍目に離して箱を左へはじこう。	第 3 拍按下 {0} 键盖爪印，第 4 拍松开，把箱子向左拍出。
 box.tip.foreman	작업반장이 말을 걸어도 메트로놈의 박자를 따라가세요.	Follow the metronome even when the foreman speaks.	班長に話しかけられても、メトロノームの拍に合わせましょう。	即使领班说话，也要跟着节拍器的节奏。
 box.tip.blackout	정전 중에도 박자는 계속됩니다. 메트로놈 소리에 집중하세요.	The beat keeps going during the blackout. Listen to the metronome.	停電中も拍は続きます。メトロノームの音を頼りにしましょう。	停电时节拍仍在继续。留意节拍器的声音。
-box.escape	ESC - 스테이지 메뉴	ESC - Stage menu	ESC - ステージ選択	ESC - 关卡选择
+box.escape	ESC - 스테이지 선택	ESC - Stage select	ESC - ステージ選択	ESC - 关卡选择
 receipt.perfect	PERFECT  ·  {0}개	PERFECT  ·  {0}	PERFECT  ·  {0}箱	PERFECT  ·  {0}箱
 receipt.good	GOOD / NOT BAD  ·  {0}개	GOOD / NOT BAD  ·  {0}	GOOD / NOT BAD  ·  {0}箱	GOOD / NOT BAD  ·  {0}箱
 receipt.miss	MISS  ·  {0}개	MISS  ·  {0}	MISS  ·  {0}箱	MISS  ·  {0}箱
 receipt.total	총점	Grade	総合評価	总评
 receipt.evaluation	직원 평가	Staff feedback	スタッフのコメント	员工评价
-receipt.comment.A+	김: 전부 완벽하게 포장했어요!\n나: 이 박자 그대로 갑시다.	Kim: Every box was perfect!\nNa: Keep that rhythm going.	キム：全部きれいに梱包できたね！\nナ：そのリズムでいこう。	金：每个箱子都封得很完美！\n罗：就保持这个节奏。
-receipt.comment.A	김: 상자를 전부 납품했네요.\n나: 다음엔 접는 박자도 맞춰 봐요.	Kim: Every box made it.\nNa: Try hitting each fold right on the beat next time.	キム：全箱を納品できたね。\nナ：次は折るタイミングも合わせてみよう。	金：每个箱子都交出去了。\n罗：下次试试踩准折箱的拍子。
-receipt.comment.B+	김: 대부분 제시간에 나갔어요.\n나: 포장 마무리만 더 다듬어 봐요.	Kim: Most boxes went out on time.\nNa: Work on that last sealing step.	キム：ほとんど時間どおりに出せたね。\nナ：最後のテープ留めをもう少し練習しよう。	金：大部分箱子都按时交出去了。\n罗：再练一下最后的封箱步骤。
-receipt.comment.B	김: 오늘 목표는 채웠어요.\n나: 다음 근무도 박자부터 잡아 봐요.	Kim: We met today's target.\nNa: Find the beat first on the next shift.	キム：今日の目標は達成したよ。\nナ：次のシフトもまず拍をつかもう。	金：今天的目标达成了。\n罗：下个班次也先找准拍子。
-receipt.comment.C	김: 납품률 80%가 목표예요.\n나: 접고, 찍고, 쳐내는 박자를 다시 맞춰 봐요.	Kim: Aim to deliver 80% of the boxes.\nNa: Listen for the fold, stamp, and swipe beats.	キム：納品率80%を目指そう。\nナ：折る、印を押す、はじく。それぞれの拍をもう一度よく聞こう。	金：目标是交出八成的箱子。\n罗：再听听折箱、盖印和拍出的节拍。
+receipt.evaluation.F.1	파이팅! 더 잘할 수 있어요!	You’ve got this! You can do better!	ファイト！もっと上手くできるよ！	加油！你可以做得更好！
+receipt.evaluation.F.2	힘내요! 못하는 건 죄가 아니에요!	Hang in there! Being bad at this isn’t a crime!	元気出して！苦手でも罪じゃないよ！	打起精神！做不好又不犯法！
+receipt.evaluation.F.3	음… 그만두는 게 더 나을 수 있겠는데 ..	Hmm… Maybe you’d be better off quitting…	うーん… 辞めたほうがいいかもね…	嗯……也许辞职比较好……
+receipt.evaluation.F.4	... 다른 일 찾아보세요!	… Try looking for another job!	… 別の仕事を探してみたら！	……换份工作吧！
+receipt.evaluation.F.5	집중 안하면 혼나요!	Pay attention or you’ll get in trouble!	集中しないと怒られるよ！	不专心可是要挨骂的！
+receipt.evaluation.F.6	ㅋㅋ바보	LOL, silly.	（笑）おバカさん。	哈哈，笨蛋。
+receipt.evaluation.F.7	박치이신가요?	Do you have trouble keeping a beat?	リズム音痴なの？	你找不着拍子吗？
+receipt.evaluation.F.8	전부 다시해오세요!	Do it all over again!	全部やり直し！	全部重做！
+receipt.evaluation.C.1	흠. 아직 불량이 더 많군	Hm. Still too many rejects.	ふむ。まだ不良品が多いな。	嗯，次品还是太多了。
+receipt.evaluation.C.2	나아지고 있어요!	You’re getting better!	上達してるよ！	你在进步！
+receipt.evaluation.C.3	여전히 적자에요 ...	We’re still in the red…	まだ赤字だよ…	还是在亏钱……
+receipt.evaluation.C.4	그렇게 늘어가는거에요!	That’s how you improve!	そうやって上達するんだよ！	就是这样慢慢进步的！
+receipt.evaluation.C.5	해고보단 낫잖아요~	Better than getting fired, right?	クビよりはマシでしょ〜	总比被开除好吧～
+receipt.evaluation.C.6	CCCCCCCC	CCCCCCCC	CCCCCCCC	CCCCCCCC
+receipt.evaluation.C.7	다시해보는건 어때요?	How about another try?	もう一度やってみたら？	再试一次怎么样？
+receipt.evaluation.C.8	(속닥속닥)신입 일 너무 못해	(Whispering) The new hire is terrible.	（ひそひそ）新人、仕事が下手すぎる。	（小声）新人干活太差了。
+receipt.evaluation.B.1	그럭저럭이네요.	That’ll do.	まあまあだね。	还凑合。
+receipt.evaluation.B.2	나름 무난한데요?	Pretty decent, actually.	案外そつがないね。	其实还挺稳的。
+receipt.evaluation.B.3	적당히 잘했어요!	You did a solid job!	なかなかよくできたよ！	干得挺不错！
+receipt.evaluation.B.4	1인분.	You pulled your weight.	一人前。	够一人份了。
+receipt.evaluation.B.5	좋은데요?	Looking good!	いい感じだね？	不错嘛？
+receipt.evaluation.B.6	점점 더 늘고있어요!	You keep getting better!	どんどん上達してるよ！	你越来越熟练了！
+receipt.evaluation.B.7	잘하고있어요!	You’re doing well!	よくやってるよ！	你做得很好！
+receipt.evaluation.B.8	에이스되기 직전!	Almost an ace!	エースまであと一歩！	马上就是王牌了！
+receipt.evaluation.A.1	와, 너무 잘하잖아요!	Wow, you’re really good at this!	わあ、すごく上手いじゃない！	哇，你也太厉害了！
+receipt.evaluation.A.2	고수인가 ..?	Are you some kind of pro…?	もしかして達人…？	难道是高手……？
+receipt.evaluation.A.3	경력자에요?	Have you done this before?	経験者なの？	你有经验吗？
+receipt.evaluation.A.4	리듬이 너무 정확해요!	Your rhythm is spot-on!	リズムがすごく正確だよ！	你的节奏太准了！
+receipt.evaluation.A.5	월급 올려줘야겠는걸?	Looks like you’re due for a raise!	給料を上げないとね？	看来得给你涨工资了？
+receipt.evaluation.A.6	퍼팩트를 향해!	Onward to Perfect!	パーフェクトを目指せ！	向全完美进发！
+receipt.evaluation.A.7	이걸 다 했다고 ?!	You did all this?!	これを全部やったの？！	这些全是你做的？！
+receipt.evaluation.A.8	앞으로도 잘 부탁드려요~	Looking forward to more great shifts with you!	これからもよろしくね〜	今后也请多关照～
 receipt.retry	테이프 클릭 · 재도전	Click the tape to retry	テープをクリックして再挑戦	点击胶带重试
 paper.hand.left	왼손	Left hand	左手	左手
 paper.hand.center	가운데	Center	中央	中间
@@ -212,6 +239,13 @@ receipt.quantity	수량	Qty.	数量	数量
 receipt.worktip	작업 TIP	Work tip	作業のヒント	工作提示
 paper.receipt.count	{0}개	{0}	{0}箱	{0}箱
 paper.retry	다시하기	Retry	もう一度	重试
+tutorial.bird.intro.1	우린 상자를 접을 거야!	We’re going to fold boxes!	これから箱を折るよ！	我们要来折箱子！
+tutorial.bird.intro.2	총 4가지 단계가 있어!	There are four steps!	全部で4つの手順があるよ！	一共有四个步骤！
+tutorial.bird.intro.3	일단 따라해봐!	Follow my lead!	まずはまねしてみて！	先跟着我做！
+tutorial.bird.outro.1	맞아, 그렇게만 하면 돼!	That’s it. Just like that!	そう、その調子でいいよ！	没错，就这样做！
+tutorial.bird.outro.2	너무 잘하잖아? 완벽해!	You’re really good at this. Perfect!	すごく上手いね！完璧だよ！	你真厉害，完美！
+tutorial.bird.outro.3	나중에 어려울 수도 있는데…	It might get harder later…	そのうち難しくなるかもだけど…	后面可能会更难……
+tutorial.bird.outro.4	급하니까 얼른 가봐!	We’re in a hurry, so get going!	急いでるから、さっそく行って！	赶时间，快去吧！
 lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop the tutorial and return to stage select?	チュートリアルを中断してステージ選択に戻りますか？	要退出教程并返回关卡选择吗？
 lesson.exit.question.settings	튜토리얼을 중단하고 설정으로 돌아가시겠습니까?	Stop the tutorial and return to settings?	チュートリアルを中断して設定に戻りますか？	要退出教程并返回设置吗？
 lesson.exit.yes	예	Yes	はい	是

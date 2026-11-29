@@ -51,7 +51,7 @@ namespace Shift
         [SerializeField, Min(0.01f), Tooltip("다시하기 커터칼이 위에서 아래까지 내려오는 시간입니다. 단위는 초입니다.")]
         private float retryCutSeconds = 1.5f;
 
-        private Vector2 printerRest, dispenserRest, stickerRest, cutterRest, bladeRest;
+        private Vector2 printerRest, dispenserRest, stickerRest, cutterRest;
         private Quaternion stickerRotation, cutterRotation;
         private RectTransform ticket;
         private Transform stickerParent;
@@ -59,8 +59,9 @@ namespace Shift
         private Vector2 stickerAnchorMin, stickerAnchorMax, stickerSize;
         private Vector3 stickerScale, cutterScale;
         private bool korean;
+        private CutterBladeHover bladeHover;
 
-        internal void Bind(Action retry)
+        internal void Bind(Action retry, Action cutterExtend, Action cutterRetract)
         {
             printerRest = printer.anchoredPosition;
             dispenserRest = dispenser.anchoredPosition;
@@ -76,7 +77,8 @@ namespace Shift
             cutterRest = cutter.anchoredPosition;
             cutterRotation = cutter.localRotation;
             cutterScale = cutter.localScale;
-            bladeRest = blade.anchoredPosition;
+            bladeHover = new CutterBladeHover(cutterButton, blade, blade.anchoredPosition + Vector2.right * 11f,
+                17f, cutterExtend, cutterRetract);
             cutterButton.onClick.AddListener(() => retry());
         }
 
@@ -94,7 +96,7 @@ namespace Shift
             cutter.anchoredPosition = cutterRest;
             cutter.localRotation = cutterRotation;
             cutter.localScale = cutterScale;
-            blade.anchoredPosition = bladeRest;
+            bladeHover.Reset();
             cutterButton.interactable = false;
             sticker.interactable = false;
             carryingHand.gameObject.SetActive(false);
@@ -105,7 +107,7 @@ namespace Shift
 
         internal void ShowWaybill() => waybill.SetActive(true);
 
-        internal IEnumerator PrintReceipt(RectTransform receipt, Vector2 receiptRest, float feedSeconds)
+        internal IEnumerator PrintReceipt(RectTransform receipt, Vector2 receiptRest, float feedSeconds, Action printStarted)
         {
             Vector2 hidden = printerRest + Vector2.up * 160f;
             printer.anchoredPosition = hidden;
@@ -121,6 +123,7 @@ namespace Shift
             Vector2 printed = receiptRest + Vector2.up * gap;
             Vector2 start = printed + Vector2.up * height;
             receipt.anchoredPosition = start;
+            printStarted?.Invoke();
 
             float stepSeconds = feedSeconds / ReceiptFeedSteps;
             for (int step = 1; step <= ReceiptFeedSteps; step++)
@@ -158,10 +161,19 @@ namespace Shift
             koreanSticker.SetActive(korean);
             localizedSticker.SetActive(!korean);
             retryCaption.gameObject.SetActive(!korean);
-            tapeFrames.Show(stickerTape, tapeFrames.LastFrame);
-            ticket.gameObject.SetActive(true);
-            sticker.interactable = true;
             cutterButton.interactable = true;
+        }
+
+        private void Update()
+        {
+            if (cutterButton.isActiveAndEnabled && cutterButton.IsInteractable()) bladeHover?.Present();
+        }
+
+        internal void LockRetryControls()
+        {
+            bladeHover.Lock();
+            sticker.interactable = false;
+            cutterButton.interactable = false;
         }
 
         internal IEnumerator PrintRetrySticker()
@@ -287,11 +299,12 @@ namespace Shift
             ResetReceiptSurface();
         }
 
-        internal IEnumerator CutForRetry(RectTransform receipt)
+        internal IEnumerator CutForRetry(RectTransform receipt, Action cutStarted)
         {
             sticker.interactable = false;
             cutterButton.interactable = false;
             yield return PeelReceipt(receipt);
+            yield return bladeHover.ExtendForCut();
             Vector3 start = bladeContact.position;
             Quaternion cuttingRotation = Quaternion.Euler(0f, 0f, retryCutAngle);
             yield return RhythmStageBoxView.Animate(0.24f, progress =>
@@ -299,11 +312,11 @@ namespace Shift
                 float move = Ease(progress);
                 cutter.localRotation = Quaternion.Slerp(cutterRotation, cuttingRotation, move);
                 cutter.localScale = cutterScale * Mathf.Lerp(1f, RhythmStageBoxView.CuttingScale, move);
-                blade.anchoredPosition = bladeRest + Vector2.right * (11f * move);
                 RhythmStageBoxView.PlaceBlade(cutter, bladeContact, Vector3.Lerp(start, cutStart.position, move));
             });
             cutLine.localScale = new Vector3(1f, 0f, 1f);
             cutLine.gameObject.SetActive(true);
+            cutStarted?.Invoke();
             yield return RhythmStageBoxView.Animate(retryCutSeconds, progress =>
             {
                 float cut = Ease(progress);

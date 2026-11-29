@@ -36,21 +36,22 @@ namespace Shift
         [SerializeField, Range(0f, 1f), Tooltip("실패한 노트에 섞는 검은색의 비율입니다.")]
         private float missDarkness = 0.25f;
 
-        internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead)
+        internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead, int boxLimit)
         {
             double playhead = preview ? run.TimeAt(0) - 0.65 : judgementTime;
             Vector3 lineEdge = judgementLine.TransformPoint(Vector3.right * judgementLine.rect.xMax);
             float judgementX = track.InverseTransformPoint(lineEdge).x;
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
-            playhead -= resumeLead * ((rightEdge - judgementX + 12f) / speed);
-            int first = Mathf.Max(0, run.NearestBeat(playhead) - BoxFoldingRun.BeatsPerBox);
-            PresentMeasureMarkers(run, playhead, first / BoxFoldingRun.BeatsPerBox, judgementX, leftEdge, rightEdge);
+            double scrollTime = run.ScrollTimeAt(playhead) - resumeLead * ((rightEdge - judgementX + 12f) / speed);
+            int first = FirstVisibleBox(run, boxLimit, scrollTime + (leftEdge - judgementX - 48f) / speed) * BoxFoldingRun.BeatsPerBox;
+            PresentMeasureMarkers(run, scrollTime, first / BoxFoldingRun.BeatsPerBox, boxLimit, judgementX, leftEdge, rightEdge);
             int visible = 0;
 
-            for (int index = first; index < run.TotalBeats && visible < notes.Length; index++)
+            for (int index = first; index < boxLimit * BoxFoldingRun.BeatsPerBox && visible < notes.Length; index++)
             {
-                float leadingX = judgementX + (float)(run.TimeAt(index) - playhead) * speed;
+                double noteScrollTime = run.ScrollTimeAt(run.TimeAt(index));
+                float leadingX = judgementX + (float)(noteScrollTime - scrollTime) * speed;
                 if (leadingX > rightEdge)
                     break;
 
@@ -96,7 +97,7 @@ namespace Shift
                 if (beat.Action == FoldingAction.StampPress)
                 {
                     // 띠의 끝이 Space를 떼는 위치에 닿도록 입력 사이의 실제 간격을 유지합니다.
-                    float holdWidth = (float)run.BeatLengthAt(index) * speed;
+                    float holdWidth = (float)(run.ScrollTimeAt(run.NextNoteTime(index)) - noteScrollTime) * speed;
                     if (leadingX + holdWidth >= leftEdge && visible + (showIcon ? 1 : 0) < notes.Length)
                         Draw(notes[visible++], stampNote, HoldPaper, leadingX + holdWidth * 0.5f, holdWidth, 12f * iconScale, tint);
                 }
@@ -108,13 +109,26 @@ namespace Shift
                 notes[index].enabled = false;
         }
 
-        private void PresentMeasureMarkers(BoxFoldingRun run, double playhead, int firstBox, float lineX, float left, float right)
+        private static int FirstVisibleBox(BoxFoldingRun run, int boxLimit, double leftTime)
+        {
+            int first = 0, last = boxLimit;
+            while (first < last)
+            {
+                int middle = (first + last) / 2;
+                double end = run.ScrollTimeAt(run.TimeAt((middle + 1) * BoxFoldingRun.BeatsPerBox - 1));
+                if (end < leftTime) first = middle + 1;
+                else last = middle;
+            }
+            return first;
+        }
+
+        private void PresentMeasureMarkers(BoxFoldingRun run, double scrollTime, int firstBox, int boxLimit, float lineX, float left, float right)
         {
             if (measureMarkers == null) return;
             int visible = 0;
-            for (int box = firstBox; box < run.TotalBoxes && visible < measureMarkers.Length; box++)
+            for (int box = firstBox; box < boxLimit && visible < measureMarkers.Length; box++)
             {
-                float x = lineX + (float)(run.TimeAt(box * BoxFoldingRun.BeatsPerBox) - playhead) * speed;
+                float x = lineX + (float)(run.ScrollTimeAt(run.TimeAt(box * BoxFoldingRun.BeatsPerBox)) - scrollTime) * speed;
                 if (x > right) break;
                 if (x < left) continue;
                 RectTransform marker = measureMarkers[visible++];

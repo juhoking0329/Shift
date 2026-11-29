@@ -17,21 +17,17 @@ namespace Shift
         private RectTransform[] beatMarkers;
         private Vector3[] beatMarkerScales;
 
-        internal void Bind(BoxFoldingPrototype game, RhythmWords language, bool calibration)
+        internal void Bind(BoxFoldingPrototype game, RhythmWords language)
         {
             words = language;
-            tutorialContinue.interactable = !calibration;
-            tutorialContinue.onClick.AddListener(game.ContinueTutorial);
+            tutorialContinue.interactable = false;
             tutorialSkip.onClick.AddListener(game.SkipTutorial);
-            if (calibration)
+            beatMarkers = new RectTransform[calibrationBeats.Length];
+            beatMarkerScales = new Vector3[calibrationBeats.Length];
+            for (int i = 0; i < beatMarkers.Length; i++)
             {
-                beatMarkers = new RectTransform[calibrationBeats.Length];
-                beatMarkerScales = new Vector3[calibrationBeats.Length];
-                for (int i = 0; i < beatMarkers.Length; i++)
-                {
-                    beatMarkers[i] = (RectTransform)calibrationBeats[i].transform.parent;
-                    beatMarkerScales[i] = beatMarkers[i].localScale;
-                }
+                beatMarkers[i] = (RectTransform)calibrationBeats[i].transform.parent;
+                beatMarkerScales[i] = beatMarkers[i].localScale;
             }
         }
 

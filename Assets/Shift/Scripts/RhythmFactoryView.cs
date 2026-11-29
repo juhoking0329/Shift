@@ -35,6 +35,11 @@ namespace Shift
         [SerializeField, Tooltip("대기 중 작업자, 선택한 작업자와 선택 표시입니다.")]
         private GameObject idlePose, selectedPose;
         [SerializeField] private Text playerSelection;
+        [SerializeField, Tooltip("한글과 영문 조작 안내에 쓰는 글꼴입니다.")]
+        private Font shortcutFont;
+        [SerializeField, Tooltip("강아지의 걷기, 달리기, 대기 프레임을 표시합니다.")]
+        private RawImage playerMotion;
+        [SerializeField] private RhythmSpriteSheet playerMotionFrames, playerIdleFrames;
         [SerializeField, Min(1f), Tooltip("작업자가 걸어가는 초당 거리입니다. 1920×1080 기준 픽셀입니다.")]
         private float walkSpeed = 720f;
 
@@ -47,6 +52,8 @@ namespace Shift
         private Vector2 playerStart, routeStart;
         private Vector3 playerScale;
         private Vector3 idleScale, selectedScale;
+        private bool walking, playerFacesLeft;
+        private double idleStartedAt;
         private Quaternion playerRotation;
         private float authoredExtensionWidth, authoredPanoramaWidth;
         private RhythmFactoryStage cameraStage;
@@ -73,6 +80,7 @@ namespace Shift
             authoredExtensionWidth = backdropExtension.rect.width;
             authoredPanoramaWidth = panoramaArtwork != null ? panoramaArtwork.rect.width : 0f;
             tutorial.onClick.AddListener(() => openTutorial());
+            idleStartedAt = Time.unscaledTimeAsDouble;
 
             stages = new RhythmFactoryStage[stageCount];
             for (int index = 0; index < stageCount; index++)
@@ -107,6 +115,8 @@ namespace Shift
             rank.text = words.Get("factory.rank", words.Get("factory.chapter"));
             tutorialShortcut.text = words.Get("factory.tutorial");
             playerSelection.text = words.Get("factory.enter");
+            if (shortcutFont != null && words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
+                tutorialShortcut.font = playerSelection.font = shortcutFont;
             for (int index = 0; index < stages.Length; index++)
                 stages[index].Initialize(words, font, index + 1);
         }
@@ -156,7 +166,7 @@ namespace Shift
             for (int index = 0; index < stages.Length; index++)
             {
                 int stage = index + 1;
-                yield return StampStage(stages[index], "A+", () =>
+                yield return StampStage(stages[index], "Perfect", () =>
                 {
                     RhythmProgress.RecordPerfect(stage);
                     impact?.Invoke();
@@ -171,7 +181,7 @@ namespace Shift
         }
 #endif
 
-        internal IEnumerator RevealStage(int stage)
+        internal IEnumerator RevealStage(int stage, Action unlocked = null)
         {
             RhythmFactoryStage card = stages[stage - 1];
             if (!card.Locked) yield break;
@@ -182,7 +192,7 @@ namespace Shift
             try
             {
                 yield return new WaitForSecondsRealtime(0.45f);
-                yield return card.RevealLock();
+                yield return card.RevealLock(unlocked);
             }
             finally
             {
@@ -219,7 +229,12 @@ namespace Shift
         {
             Focus(stage);
             RhythmFactoryStage card = stages[stage - 1];
-            yield return WalkTo(CardPosition(card).x);
+            try { yield return WalkTo(CardPosition(card).x); }
+            finally
+            {
+                walking = false;
+                idleStartedAt = Time.unscaledTimeAsDouble;
+            }
             FaceLeft(false);
             playerSelection.gameObject.SetActive(true);
         }
@@ -289,6 +304,8 @@ namespace Shift
             playerVisibility.alpha = 1f;
             route.anchoredPosition = routeStart;
             cameraStage = null;
+            walking = false;
+            idleStartedAt = Time.unscaledTimeAsDouble;
             if (hamsterPinnedForUnlock)
             {
                 hamsterPinnedForUnlock = false;
@@ -301,6 +318,17 @@ namespace Shift
 
         internal void Present()
         {
+            if (!walking && playerMotion != null && playerMotionFrames.IsAvailable)
+            {
+                const float idleFramesPerSecond = 12f;
+                if (playerIdleFrames.IsAvailable)
+                {
+                    int frame = (int)((Time.unscaledTimeAsDouble - idleStartedAt) * idleFramesPerSecond)
+                        % (playerIdleFrames.LastFrame + 1);
+                    playerIdleFrames.Show(playerMotion, frame, playerFacesLeft);
+                }
+                else playerMotionFrames.Show(playerMotion, 17, playerFacesLeft);
+            }
             float scrollLimit = authoredExtensionWidth;
             if (panoramaArtwork != null)
             {
@@ -338,6 +366,7 @@ namespace Shift
 
         private void FaceLeft(bool left)
         {
+            playerFacesLeft = left;
             float side = left ? -1f : 1f;
             idlePose.transform.localScale = new Vector3(idleScale.x * side, idleScale.y, idleScale.z);
             selectedPose.transform.localScale = new Vector3(selectedScale.x * side, selectedScale.y, selectedScale.z);
@@ -348,20 +377,27 @@ namespace Shift
             Vector2 start = player.anchoredPosition;
             float distance = Mathf.Abs(targetX - start.x);
             bool left = targetX < start.x;
-            if (!Mathf.Approximately(distance, 0f)) FaceLeft(left);
-            float seconds = distance / walkSpeed;
-            float strides = Mathf.Max(1f, Mathf.Round(distance / 110f));
-            float direction = left ? -1f : 1f;
+            if (Mathf.Approximately(distance, 0f)) yield break;
+            FaceLeft(left);
+            walking = true;
+            bool hasMotion = playerMotion != null && playerMotionFrames.IsAvailable;
+            const float walkFraction = .20f;
+            const float runMultiplier = 1.65f;
+            float walkSeconds = distance * walkFraction / walkSpeed;
+            float runSeconds = distance * (1f - 2f * walkFraction) / (walkSpeed * runMultiplier);
+            float seconds = 2f * walkSeconds + runSeconds;
             for (float elapsed = 0f; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
             {
-                float progress = elapsed / seconds;
-                float travel = Mathf.SmoothStep(0f, 1f, progress);
-                float phase = progress * strides * 2f * Mathf.PI;
-                float sway = Mathf.Sin(phase) * Mathf.Sin(progress * Mathf.PI);
-                float step = Mathf.Abs(sway);
+                bool running = elapsed >= walkSeconds && elapsed < walkSeconds + runSeconds;
+                float runTravel = Mathf.Clamp(elapsed - walkSeconds, 0f, runSeconds);
+                float travel = Mathf.Clamp01((elapsed + runTravel * (runMultiplier - 1f)) * walkSpeed / distance);
                 player.anchoredPosition = new Vector2(Mathf.Lerp(start.x, targetX, travel), start.y);
-                player.localRotation = playerRotation * Quaternion.AngleAxis(direction * sway * 5f, Vector3.forward);
-                player.localScale = Vector3.Scale(playerScale, new Vector3(1f - 0.025f * step, 1f + 0.035f * step, 1f));
+                if (hasMotion)
+                {
+                    int frame = running ? (20 + (int)((elapsed - walkSeconds) * 22f) % 10) % 25 :
+                        5 + (int)(elapsed * 16f) % 15;
+                    playerMotionFrames.Show(playerMotion, frame, left);
+                }
                 yield return null;
             }
             player.anchoredPosition = new Vector2(targetX, start.y);

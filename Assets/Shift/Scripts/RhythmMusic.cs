@@ -89,6 +89,16 @@ namespace Shift
             return Create("Rhythm Machine Menu Loop", rate, samples);
         }
 
+        public static AudioClip TutorialLoop(BoxFoldingRun run)
+        {
+            int stride = run.SampleAt(0) / BoxFoldingRun.BeatsPerBox;
+            const int beats = 16;
+            var samples = new float[stride * beats];
+            for (int beat = 0; beat < beats; beat++)
+                Instruments(run.SampleRate).WriteBeat(samples, beat * stride, stride, beat, false);
+            return Create("Rhythm Machine Tutorial Loop", run.SampleRate, samples);
+        }
+
         public static AudioClip PreviewClick(int rate)
         {
             var samples = new float[Mathf.RoundToInt(rate * 0.07f)];

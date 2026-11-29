@@ -123,7 +123,8 @@ namespace Shift
         }
 
         internal void Present(BoxFoldingRun run, FoldingStage stage, string stageName, double time,
-            bool preview, bool tutorial, bool playing, int tutorialGoal, float resumeLead)
+            bool preview, bool tutorial, bool playing, int tutorialGoal, float resumeLead,
+            int boxLimit, int tutorialDelivered, string dialogue)
         {
             const int beatsPerBox = BoxFoldingRun.BeatsPerBox;
             double inputTime = BoxFoldingRun.JudgementTime(time, options.TimingOffset);
@@ -137,7 +138,7 @@ namespace Shift
             bool powerOut = disruption && stage.Disruption == FoldingDisruption.Blackout;
             int countIn = beat < 0 && !preview && !run.UsesSongChart ? run.CountInNumber(inputTime) : 0;
             PresentForeman(run, time, beat, countIn, preview,
-                !run.UsesSongChart && disruption && stage.Disruption == FoldingDisruption.Foreman, hasCue ? cue : null);
+                !run.UsesSongChart && disruption && stage.Disruption == FoldingDisruption.Foreman, hasCue ? cue : null, dialogue);
             SetVisible(blackout, powerOut);
 
             int bpm = run.TempoAt(box);
@@ -162,12 +163,11 @@ namespace Shift
                 : beat < 0 ? words.Get("game.countin", countIn)
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
-            int visibleBoxes = tutorial && run.DeliveryStreak >= tutorialGoal ? run.Delivered + run.Rejected : run.TotalBoxes;
-            line.Present(run, visibleBoxes, preview ? 0d : time, options.TimingOffset / 1000d);
+            line.Present(run, boxLimit, preview ? 0d : time, options.TimingOffset / 1000d);
             if (workOrder != null)
-                workOrder.Present(run, box, step, time, inputTime, tutorial, tutorialGoal, options);
+                workOrder.Present(run, box, step, time, inputTime, tutorial, tutorialGoal, tutorialDelivered, options);
             if (noteLane != null)
-                noteLane.Present(run, time, inputTime, preview, resumeLead);
+                noteLane.Present(run, time, inputTime, preview, resumeLead, boxLimit);
             bool pulse = !options.ReduceFlash && step >= 0 && inputTime >= run.TimeAt(beat) && inputTime - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {
@@ -177,7 +177,8 @@ namespace Shift
             }
         }
 
-        private void PresentForeman(BoxFoldingRun run, double time, int beat, int countIn, bool preview, bool warning, ChartCueKind? cue)
+        private void PresentForeman(BoxFoldingRun run, double time, int beat, int countIn, bool preview, bool warning,
+            ChartCueKind? cue, string dialogue)
         {
             SetVisible(foremanBubble, true);
             int completed = run.Delivered + run.Rejected;
@@ -195,12 +196,12 @@ namespace Shift
                 foremanReactedAt = !preview && completed > 0 ? time : double.NegativeInfinity;
             }
 
-            string message = warning ? words.Get("game.foremanline")
+            string message = dialogue ?? (warning ? words.Get("game.foremanline")
                 : preview ? words.Get("hud.ready")
                 : cue.HasValue ? CueMessage(cue.Value)
                 : run.UsesSongChart && beat < 0 ? words.Get("chart.listen")
                 : beat < 0 ? words.Get("game.countin", countIn)
-                : BoxVerdict(result);
+                : BoxVerdict(result));
             if (message != previousForemanLine)
             {
                 previousForemanLine = message;

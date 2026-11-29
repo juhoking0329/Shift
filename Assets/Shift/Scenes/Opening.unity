@@ -522,11 +522,30 @@ MonoBehaviour:
   acceptedSound: {fileID: 8300000, guid: b884c43bda2d9e04cb2990f0f61230d3, type: 3}
   rejectedSound: {fileID: 8300000, guid: 332896424f0a4e38b6086311ccaaf0dd, type: 3}
   selectSound: {fileID: 8300000, guid: 6b5feccd7f2c42aa8583188b87b50f27, type: 3}
-  menuRecording: {fileID: 8300000, guid: f6606f4c56d745f7b01be4be9c2da685, type: 3}
+  menuRecording: {fileID: 8300000, guid: d8b52b9384f14ce6a70065cca8df4ef9, type: 3}
+  stageSelectRecording: {fileID: 8300000, guid: f33b628b89194eb09a47b7dc0ca28061, type: 3}
+  resultLowMusic: {fileID: 8300000, guid: db145f9c9bee4f73899f26c774a9093f, type: 3}
+  resultClearMusic: {fileID: 8300000, guid: 24727fad722e462a94ad2e3ffb0a1e23, type: 3}
+  resultPerfectMusic: {fileID: 8300000, guid: efd6340e481b44c4a51871a98a604016, type: 3}
+  cutterReadySound: {fileID: 8300000, guid: 8b23e27801dc4b9ba8f664989f28de55, type: 3}
+  cutterRetractSound: {fileID: 8300000, guid: a5f7ee4413344e53b808b3e0ab250d2d, type: 3}
+  cutterCutSound: {fileID: 8300000, guid: 3b3eb54434f34bab9b403219eabd8f0d, type: 3}
+  receiptPrintSound: {fileID: 8300000, guid: 5ba9ac055a99453d8eee94d63dcde470, type: 3}
+  stageUnlockSound: {fileID: 8300000, guid: 7dbf0fc46b434a84a292822b039286c9, type: 3}
+  gradeF: {fileID: 8300000, guid: 9d40de469e6743c8b59bd04efd9fb887, type: 3}
+  gradePerfect: {fileID: 8300000, guid: 9ab72e2b548d47b4b4b9ed01190a3c95, type: 3}
   settingsTick: {fileID: 8300000, guid: 106cadbe4029492784bccc3a395e13cd, type: 3}
   openingTitleSound: {fileID: 8300000, guid: b61b83b7af50444ca10e11f5655a44ee, type: 3}
   openingTitleVoice: {fileID: 8300000, guid: 74a4948b010b4ebf99fbf22c927f7571, type: 3}
   roundEndSound: {fileID: 8300000, guid: 5027410392754fce97cfa3ad3bdd24b4, type: 3}
+  tutorialDialogueRecordings:
+  - {fileID: 8300000, guid: 39c923ee82be40708082d251ea170cc6, type: 3}
+  - {fileID: 8300000, guid: 92df0f698628413abefc8c89e179352a, type: 3}
+  - {fileID: 8300000, guid: c959bc694eaa45eb87bd5c888518e5e9, type: 3}
+  - {fileID: 8300000, guid: 6c72ba606d0f43118b3a5fb6b0aac803, type: 3}
+  - {fileID: 8300000, guid: 269ec93e59094d16b9a16efe38edbe93, type: 3}
+  - {fileID: 8300000, guid: 7a6a586944d744d4a9cd0276cf0a722e, type: 3}
+  - {fileID: 8300000, guid: 93ca96395bda4104ab3f34b09fd6a3b6, type: 3}
   songCueRecordings:
   - {fileID: 8300000, guid: d083bf84586c4dd794110448e62b2999, type: 3}
   - {fileID: 8300000, guid: 52342adced224129b9e5db0ba9f29a71, type: 3}
@@ -1653,7 +1672,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10.53047}
+  m_AnchoredPosition: {x: -24, y: -10.53047}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &2142000019
@@ -2379,7 +2398,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.15, y: 0.22}
   m_AnchorMax: {x: 0.35, y: 0.43}
-  m_AnchoredPosition: {x: 0, y: -3.53047}
+  m_AnchoredPosition: {x: -24, y: -3.53047}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2142000056

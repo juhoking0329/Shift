@@ -3312,6 +3312,10 @@ MonoBehaviour:
     artwork: {fileID: 21300000, guid: 124e8b0d2b0705a406d3dcb3305a50da, type: 3}
   - grade: C
     artwork: {fileID: 21300000, guid: 3c97444d96e928366519f21815503f50, type: 3}
+  - grade: F
+    artwork: {fileID: 21300000, guid: d55471cd31f8b6c617e1a778b37b8c08, type: 3}
+  - grade: Perfect
+    artwork: {fileID: 21300000, guid: 43b393f045221b9a52b4cc8f467eb36a, type: 3}
   animatedCover: {fileID: 2166000003}
   coverFrames:
     texture: {fileID: 2800000, guid: bbaf5b1794614cefa4698a62b371349e, type: 3}
@@ -4973,7 +4977,7 @@ RectTransform:
   m_GameObject: {fileID: 2189100150}
   m_LocalRotation: {x: 0, y: 0, z: 0.10452846326765346, w: 0.9945218953682733}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4, y: 1, z: 1}
+  m_LocalScale: {x: 4.55, y: 1.16, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2189100161}

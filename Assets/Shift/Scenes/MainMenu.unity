@@ -8404,14 +8404,6 @@ MonoBehaviour:
       texture: {fileID: 2800000, guid: 8913fd3db0f644fb8430af53f80b5196, type: 3}
       columns: 5
       rows: 5
-  - walk:
-      texture: {fileID: 2800000, guid: 0ba9b4abeccb4c83831ce39122eb2018, type: 3}
-      columns: 5
-      rows: 5
-    carry:
-      texture: {fileID: 2800000, guid: 124be12eaccb401da976b971d66f54b8, type: 3}
-      columns: 5
-      rows: 5
   parcels:
   - {fileID: 2195500025}
   - {fileID: 2195500029}
@@ -8423,7 +8415,7 @@ MonoBehaviour:
     rows: 9
   cycleSeconds: 4.2
   beltSpeed: 0.155
-  beltHeight: 0.237
+  beltHeight: .225
 --- !u!1 &2195500010
 GameObject:
   m_ObjectHideFlags: 0
@@ -8604,8 +8596,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2195500001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.57, y: 0.16}
-  m_AnchorMax: {x: 0.57, y: 0.16}
+  m_AnchorMin: {x: 0.57, y: 0.225}
+  m_AnchorMax: {x: 0.57, y: 0.225}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 103.2, y: 81.6}
   m_Pivot: {x: 0.5, y: 0}
@@ -8678,8 +8670,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2195500001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.78, y: 0.16}
-  m_AnchorMax: {x: 0.78, y: 0.16}
+  m_AnchorMin: {x: 0.78, y: 0.225}
+  m_AnchorMax: {x: 0.78, y: 0.225}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 103.2, y: 81.6}
   m_Pivot: {x: 0.5, y: 0}
@@ -8752,8 +8744,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2195500001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.89, y: 0.16}
-  m_AnchorMax: {x: 0.89, y: 0.16}
+  m_AnchorMin: {x: 0.89, y: 0.225}
+  m_AnchorMax: {x: 0.89, y: 0.225}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 103.2, y: 81.6}
   m_Pivot: {x: 0.5, y: 0}
@@ -8981,8 +8973,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2142000013}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.212}
-  m_AnchorMax: {x: 0.08, y: 0.212}
+  m_AnchorMin: {x: 0.08, y: 0.193}
+  m_AnchorMax: {x: 0.08, y: 0.193}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 148, y: 148}
   m_Pivot: {x: 0.5, y: 0}
@@ -9129,8 +9121,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2142000013}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.08, y: 0.227}
-  m_AnchorMax: {x: 0.08, y: 0.227}
+  m_AnchorMin: {x: 0.08, y: 0.202}
+  m_AnchorMax: {x: 0.08, y: 0.202}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 148, y: 148}
   m_Pivot: {x: 0.5, y: 0}
@@ -9193,14 +9185,6 @@ MonoBehaviour:
     speed: 0.065
     framesPerSecond: 16
     phase: 0
-  - artwork: {fileID: 2195700007}
-    frames:
-      texture: {fileID: 2800000, guid: 5bba907da506468798e7723b5e1f3bfe, type: 3}
-      columns: 5
-      rows: 5
-    speed: 0.055
-    framesPerSecond: 16
-    phase: 0
   - artwork: {fileID: 2195700011}
     frames:
       texture: {fileID: 2800000, guid: 0ba9b4abeccb4c83831ce39122eb2018, type: 3}
@@ -9209,6 +9193,16 @@ MonoBehaviour:
     speed: 0.073
     framesPerSecond: 16
     phase: 0
+    rearOnly: 1
+  - artwork: {fileID: 2195700007}
+    frames:
+      texture: {fileID: 2800000, guid: 5bba907da506468798e7723b5e1f3bfe, type: 3}
+      columns: 5
+      rows: 5
+    speed: 0.055
+    framesPerSecond: 16
+    phase: 0
+    frontLane: 1
 --- !u!1 &2195900000
 GameObject:
   m_ObjectHideFlags: 0

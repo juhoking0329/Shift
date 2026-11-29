@@ -1,4 +1,5 @@
 using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -25,12 +26,23 @@ namespace Shift
         private float selectionSeconds = 0.5f;
         [SerializeField, Tooltip("스테이지 이름 위에 남는 클리어 등급과 움직이는 도장의 등급입니다.")]
         private Text clearGrade;
+        [SerializeField, Tooltip("퍼펙트 기록에 사용하는 별도 도장 잉크 색입니다.")]
+        private Color perfectInk = new Color32(19, 103, 95, 255);
 
         private bool available, progressKnown, focused;
         private double selectionStartedAt;
+        private Graphic gradeOutline;
+        private Color normalGradeInk, normalOutlineInk;
 
         internal RectTransform Card => (RectTransform)transform;
         internal RectTransform GradeStampPoint => (RectTransform)clearGrade.transform.parent;
+
+        private void Awake()
+        {
+            gradeOutline = GradeStampPoint.GetComponent<RhythmOvalOutline>();
+            normalGradeInk = clearGrade.color;
+            if (gradeOutline != null) normalOutlineInk = gradeOutline.color;
+        }
 
         internal void Initialize(RhythmWords words, Font font, int index)
         {
@@ -78,7 +90,7 @@ namespace Shift
 
         internal bool Locked => !available;
 
-        internal IEnumerator RevealLock()
+        internal IEnumerator RevealLock(Action unlocked)
         {
             RectTransform icon = (RectTransform)lockIcon.transform;
             Vector2 start = icon.anchoredPosition;
@@ -94,6 +106,7 @@ namespace Shift
                 {
                     artwork.uvRect = new Rect((frame % columns) * frameSize,
                         (rows - 1 - frame / columns) * frameSize, frameSize, frameSize);
+                    if (frame == 4) unlocked?.Invoke();
                     yield return frameDuration;
                 }
 
@@ -119,7 +132,10 @@ namespace Shift
 
         internal void ShowGrade(string grade)
         {
-            clearGrade.text = grade ?? string.Empty;
+            bool perfect = grade == "Perfect";
+            clearGrade.text = perfect ? "P" : grade ?? string.Empty;
+            clearGrade.color = perfect ? perfectInk : normalGradeInk;
+            if (gradeOutline != null) gradeOutline.color = perfect ? perfectInk : normalOutlineInk;
             clearGrade.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(grade));
         }
     }
