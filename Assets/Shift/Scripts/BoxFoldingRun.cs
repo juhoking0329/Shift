@@ -78,7 +78,6 @@ namespace Shift
         private readonly int[] chartNotes;
         private readonly int[] nextChartNote;
         private readonly RhythmChartCue[] chartCues;
-        private readonly (double time, double distance, double multiplier)[] scrollChanges;
         private int nextBeatToClose;
         private int perfectBoxes;
         private int heldStampBox = -1;
@@ -130,18 +129,6 @@ namespace Shift
             beatSamples = new int[beats.Length + 1];
             countInStride = SamplesPerBeat(chart.boxes[0].bpm);
             chartCues = chart.cues ?? Array.Empty<RhythmChartCue>();
-            var changes = new List<(double time, double distance, double multiplier)>();
-            double scrollTime = 0d, scrollDistance = 0d, scrollMultiplier = 1d;
-            foreach (RhythmChartCue cue in chartCues)
-            {
-                if (cue.kind is not (ChartCueKind.Fast or ChartCueKind.Slow)) continue;
-                scrollDistance += (cue.time - scrollTime) * scrollMultiplier;
-                scrollTime = cue.time;
-                // 두 배로 촘촘해지는 채보에서도 빠른 구간의 노트 간격을 확보합니다.
-                scrollMultiplier = cue.kind == ChartCueKind.Fast ? 2.15d : 0.72d;
-                changes.Add((scrollTime, scrollDistance, scrollMultiplier));
-            }
-            scrollChanges = changes.ToArray();
             var notes = new List<int>(beats.Length);
 
             for (int box = 0; box < boxes.Length; box++)
@@ -204,17 +191,6 @@ namespace Shift
         public double NextNoteTime(int beat) => TimeAt(UsesSongChart ? nextChartNote[beat] : beat + 1);
         public double BeatLengthAt(int beat) => NextNoteTime(beat) - TimeAt(beat);
         public double BeatDeadline(int beat) => Math.Min(TimeAt(beat) + judgement.RecognitionWindowMs / 1000d, Midpoint(beat));
-
-        public double ScrollTimeAt(double time)
-        {
-            if (scrollChanges == null) return time;
-            for (int index = scrollChanges.Length - 1; index >= 0; index--)
-            {
-                var change = scrollChanges[index];
-                if (time >= change.time) return change.distance + (time - change.time) * change.multiplier;
-            }
-            return time;
-        }
 
         public int CountInNumber(double time)
         {

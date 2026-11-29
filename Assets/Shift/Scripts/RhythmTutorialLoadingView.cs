@@ -24,7 +24,7 @@ namespace Shift
             cover.ResetCutter(atTapeStart: true);
         }
 
-        internal IEnumerator CutTape() => cover.CutTape(approachTape: false);
+        internal IEnumerator CutTape(System.Action cutStarted = null) => cover.CutTape(approachTape: false, cutStarted: cutStarted);
 
         internal IEnumerator Open()
         {

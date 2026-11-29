@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,10 @@ namespace Shift
         private RectTransform[] measureMarkers;
         [SerializeField, Min(1f), Tooltip("노트가 1초에 이동하는 UI 좌표 거리입니다.")]
         private float speed = 164f;
+        [SerializeField, Min(0.1f), Tooltip("빠른 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
+        private float fastSpeedScale = 2f;
+        [SerializeField, Min(0.1f), Tooltip("느린 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
+        private float slowSpeedScale = 0.5f;
         [SerializeField, Range(0.1f, 1f), Tooltip("기존 크기 대비 노트 아이콘의 배율입니다.")]
         private float iconScale = 0.75f;
         [SerializeField, Tooltip("L, R, 누르기, 떼기 그림의 왼쪽 투명 여백 비율입니다.")]
@@ -36,6 +41,44 @@ namespace Shift
         [SerializeField, Range(0f, 1f), Tooltip("실패한 노트에 섞는 검은색의 비율입니다.")]
         private float missDarkness = 0.25f;
 
+        private BoxFoldingRun scrollRun;
+        private readonly List<(double time, double distance, float scale)> scrollChanges = new();
+
+        private void OnValidate() => scrollRun = null;
+
+        private void PrepareScroll(BoxFoldingRun run)
+        {
+            if (scrollRun == run) return;
+            scrollRun = run;
+            scrollChanges.Clear();
+            if (!run.UsesSongChart) return;
+
+            int baseTempo = Mathf.Max(1, run.TempoAt(0));
+            float scale = 1f;
+            double changedAt = 0d, distance = 0d;
+            for (int box = 0; box < run.TotalBoxes; box++)
+            {
+                float ratio = (float)run.TempoAt(box) / baseTempo;
+                float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? slowSpeedScale : 1f;
+                if (Mathf.Approximately(next, scale)) continue;
+                double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
+                distance += (time - changedAt) * scale;
+                changedAt = time;
+                scale = next;
+                scrollChanges.Add((time, distance, scale));
+            }
+        }
+
+        private double ScrollTimeAt(double time)
+        {
+            for (int index = scrollChanges.Count - 1; index >= 0; index--)
+            {
+                var change = scrollChanges[index];
+                if (time >= change.time) return change.distance + (time - change.time) * change.scale;
+            }
+            return time;
+        }
+
         internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead, int boxLimit)
         {
             double playhead = preview ? run.TimeAt(0) - 0.65 : judgementTime;
@@ -43,14 +86,15 @@ namespace Shift
             float judgementX = track.InverseTransformPoint(lineEdge).x;
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
-            double scrollTime = run.ScrollTimeAt(playhead) - resumeLead * ((rightEdge - judgementX + 12f) / speed);
+            PrepareScroll(run);
+            double scrollTime = ScrollTimeAt(playhead) - resumeLead * ((rightEdge - judgementX + 12f) / speed);
             int first = FirstVisibleBox(run, boxLimit, scrollTime + (leftEdge - judgementX - 48f) / speed) * BoxFoldingRun.BeatsPerBox;
             PresentMeasureMarkers(run, scrollTime, first / BoxFoldingRun.BeatsPerBox, boxLimit, judgementX, leftEdge, rightEdge);
             int visible = 0;
 
             for (int index = first; index < boxLimit * BoxFoldingRun.BeatsPerBox && visible < notes.Length; index++)
             {
-                double noteScrollTime = run.ScrollTimeAt(run.TimeAt(index));
+                double noteScrollTime = ScrollTimeAt(run.TimeAt(index));
                 float leadingX = judgementX + (float)(noteScrollTime - scrollTime) * speed;
                 if (leadingX > rightEdge)
                     break;
@@ -97,7 +141,7 @@ namespace Shift
                 if (beat.Action == FoldingAction.StampPress)
                 {
                     // 띠의 끝이 Space를 떼는 위치에 닿도록 입력 사이의 실제 간격을 유지합니다.
-                    float holdWidth = (float)(run.ScrollTimeAt(run.NextNoteTime(index)) - noteScrollTime) * speed;
+                    float holdWidth = (float)(ScrollTimeAt(run.NextNoteTime(index)) - noteScrollTime) * speed;
                     if (leadingX + holdWidth >= leftEdge && visible + (showIcon ? 1 : 0) < notes.Length)
                         Draw(notes[visible++], stampNote, HoldPaper, leadingX + holdWidth * 0.5f, holdWidth, 12f * iconScale, tint);
                 }
@@ -109,13 +153,13 @@ namespace Shift
                 notes[index].enabled = false;
         }
 
-        private static int FirstVisibleBox(BoxFoldingRun run, int boxLimit, double leftTime)
+        private int FirstVisibleBox(BoxFoldingRun run, int boxLimit, double leftTime)
         {
             int first = 0, last = boxLimit;
             while (first < last)
             {
                 int middle = (first + last) / 2;
-                double end = run.ScrollTimeAt(run.TimeAt((middle + 1) * BoxFoldingRun.BeatsPerBox - 1));
+                double end = ScrollTimeAt(run.TimeAt((middle + 1) * BoxFoldingRun.BeatsPerBox - 1));
                 if (end < leftTime) first = middle + 1;
                 else last = middle;
             }
@@ -128,7 +172,7 @@ namespace Shift
             int visible = 0;
             for (int box = firstBox; box < boxLimit && visible < measureMarkers.Length; box++)
             {
-                float x = lineX + (float)(run.ScrollTimeAt(run.TimeAt(box * BoxFoldingRun.BeatsPerBox)) - scrollTime) * speed;
+                float x = lineX + (float)(ScrollTimeAt(run.TimeAt(box * BoxFoldingRun.BeatsPerBox)) - scrollTime) * speed;
                 if (x > right) break;
                 if (x < left) continue;
                 RectTransform marker = measureMarkers[visible++];
