@@ -79,6 +79,9 @@ namespace Shift
         private readonly int[] nextChartNote;
         private readonly RhythmChartCue[] chartCues;
         private int nextBeatToClose;
+        private int nextStopCue;
+        private int playedStopCue = -1;
+        private double stopCueStartedAt;
         private int perfectBoxes;
         private int heldStampBox = -1;
 
@@ -249,13 +252,40 @@ namespace Shift
                 for (int index = chartCues.Length - 1; index >= 0; index--)
                 {
                     RhythmChartCue cue = chartCues[index];
-                    if (time < cue.time) continue;
+                    if (cue.kind == ChartCueKind.Stop && index != playedStopCue) continue;
+                    double startedAt = cue.kind == ChartCueKind.Stop ? stopCueStartedAt : cue.time;
+                    if (time < startedAt) continue;
                     kind = cue.kind;
                     double duration = kind is ChartCueKind.Stop or ChartCueKind.Slow or ChartCueKind.Fast ? 1.15 : 0.55;
-                    return time - cue.time < duration;
+                    return time - startedAt < duration;
                 }
             }
             kind = default;
+            return false;
+        }
+
+        public bool TryConsumeStopCue(double songTime, double timingOffsetMs, int inputBeat = -1)
+        {
+            while (chartCues != null && nextStopCue < chartCues.Length)
+            {
+                RhythmChartCue cue = chartCues[nextStopCue];
+                if (cue.kind != ChartCueKind.Stop)
+                {
+                    nextStopCue++;
+                    continue;
+                }
+
+                int beat = NearestBeat(cue.time);
+                bool attachedToNote = beat >= 0 && beat < TotalBeats && SampleAt(beat) == SampleForTime(cue.time);
+                if (inputBeat >= 0 ? !attachedToNote || inputBeat != beat
+                    : JudgementTime(songTime, timingOffsetMs) < (attachedToNote ? BeatDeadline(beat) : cue.time))
+                    return false;
+
+                playedStopCue = nextStopCue;
+                stopCueStartedAt = songTime;
+                nextStopCue++;
+                return true;
+            }
             return false;
         }
 

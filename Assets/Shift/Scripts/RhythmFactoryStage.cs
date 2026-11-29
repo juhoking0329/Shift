@@ -44,7 +44,7 @@ namespace Shift
             if (gradeOutline != null) normalOutlineInk = gradeOutline.color;
         }
 
-        internal void Initialize(RhythmWords words, Font font, int index)
+        internal void Initialize(RhythmWords words, Font font, Font gradeFont, int index)
         {
             number.text = index.ToString();
             title.text = words.GetOrDefault($"stage.name.{index}", words.Get("paper.stage", index));
@@ -53,6 +53,7 @@ namespace Shift
                 number.font = font;
                 title.font = font;
             }
+            if (gradeFont != null) clearGrade.font = gradeFont;
         }
 
         internal void Focus(bool selected)

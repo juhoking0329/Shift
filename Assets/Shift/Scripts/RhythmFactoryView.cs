@@ -37,6 +37,8 @@ namespace Shift
         [SerializeField] private Text playerSelection;
         [SerializeField, Tooltip("한글과 영문 조작 안내에 쓰는 글꼴입니다.")]
         private Font shortcutFont;
+        [SerializeField, Tooltip("모든 언어에서 스테이지 등급 도장에 사용하는 글꼴입니다.")]
+        private Font gradeFont;
         [SerializeField, Tooltip("강아지의 걷기, 달리기, 대기 프레임을 표시합니다.")]
         private RawImage playerMotion;
         [SerializeField] private RhythmSpriteSheet playerMotionFrames, playerIdleFrames;
@@ -118,7 +120,7 @@ namespace Shift
             if (shortcutFont != null && words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
                 tutorialShortcut.font = playerSelection.font = shortcutFont;
             for (int index = 0; index < stages.Length; index++)
-                stages[index].Initialize(words, font, index + 1);
+                stages[index].Initialize(words, font, gradeFont, index + 1);
         }
 
         internal void ShowProgress(Func<int, bool> isUnlocked, int stampStage = 0)

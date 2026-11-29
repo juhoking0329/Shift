@@ -20,6 +20,7 @@ settings.newkey	누르고 입력하세요	Click to change	クリックして変�
 settings.waitkey	새 키를 누르세요	Press a new key	新しいキーを押してください	请按下新键
 settings.credits	제작진	Credits	クレジット	制作名单
 settings.team	Game Off 2026 · 리듬 머신 팀	Game Off 2026 · Rhythm Machine team	Game Off 2026 · リズムマシン制作チーム	Game Off 2026 · 节拍机器制作团队
+settings.chrome	본 게임은 <b>크롬(Chrome) 브라우저</b>에 최적화되어 있습니다.	This game is optimized for the <b>Google Chrome browser</b>.	本ゲームは<b>Google Chromeブラウザ</b>に最適化されています。	本游戏已针对 <b>Google Chrome 浏览器</b>优化。
 settings.replay	튜토리얼 다시 하기	Replay tutorial	チュートリアルをもう一度	重玩教程
 settings.replaylocked	첫 튜토리얼을 마치면 열립니다.	Complete the first tutorial to unlock replay.	最初のチュートリアルをクリアすると解放されます。	完成首次教程后解锁重玩。
 settings.master	배경음	Background music	背景音	背景音

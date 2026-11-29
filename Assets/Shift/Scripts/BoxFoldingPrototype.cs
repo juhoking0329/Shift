@@ -101,6 +101,8 @@ namespace Shift
         private AudioClip gradeAPlus, gradeA, gradeBPlus, gradeB, gradeC, gradeF, gradePerfect;
         [SerializeField, Tooltip("채보 안내 음성입니다. STOP, Three, Two, One, Go, 천천히, 빠르게 순서입니다.")]
         private AudioClip[] songCueRecordings;
+        [SerializeField, Tooltip("언어별 채보 안내 음성입니다. 천천히와 빠르게를 각각 연결합니다.")]
+        private AudioClip englishSlowCue, englishFastCue, japaneseSlowCue, japaneseFastCue, chineseSlowCue, chineseFastCue;
         [SerializeField, Tooltip("작업반장이 읽는 한국어 튜토리얼 대사입니다. 안내 세 줄과 마무리 네 줄 순서입니다.")]
         private AudioClip[] tutorialDialogueRecordings;
         [SerializeField, Tooltip("안내 세 줄과 마무리 네 줄 순서로 넣는 언어별 튜토리얼 음성입니다.")]
@@ -130,6 +132,7 @@ namespace Shift
         private AudioSource settingsMetronome;
         private AudioSource sequenceEffects;
         private AudioClip clickTrack, roundMusic, menuMusic, previewClick, timingLoop, tutorialMusic;
+        private RhythmLanguage chartVoiceLanguage;
         private int menuResumeSample, stageSelectResumeSample;
         private bool generatedRoundMusic;
         private BoxFoldingRun run;
@@ -422,6 +425,7 @@ namespace Shift
                 int completedBefore = run.Delivered + run.Rejected;
                 run.Advance(BoxFoldingRun.JudgementTime(previousTime, options.TimingOffset),
                     IsTutorial ? TutorialGoal - tutorialPreviousDeliveries : int.MaxValue);
+                while (run.TryConsumeStopCue(previousTime, options.TimingOffset)) PlayStopCue();
                 int completed = run.Delivered + run.Rejected;
                 if (completed > completedBefore)
                 {
@@ -1344,8 +1348,21 @@ namespace Shift
         {
             AudioClip recording = IsTutorial ? null : ActiveStage.Recording;
             generatedRoundMusic = recording == null;
-            clickTrack = run.UsesSongChart ? RhythmMusic.ChartVoiceTrack(run, songCueRecordings) : RhythmMusic.Track(run, true);
+            clickTrack = run.UsesSongChart ? BuildChartVoiceTrack() : RhythmMusic.Track(run, true);
             roundMusic = recording != null ? recording : RhythmMusic.Track(run, false);
+        }
+
+        private AudioClip BuildChartVoiceTrack()
+        {
+            chartVoiceLanguage = options.Language;
+            var (slow, fast) = chartVoiceLanguage switch
+            {
+                RhythmLanguage.English => (englishSlowCue, englishFastCue),
+                RhythmLanguage.Japanese => (japaneseSlowCue, japaneseFastCue),
+                RhythmLanguage.Chinese => (chineseSlowCue, chineseFastCue),
+                _ => ((AudioClip)null, (AudioClip)null)
+            };
+            return RhythmMusic.ChartVoiceTrack(run, songCueRecordings, slow, fast);
         }
 
         private double MusicStartDelay => generatedRoundMusic || run.UsesSongChart ? 0d : run.TimeAt(0);
@@ -1388,9 +1405,28 @@ namespace Shift
 
         private void Resume(double now)
         {
+            bool replaceChartVoice = run.UsesSongChart && chartVoiceLanguage != options.Language;
+            if (replaceChartVoice)
+            {
+                metronome.Stop();
+                metronome.clip = null;
+                if (clickTrack != null) Destroy(clickTrack);
+                clickTrack = BuildChartVoiceTrack();
+            }
+
             if (audioPaused)
             {
-                metronome.UnPause();
+                if (replaceChartVoice)
+                {
+                    int sample = run.SampleForTime(frozenTime);
+                    if (clickTrack != null && sample < clickTrack.samples)
+                    {
+                        metronome.clip = clickTrack;
+                        metronome.timeSamples = sample;
+                        metronome.Play();
+                    }
+                }
+                else metronome.UnPause();
                 origin = now - frozenTime;
                 if (musicWaitingForFirstBeat) musicSource.PlayScheduled(origin + MusicStartDelay);
                 else musicSource.UnPause();
@@ -1467,7 +1503,11 @@ namespace Shift
                 if (action == FoldingAction.SwipeRelease) run?.ReleaseStamp(frozenTime);
                 return;
             }
-            if (!run.RecordInput(action, SongTime(context.time), options.TimingOffset)) return;
+            double songTime = SongTime(context.time);
+            if (!run.RecordInput(action, songTime, options.TimingOffset)) return;
+            double judgementTime = BoxFoldingRun.JudgementTime(songTime, options.TimingOffset);
+            int beat = run.NearestBeat(judgementTime);
+            if (run.TryConsumeStopCue(songTime, options.TimingOffset, beat)) PlayStopCue();
 
             AudioClip clip = action switch
             {
@@ -1638,6 +1678,13 @@ namespace Shift
         private void PlayCutterCut() => PlaySequenceSound(cutterCutSound, .78f);
         private void PlayReceiptPrint() => PlaySequenceSound(receiptPrintSound, .8f);
         private void PlayStageUnlock() => PlayPaperSound(stageUnlockSound, .85f);
+
+        private void PlayStopCue()
+        {
+            int index = (int)ChartCueKind.Stop;
+            if (songCueRecordings != null && index < songCueRecordings.Length)
+                PlayPaperSound(songCueRecordings[index], clickVolume);
+        }
 
         private void PlaySequenceSound(AudioClip sound, float gain)
         {

@@ -13,6 +13,7 @@ TrueTypeFontImporter:
   - Yomogi
   fallbackFontReferences:
   - {fileID: 12800000, guid: ec677a46b8ac4a8bb2345ac512b49c3a, type: 3}
+  - {fileID: 12800000, guid: 1345e5befec6450786cfb073d39fba4e, type: 3}
   customCharacters:
   fontRenderingMode: 0
   ascentCalculationMode: 1

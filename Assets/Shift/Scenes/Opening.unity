@@ -578,6 +578,12 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1391be5a1ad847c4886ced12ce538991, type: 3}
   - {fileID: 8300000, guid: 49cd6f00f4ba4bdcb26a4f55468d562a, type: 3}
   - {fileID: 8300000, guid: f7082c452422488dadfa97c4de0abaca, type: 3}
+  chineseSlowCue: {fileID: 8300000, guid: cca34a83189c492e83e94c44850b73fb, type: 3}
+  chineseFastCue: {fileID: 8300000, guid: 26706e0b110a4f02aa39a7a3c3a6c3f2, type: 3}
+  englishSlowCue: {fileID: 8300000, guid: d44c96ddbde648ef9d0c75dd1f84e401, type: 3}
+  englishFastCue: {fileID: 8300000, guid: 3f18bb049a9c4836a8ec271934e2c213, type: 3}
+  japaneseSlowCue: {fileID: 8300000, guid: e3784590d53f4e499601fccfcdc411ab, type: 3}
+  japaneseFastCue: {fileID: 8300000, guid: 30aee3de0e34445581d06300c1d5f1ca, type: 3}
   gradeAPlus: {fileID: 8300000, guid: 7f36bbd7cc6643acaf7cfd27b3a8dbe5, type: 3}
   gradeA: {fileID: 8300000, guid: 290f1bafc44748778aa45c768b4529c2, type: 3}
   gradeBPlus: {fileID: 8300000, guid: f46215854a5c4555bfced42f59d27bf3, type: 3}
@@ -1357,11 +1363,7 @@ MonoBehaviour:
   - {fileID: 12800000, guid: ce2ff3b548c546f79df2ba76761d3964, type: 3}
   - {fileID: 12800000, guid: ec677a46b8ac4a8bb2345ac512b49c3a, type: 3}
   - {fileID: 12800000, guid: ea7ee5196ccb456e97804054a873482f, type: 3}
-  receiptFonts:
-  - {fileID: 12800000, guid: 3ff5c42d82592d74e87dfbaba2df4903, type: 3}
-  - {fileID: 12800000, guid: 8dba4e80bfb44233a341fe27297c3672, type: 3}
-  - {fileID: 12800000, guid: 2570a8ffd5094c32931ec682be77f497, type: 3}
-  - {fileID: 12800000, guid: 1345e5befec6450786cfb073d39fba4e, type: 3}
+  receiptFont: {fileID: 12800000, guid: 9e5f185ec06d4ac5b81a661149667af1, type: 3}
   curtainStyle: 0
   curtainRoot: {fileID: 2130000968}
   paperLeft: {fileID: 2130000970}

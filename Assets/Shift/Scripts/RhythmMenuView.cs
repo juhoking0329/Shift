@@ -21,8 +21,8 @@ namespace Shift
         private TextAsset translations;
         [SerializeField, Tooltip("선택 사항입니다. 언어별 글꼴을 한국어 · 영어 · 일본어 · 중국어 간체 순서로 교체합니다.")]
         private Font[] fontOverrides;
-        [SerializeField, Tooltip("결과 영수증의 글꼴을 한국어 · 영어 · 일본어 · 중국어 간체 순서로 지정합니다.")]
-        private Font[] receiptFonts;
+        [SerializeField, Tooltip("모든 언어에서 결과 영수증에 사용하는 글꼴입니다.")]
+        private Font receiptFont;
 
         [Header("전환 효과")]
         [SerializeField, Tooltip("종이 덮개와 픽셀 암전 중 하나를 선택합니다.")]
@@ -91,9 +91,8 @@ namespace Shift
             Words.Language = language;
             Font font = LanguageFont(language);
             scenes.ApplyLanguage(Words, font);
-            int index = (int)language;
-            if (receiptFonts != null && index < receiptFonts.Length && receiptFonts[index] != null)
-                scenes.Find<RhythmStageBoxView>(RhythmScreen.StageResults).ApplyReceiptFont(receiptFonts[index]);
+            if (receiptFont != null)
+                scenes.Find<RhythmStageBoxView>(RhythmScreen.StageResults).ApplyReceiptFont(receiptFont);
             return font;
         }
 

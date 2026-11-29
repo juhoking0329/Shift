@@ -35,7 +35,7 @@ namespace Shift
             return Create(click ? "Rhythm Machine Metronome" : "Rhythm Machine Work Loop", run.SampleRate, samples);
         }
 
-        public static AudioClip ChartVoiceTrack(BoxFoldingRun run, AudioClip[] recordings)
+        public static AudioClip ChartVoiceTrack(BoxFoldingRun run, AudioClip[] recordings, AudioClip slow, AudioClip fast)
         {
             var cues = run.Cues;
             if (recordings == null || cues.Count == 0) return null;
@@ -45,9 +45,16 @@ namespace Shift
             for (int index = 0; index < cues.Count; index++)
             {
                 RhythmChartCue cue = cues[index];
+                if (cue.kind == ChartCueKind.Stop) continue;
                 int voice = (int)cue.kind;
-                if (voice < 0 || voice >= recordings.Length || recordings[voice] == null) continue;
-                AudioClip recording = recordings[voice];
+                if (voice < 0 || voice >= recordings.Length) continue;
+                AudioClip recording = cue.kind switch
+                {
+                    ChartCueKind.Slow when slow != null => slow,
+                    ChartCueKind.Fast when fast != null => fast,
+                    _ => recordings[voice]
+                };
+                if (recording == null) continue;
                 int start = run.SampleForTime(cue.time);
                 int end = index + 1 < cues.Count ? run.SampleForTime(cues[index + 1].time + .025f) : samples.Length;
                 int duration = Mathf.Min(Mathf.Min(end, samples.Length) - start, Mathf.CeilToInt(recording.length * run.SampleRate));
