@@ -24,6 +24,8 @@ namespace Shift
         private Worker[] workers;
         [SerializeField, Tooltip("메인메뉴에서 지정된 작업자 위치 중 앞뒤 한 명씩과 선택적으로 한 명을 표시합니다.")]
         private bool randomizeMenuWorkers;
+        [SerializeField, Tooltip("한 방향으로 이동한 뒤 화면 밖에서 다음 이동을 시작합니다.")]
+        private bool loopOffscreen;
         private int visibleWorkers;
         private int[] appearanceOrder;
 
@@ -59,6 +61,22 @@ namespace Shift
                 Worker worker = workers[index];
                 RhythmSpriteSheet frames = randomizeMenuWorkers ? workers[appearanceOrder[index]].frames : worker.frames;
                 RectTransform actor = worker.artwork.rectTransform;
+                float width = ((RectTransform)actor.parent).rect.width;
+                int frame = (int)(now * worker.framesPerSecond % (frames.LastFrame + 1));
+                if (loopOffscreen)
+                {
+                    float margin = (Mathf.Max(actor.pivot.x, 1f - actor.pivot.x) * actor.rect.width + 8f) / Mathf.Max(1f, width);
+                    float distance = 1f + 2f * margin;
+                    float travelProgress = Mathf.Repeat((float)(now * worker.speed / distance % 1d) + worker.phase, 1f);
+                    bool facesLeft = index % 2 != 0;
+                    float loopX = -margin + distance * (facesLeft ? 1f - travelProgress : travelProgress);
+                    Vector2 loopPosition = actor.anchoredPosition;
+                    loopPosition.x = (loopX - actor.anchorMin.x) * width;
+                    actor.anchoredPosition = loopPosition;
+                    frames.Show(worker.artwork, frame, facesLeft);
+                    continue;
+                }
+
                 float oneWay = (Right - Left) / worker.speed;
                 float leg = oneWay + TurnSeconds;
                 float t = (float)((now + worker.phase * leg * 2f) % (2f * leg));
@@ -70,10 +88,9 @@ namespace Shift
                 float facing = leftward ? -flip : flip;
 
                 Vector2 position = actor.anchoredPosition;
-                position.x = (x - actor.anchorMin.x) * ((RectTransform)actor.parent).rect.width;
+                position.x = (x - actor.anchorMin.x) * width;
                 actor.anchoredPosition = position;
                 actor.localScale = new Vector3(Mathf.Max(0.03f, Mathf.Abs(facing)), 1f, 1f);
-                int frame = (int)(now * worker.framesPerSecond % (frames.LastFrame + 1));
                 frames.Show(worker.artwork, frame, facing < 0f);
             }
         }

@@ -186,8 +186,8 @@ namespace Shift
 
         public static int PendingUnlock(int stageCount)
         {
-            int stage = PlayerPrefs.GetInt(PendingUnlockStageKey, 0);
-            return stage > 1 && stage <= stageCount && !IsStageUnlocked(stage) && Cleared(stage - 1) ? stage : 0;
+            int next = HighestUnlockedStage + 1;
+            return next > 1 && next <= stageCount && Cleared(next - 1) ? next : 0;
         }
 
         public static void RestoreLegacyUnlocks(int stageCount)

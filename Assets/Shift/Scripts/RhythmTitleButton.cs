@@ -44,16 +44,17 @@ namespace Shift
 
         private Vector3 iconScale;
         private Quaternion gearStart, smallGearStart, doorClosed;
-        private bool selected;
+        private bool selected, keyboardFocused;
         private float scaleAmount, scaleStartAmount, boxAmount, boxStartAmount;
         private float doorAngle, doorStartAngle;
-        private double selectionStartedAt;
+        private double selectionStartedAt, ringStartedAt;
         private Action<RhythmTitleButton, bool> pointerChanged;
 
         private bool HasRingFrames => animatedSelectionRing != null && selectionRingFrames.IsAvailable;
 
         internal Button Control { get; private set; }
-        internal float SelectionDrawRemaining => Mathf.Max(0f, RingDrawSeconds - (float)(Time.unscaledTimeAsDouble - selectionStartedAt));
+        internal float SelectionDrawRemaining => selected && !keyboardFocused
+            ? Mathf.Max(0f, RingDrawSeconds - (float)(Time.unscaledTimeAsDouble - ringStartedAt)) : 0f;
 
         internal void Capture(Action<RhythmTitleButton, bool> onPointerChanged)
         {
@@ -71,8 +72,12 @@ namespace Shift
         public void OnPointerEnter(PointerEventData eventData) => pointerChanged?.Invoke(this, true);
         public void OnPointerExit(PointerEventData eventData) => pointerChanged?.Invoke(this, false);
 
-        internal void SetSelected(bool value)
+        internal void SetSelected(bool value, bool focused)
         {
+            double now = Time.unscaledTimeAsDouble;
+            if (value && !focused && (!selected || keyboardFocused))
+                ringStartedAt = now;
+            keyboardFocused = focused;
             if (selected == value)
                 return;
 
@@ -85,7 +90,7 @@ namespace Shift
             }
             doorStartAngle = doorAngle;
             selected = value;
-            selectionStartedAt = Time.unscaledTimeAsDouble;
+            selectionStartedAt = now;
             Present();
         }
 
@@ -97,15 +102,16 @@ namespace Shift
             scaleAmount = Mathf.SmoothStep(scaleStartAmount, selected ? 1f : 0f, scaleProgress);
             float scale = Mathf.Lerp(1f, selectedScale, scaleAmount);
             icon.localScale = new Vector3(iconScale.x * scale, iconScale.y * scale, iconScale.z);
-            float ringProgress = Mathf.Clamp01(elapsed / RingDrawSeconds);
+            float ringProgress = keyboardFocused ? 1f : Mathf.Clamp01((float)(now - ringStartedAt) / RingDrawSeconds);
+            bool showRing = selected || keyboardFocused;
             if (HasRingFrames)
             {
-                if (selected) selectionRingFrames.ShowProgress(animatedSelectionRing, ringProgress);
+                if (showRing) selectionRingFrames.ShowProgress(animatedSelectionRing, ringProgress);
                 else selectionRingFrames.Show(animatedSelectionRing, -1);
             }
             else
-                selectionRing.fillAmount = selected ? ringProgress : 0f;
-            if (selected)
+                selectionRing.fillAmount = showRing ? ringProgress : 0f;
+            if (showRing)
             {
                 RectTransform ring = selectionRing.rectTransform;
                 float width = Mathf.Min(label.preferredWidth + 68f, label.rectTransform.rect.width);

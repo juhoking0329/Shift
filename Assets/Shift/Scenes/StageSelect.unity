@@ -14954,97 +14954,98 @@ MonoBehaviour:
       texture: {fileID: 2800000, guid: 28c4aa4c1cb24649bacc7cdf16d0de04, type: 3}
       columns: 5
       rows: 5
-    speed: 0.026
-    framesPerSecond: 11
+    speed: 0.0234
+    framesPerSecond: 9.9
     phase: 0
   - artwork: {fileID: 2195600027}
     frames:
       texture: {fileID: 2800000, guid: 73df1ae9e57940ba8ec49d92367bd5a9, type: 3}
       columns: 5
       rows: 5
-    speed: 0.045
-    framesPerSecond: 19
+    speed: 0.054
+    framesPerSecond: 22.8
     phase: 0.171
   - artwork: {fileID: 2195600031}
     frames:
       texture: {fileID: 2800000, guid: 7b4c210b9e324c538c077a6d31b7ba9c, type: 3}
       columns: 5
       rows: 5
-    speed: 0.028
-    framesPerSecond: 11
+    speed: 0.0252
+    framesPerSecond: 9.9
     phase: 0.342
   - artwork: {fileID: 2195600035}
     frames:
       texture: {fileID: 2800000, guid: b1a40b695bd1486c93e0f40ec52af26b, type: 3}
       columns: 5
       rows: 5
-    speed: 0.049
-    framesPerSecond: 19
+    speed: 0.0588
+    framesPerSecond: 22.8
     phase: 0.513
   - artwork: {fileID: 2195600039}
     frames:
       texture: {fileID: 2800000, guid: 0ba9b4abeccb4c83831ce39122eb2018, type: 3}
       columns: 5
       rows: 5
-    speed: 0.03
-    framesPerSecond: 11
+    speed: 0.027
+    framesPerSecond: 9.9
     phase: 0.684
   - artwork: {fileID: 2195600043}
     frames:
       texture: {fileID: 2800000, guid: 8e253e9b0c9a4cffba3f3cbc08048a3e, type: 3}
       columns: 5
       rows: 5
-    speed: 0.053
-    framesPerSecond: 19
+    speed: 0.0636
+    framesPerSecond: 22.8
     phase: 0.855
   - artwork: {fileID: 2195600047}
     frames:
       texture: {fileID: 2800000, guid: 8913fd3db0f644fb8430af53f80b5196, type: 3}
       columns: 5
       rows: 5
-    speed: 0.032
-    framesPerSecond: 11
+    speed: 0.0288
+    framesPerSecond: 9.9
     phase: 1.026
   - artwork: {fileID: 2195600051}
     frames:
       texture: {fileID: 2800000, guid: 506f78158bab4ebb9fb3e93b22a2f624, type: 3}
       columns: 5
       rows: 5
-    speed: 0.057
-    framesPerSecond: 19
+    speed: 0.0684
+    framesPerSecond: 22.8
     phase: 1.197
   - artwork: {fileID: 2195600055}
     frames:
       texture: {fileID: 2800000, guid: 5bba907da506468798e7723b5e1f3bfe, type: 3}
       columns: 5
       rows: 5
-    speed: 0.034
-    framesPerSecond: 11
+    speed: 0.0306
+    framesPerSecond: 9.9
     phase: 1.368
   - artwork: {fileID: 2195600059}
     frames:
       texture: {fileID: 2800000, guid: 80a7c36052cb434b9c9eb3f7c8e01458, type: 3}
       columns: 5
       rows: 5
-    speed: 0.061
-    framesPerSecond: 19
+    speed: 0.0732
+    framesPerSecond: 22.8
     phase: 1.539
   - artwork: {fileID: 2195600063}
     frames:
       texture: {fileID: 2800000, guid: fe5eeecbc69045178d7232a7d2176c58, type: 3}
       columns: 5
       rows: 5
-    speed: 0.036
-    framesPerSecond: 11
+    speed: 0.0324
+    framesPerSecond: 9.9
     phase: 1.71
   - artwork: {fileID: 2195600067}
     frames:
       texture: {fileID: 2800000, guid: 9a63a8a3a1854145890e2bc59abae147, type: 3}
       columns: 5
       rows: 5
-    speed: 0.065
-    framesPerSecond: 19
+    speed: 0.078
+    framesPerSecond: 22.8
     phase: 1.881
+  loopOffscreen: 1
 --- !u!1 &2195600080
 GameObject:
   m_ObjectHideFlags: 0

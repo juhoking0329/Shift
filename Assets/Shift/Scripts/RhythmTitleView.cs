@@ -116,7 +116,7 @@ namespace Shift
 
             int current = selectedIndex < 0 ? DefaultSelection : selectedIndex;
             int next = (current + direction + buttons.Length) % buttons.Length;
-            ChangeSelection(next);
+            ChangeSelection(next, keyboardFocus: true);
         }
 
         internal void ActivateSelection()
@@ -197,7 +197,6 @@ namespace Shift
             if (!menuReady || pendingActivation != null)
                 return;
 
-            ChangeSelection(Array.IndexOf(buttons, button));
             float remaining = button.SelectionDrawRemaining;
             if (remaining <= 0f)
                 action();
@@ -221,12 +220,12 @@ namespace Shift
             pendingActivation = null;
         }
 
-        private void ChangeSelection(int index, bool fromPointer = false)
+        private void ChangeSelection(int index, bool fromPointer = false, bool keyboardFocus = false)
         {
             selectedByPointer = fromPointer;
             selectedIndex = index;
             for (int i = 0; i < buttons.Length; i++)
-                buttons[i].SetSelected(i == index);
+                buttons[i].SetSelected(i == index && (fromPointer || keyboardFocus), i == index && keyboardFocus);
         }
     }
 }

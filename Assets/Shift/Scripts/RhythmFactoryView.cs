@@ -178,7 +178,7 @@ namespace Shift
 
             cameraStage = card;
             hamsterPinnedForUnlock = stampHamster != null;
-            if (hamsterPinnedForUnlock) stampHamster.PinAtHome(true);
+            if (hamsterPinnedForUnlock) stampHamster.HoldOnRoute();
             try
             {
                 yield return new WaitForSecondsRealtime(0.45f);
@@ -292,7 +292,7 @@ namespace Shift
             if (hamsterPinnedForUnlock)
             {
                 hamsterPinnedForUnlock = false;
-                stampHamster.PinAtHome(false);
+                stampHamster.ResetAtHome();
             }
             transferArm.gameObject.SetActive(false);
             FaceLeft(false);
@@ -330,7 +330,7 @@ namespace Shift
             if (hamsterPinnedForUnlock && cameraStage == null && position.x == target)
             {
                 hamsterPinnedForUnlock = false;
-                stampHamster.PinAtHome(false);
+                stampHamster.ResumeFollowing();
             }
         }
 

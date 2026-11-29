@@ -75,6 +75,12 @@ namespace Shift
             serving = false;
         }
 
+        private void OnDisable()
+        {
+            dog.enabled = false;
+            handoffParcel.enabled = false;
+        }
+
         internal void SetServing(bool active, float revealSeconds = 0f)
         {
             if (active && !serving)

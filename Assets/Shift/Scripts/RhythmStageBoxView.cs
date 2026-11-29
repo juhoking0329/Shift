@@ -71,6 +71,8 @@ namespace Shift
         private RectTransform cutter, cutLine;
         [SerializeField, Tooltip("일반 스테이지 로딩 화면의 송장과 작업 안내를 표시합니다.")]
         private GameObject[] loadingArtwork = Array.Empty<GameObject>();
+        [SerializeField, Tooltip("스테이지 로딩에서 차례대로 붙거나 떨어지는 송장과 사원증입니다.")]
+        private RectTransform loadingWaybill, loadingBadge;
         [SerializeField, Tooltip("칼날이 그림의 오른쪽 변에 닿는 지점입니다. 커터칼 아트를 바꿀 때 이 점을 칼날 끝에 맞춥니다.")]
         private RectTransform bladeContact;
         [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
@@ -116,8 +118,8 @@ namespace Shift
         private RhythmStageResultsSequence resultsSequence;
 
         private Note[] notes;
-        private Vector2 receiptRest, stampRest, cutterRest;
-        private Vector3 cutLineScale, cutterScale, stampScale;
+        private Vector2 receiptRest, stampRest, cutterRest, waybillRest, badgeRest;
+        private Vector3 cutLineScale, cutterScale, stampScale, waybillScale, badgeScale;
         private Quaternion receiptRotation;
         private bool startRequested;
         private bool HasCoverSheet => animatedCover != null && coverFrames.IsAvailable;
@@ -134,6 +136,13 @@ namespace Shift
                 cutLineScale = cutLine.localScale;
                 if (startButton != null)
                     startButton.onClick.AddListener(RequestStart);
+            }
+            if (loadingWaybill != null)
+            {
+                waybillRest = loadingWaybill.anchoredPosition;
+                waybillScale = loadingWaybill.localScale;
+                badgeRest = loadingBadge.anchoredPosition;
+                badgeScale = loadingBadge.localScale;
             }
             if (receipt != null)
             {
@@ -183,6 +192,12 @@ namespace Shift
                 startButton.gameObject.SetActive(false);
                 startRequested = false;
             }
+            if (loadingWaybill != null)
+            {
+                loadingWaybill.gameObject.SetActive(false);
+                loadingBadge.gameObject.SetActive(false);
+                HideCutter();
+            }
             if (receipt != null)
             {
                 receipt.gameObject.SetActive(false);
@@ -214,7 +229,7 @@ namespace Shift
             if (cutter != null && challenger != null && challenger.IsBound)
                 challenger.SetText(words.Get("paper.challenger", playerName));
             tip.SetText(resultsSequence != null ? words.Get("receipt.worktip") + "\n\n" + stageTip :
-                loadingArtwork.Length > 0 ? words.Get("waybill.how") + "\n\n" + stageTip : words.Get("box.tip", stageTip));
+                loadingWaybill != null ? stageTip : words.Get("box.tip", stageTip));
             escape.SetText(words.Get("box.escape"));
             if (receiptShift != null)
                 receiptShift.text = resultsSequence != null
@@ -272,6 +287,12 @@ namespace Shift
         {
             if (resultsSequence != null)
                 resultsSequence.ShowWaybill();
+            if (loadingWaybill != null)
+            {
+                yield return LandOnBox(loadingWaybill, waybillRest, waybillScale, 42f, 0.14f);
+                yield return LandOnBox(loadingBadge, badgeRest, badgeScale, 360f, 0.24f);
+                yield return LandOnBox(cutter, cutterRest, cutterScale, 430f, 0.27f);
+            }
 
             for (int index = 0; index < notes.Length; index++)
             {
@@ -281,6 +302,36 @@ namespace Shift
                     badgeSlot.SetActive(true);
                 yield return Animate(writeSeconds, notes[index].Present);
             }
+        }
+
+        private static IEnumerator LandOnBox(RectTransform artwork, Vector2 rest, Vector3 size, float height, float seconds)
+        {
+            artwork.anchoredPosition = rest + Vector2.up * height;
+            artwork.localScale = size * 1.14f;
+            artwork.gameObject.SetActive(true);
+            yield return Animate(seconds, progress =>
+            {
+                float drop = progress * progress;
+                artwork.anchoredPosition = rest + Vector2.up * Mathf.Lerp(height, 0f, drop);
+                artwork.localScale = size * Mathf.Lerp(1.14f, 0.94f, drop);
+            });
+            yield return Animate(0.12f, progress => artwork.localScale = size * Mathf.SmoothStep(0.94f, 1f, progress));
+        }
+
+        internal void ShowAlreadyCut()
+        {
+            if (loadingWaybill != null)
+            {
+                loadingWaybill.anchoredPosition = waybillRest;
+                loadingWaybill.localScale = waybillScale;
+                loadingWaybill.gameObject.SetActive(true);
+                loadingBadge.anchoredPosition = badgeRest;
+                loadingBadge.localScale = badgeScale;
+                loadingBadge.gameObject.SetActive(true);
+            }
+            foreach (Note note in notes)
+                note.Present(1f);
+            HideCutter();
         }
 
         internal void RequestStart()
@@ -377,6 +428,7 @@ namespace Shift
                 grade.text = earned;
                 evaluation.text = comment;
                 yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds);
+                yield return resultsSequence.SettleReceipt(receipt, receiptRest);
             }
             else
             {
@@ -409,7 +461,7 @@ namespace Shift
                 resultsSequence.ShowDetails();
                 for (int index = 3; index < notes.Length; index++)
                     yield return Animate(writeSeconds, notes[index].Present);
-                yield return resultsSequence.PrintRetrySticker(receipt, receiptRest);
+                resultsSequence.ShowRetryControls();
                 yield break;
             }
 
@@ -420,7 +472,10 @@ namespace Shift
         internal IEnumerator PlayResultRetry()
         {
             if (resultsSequence != null)
+            {
+                yield return resultsSequence.PrintRetrySticker();
                 yield return resultsSequence.CutForRetry(receipt);
+            }
         }
 
         private static IEnumerator TypeReceiptValue(Text label, string value, RhythmWords countWords = null, bool keepFullLayout = false)

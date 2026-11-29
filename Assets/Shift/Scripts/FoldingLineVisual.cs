@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Shift
@@ -7,6 +8,15 @@ namespace Shift
     {
         private const float StampContact = 0.21f;
         private const float SwipeContact = 0.20f;
+
+        internal static float StampPawProgress(FoldingBeat press, double time, float duration, float contactPose)
+        {
+            if (!press.HasInput) return -1f;
+            float progress = (float)((time - press.InputTime) / duration);
+            if (!press.Passed || progress < contactPose) return progress;
+            double releaseStart = Math.Max(press.InputTime + contactPose * duration, press.ReleaseTime);
+            return contactPose + Mathf.Max(0f, (float)((time - releaseStart) / duration));
+        }
 
         [SerializeField] private RhythmPlayArtwork playArtwork;
         private bool usePlayArtwork;
@@ -203,14 +213,15 @@ namespace Shift
             if (landed)
                 pawPrint.localScale = printScale * Mathf.SmoothStep(1.23f, 1f, Mathf.InverseLerp(StampContact, 0.58f, progress));
 
-            bool showPaw = pressed && !departing && progress < 1f;
+            float pawProgress = StampPawProgress(press, time, stampSeconds, 0.41f);
+            bool showPaw = pressed && !departing && pawProgress < 1f;
             SetVisible(stampPaw, showPaw);
             if (!showPaw)
                 return;
 
-            float lift = progress < StampContact
-                ? Mathf.SmoothStep(1f, 0f, progress / StampContact)
-                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.41f, 1f, progress));
+            float lift = pawProgress < StampContact
+                ? Mathf.SmoothStep(1f, 0f, pawProgress / StampContact)
+                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.41f, 1f, pawProgress));
             stampPaw.localPosition = stampPawContact + new Vector3(0f, 1.2f, -0.20f) * lift;
         }
 

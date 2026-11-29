@@ -67,6 +67,8 @@
 
     const config = {
       arguments: [],
+      // Keep the canvas at page size without multiplying pixel work on high-DPI displays.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1),
       dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
       frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
 #if USE_THREADS

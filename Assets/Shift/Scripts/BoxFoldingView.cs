@@ -79,6 +79,8 @@ namespace Shift
         private float blackoutOpacity;
         private RhythmWords words;
         private RhythmOptions options;
+        private string stageControlsHint, tutorialControlsHint;
+        private int displayedTempo = -1, displayedDelivered = -1, displayedRejected = -1;
 
         internal bool InitializeDisplay(Action skipTutorial)
         {
@@ -107,6 +109,11 @@ namespace Shift
         {
             words = language;
             options = profile;
+            stageControlsHint = words.Get("game.hint");
+            tutorialControlsHint = words.Get("game.hint.lesson");
+            workOrder?.ApplyLanguage(words);
+            foreach (BeatCard card in beatCards)
+                card.InvalidateLabels();
             if (blackoutShade != null)
             {
                 Color shade = blackoutShade.color;
@@ -116,40 +123,51 @@ namespace Shift
         }
 
         internal void Present(BoxFoldingRun run, FoldingStage stage, string stageName, double time,
-            bool preview, bool tutorial, bool playing, int tutorialGoal)
+            bool preview, bool tutorial, bool playing, int tutorialGoal, float resumeLead)
         {
             const int beatsPerBox = BoxFoldingRun.BeatsPerBox;
-            double inputTime = run.UsesSongChart ? time - options.TimingOffset / 1000d : time;
+            double inputTime = BoxFoldingRun.JudgementTime(time, options.TimingOffset);
             int beat = preview ? -1 : run.NearestBeat(inputTime);
             int box = Mathf.Clamp(beat / beatsPerBox, 0, run.TotalBoxes - 1);
             int step = run.IsActionNear(beat, inputTime) ? beat % beatsPerBox : -1;
-            float travel = preview ? 0 : run.BoxProgress(box, time);
+            float travel = preview || run.UsesSongChart ? 0 : run.BoxProgress(box, inputTime);
             bool hasCue = run.TryCueAt(time, out ChartCueKind cue);
             bool disruption = playing && (run.UsesSongChart ? hasCue && cue == ChartCueKind.Stop
                 : box == stage.DisruptionBox && travel >= 0.12f && travel <= 0.88f);
             bool powerOut = disruption && stage.Disruption == FoldingDisruption.Blackout;
-            PresentForeman(run, time, beat, preview, !run.UsesSongChart && disruption && stage.Disruption == FoldingDisruption.Foreman,
-                hasCue ? cue : null);
+            int countIn = beat < 0 && !preview && !run.UsesSongChart ? run.CountInNumber(inputTime) : 0;
+            PresentForeman(run, time, beat, countIn, preview,
+                !run.UsesSongChart && disruption && stage.Disruption == FoldingDisruption.Foreman, hasCue ? cue : null);
             SetVisible(blackout, powerOut);
 
-            tempo.text = $"{run.TempoAt(box)} BPM";
-            controlsHint.text = words.Get(tutorial ? "game.hint.lesson" : "game.hint");
-            deliveredCount.text = run.Delivered.ToString();
-            rejectedCount.text = run.Rejected.ToString();
-            status.text = powerOut ? words.Get("game.blackout") : preview ? stageName
+            int bpm = run.TempoAt(box);
+            if (displayedTempo != bpm)
+            {
+                displayedTempo = bpm;
+                tempo.text = $"{bpm} BPM";
+            }
+            controlsHint.text = tutorial ? tutorialControlsHint : stageControlsHint;
+            if (displayedDelivered != run.Delivered)
+            {
+                displayedDelivered = run.Delivered;
+                deliveredCount.text = displayedDelivered.ToString();
+            }
+            if (displayedRejected != run.Rejected)
+            {
+                displayedRejected = run.Rejected;
+                rejectedCount.text = displayedRejected.ToString();
+            }
+            status.text = workOrder != null ? stageName : powerOut ? words.Get("game.blackout") : preview ? stageName
                 : run.UsesSongChart && beat < 0 ? words.Get("chart.listen")
-                : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
+                : beat < 0 ? words.Get("game.countin", countIn)
                 : words.Get("game.box", stageName, box + 1, run.TotalBoxes);
 
             int visibleBoxes = tutorial && run.DeliveryStreak >= tutorialGoal ? run.Delivered + run.Rejected : run.TotalBoxes;
             line.Present(run, visibleBoxes, preview ? 0d : time, options.TimingOffset / 1000d);
             if (workOrder != null)
-            {
-                status.text = stageName;
-                workOrder.Present(run, box, beat, time, inputTime, preview, tutorial, tutorialGoal, words, options);
-            }
+                workOrder.Present(run, box, step, time, inputTime, tutorial, tutorialGoal, options);
             if (noteLane != null)
-                noteLane.Present(run, time - options.TimingOffset / 1000d, preview);
+                noteLane.Present(run, time, inputTime, preview, resumeLead);
             bool pulse = !options.ReduceFlash && step >= 0 && inputTime >= run.TimeAt(beat) && inputTime - run.TimeAt(beat) < 0.11;
             for (int index = 0; index < beatCards.Length; index++)
             {
@@ -159,7 +177,7 @@ namespace Shift
             }
         }
 
-        private void PresentForeman(BoxFoldingRun run, double time, int beat, bool preview, bool warning, ChartCueKind? cue)
+        private void PresentForeman(BoxFoldingRun run, double time, int beat, int countIn, bool preview, bool warning, ChartCueKind? cue)
         {
             SetVisible(foremanBubble, true);
             int completed = run.Delivered + run.Rejected;
@@ -181,7 +199,7 @@ namespace Shift
                 : preview ? words.Get("hud.ready")
                 : cue.HasValue ? CueMessage(cue.Value)
                 : run.UsesSongChart && beat < 0 ? words.Get("chart.listen")
-                : beat < 0 ? words.Get("game.countin", run.CountInNumber(time))
+                : beat < 0 ? words.Get("game.countin", countIn)
                 : BoxVerdict(result);
             if (message != previousForemanLine)
             {
@@ -203,8 +221,11 @@ namespace Shift
 
             float age = Mathf.Max(0f, (float)(time - foremanSpokeAt));
             bool reacting = warning || cue.HasValue || (!preview && beat >= 0 && completed > 0);
-            float shake = reacting ? Mathf.Sin(age * 36f) * (1f - Mathf.Clamp01(age / 0.32f)) : 0f;
-            foremanBubble.transform.localRotation = bubbleRotation * Quaternion.Euler(0f, 0f, shake * (options.ReduceFlash ? 2f : 6f));
+            float shake = reacting && age < 0.32f ? Mathf.Sin(age * 36f) * (1f - age / 0.32f) : 0f;
+            Quaternion rotation = shake == 0f ? bubbleRotation
+                : bubbleRotation * Quaternion.Euler(0f, 0f, shake * (options.ReduceFlash ? 2f : 6f));
+            if (foremanBubble.transform.localRotation != rotation)
+                foremanBubble.transform.localRotation = rotation;
         }
 
         private string CueMessage(ChartCueKind cue) => cue switch
@@ -293,6 +314,7 @@ namespace Shift
             private Color backgroundTint;
             private Color accentTint;
             private Color judgementTint;
+            private (FoldingAction Action, bool Resolved, TimingJudgement Judgement, double OffsetMs)? displayedBeat;
 
             public bool IsBound => background != null && accent != null && action != null && judgement != null;
 
@@ -303,11 +325,17 @@ namespace Shift
                 judgementTint = judgement.color;
             }
 
+            public void InvalidateLabels() => displayedBeat = null;
+
             public void Present(FoldingBeat beat, bool active, bool pulse, Color highlight, Color success,
                 Color failure, RhythmWords words, RhythmOptions options)
             {
                 background.color = pulse ? Color.Lerp(backgroundTint, highlight, 0.25f) : backgroundTint;
                 accent.color = active ? highlight : accentTint;
+                var state = (beat.Action, beat.Resolved, beat.Judgement, beat.OffsetMs);
+                if (displayedBeat.HasValue && displayedBeat.Value == state)
+                    return;
+                displayedBeat = state;
                 action.text = beat.Action switch
                 {
                     FoldingAction.FoldLeft => RhythmWords.KeyName(options.Left),

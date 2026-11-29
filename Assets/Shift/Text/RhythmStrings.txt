@@ -148,6 +148,7 @@ pause.keys	Enter / Esc 이어 하기     Backspace 근무 선택	Enter / Esc Res
 pause.confirm.restart	근무를 처음부터 다시 시작할까요?\n현재 진행 상황은 사라져요.	Restart this shift from the beginning?\nYour current progress will be lost.	シフトを最初からやり直しますか？\n現在の進行状況は失われます。	要从头开始当前班次吗？\n本次进度将丢失。
 pause.confirm.stages	스테이지 선택으로 돌아갈까요?\n현재 진행 상황은 사라져요.	Return to stage select?\nYour current progress will be lost.	ステージ選択に戻りますか？\n現在の進行状況は失われます。	要返回关卡选择吗？\n本次进度将丢失。
 pause.confirm.title	타이틀 메뉴로 돌아갈까요?\n현재 진행 상황은 사라져요.	Return to the title menu?\nYour current progress will be lost.	タイトルメニューに戻りますか？\n現在の進行状況は失われます。	要返回标题菜单吗？\n本次进度将丢失。
+result.confirm.retry	이 스테이지를 다시 시작할까요?	Play this stage again?	このステージをもう一度プレイしますか？	要重玩这一关吗？
 dialog.confirm	확인	Confirm	決定	确认
 dialog.cancel	취소	Cancel	キャンセル	取消
 resume.title	{0}초 뒤에 이어 해요	Resuming in {0} s	{0}秒後に再開	{0} 秒后继续

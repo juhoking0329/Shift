@@ -38,6 +38,7 @@ namespace Shift
             Resolved = false;
             OffsetMs = 0;
             InputTime = 0;
+            ReleaseTime = double.PositiveInfinity;
         }
 
         public FoldingAction Action { get; }
@@ -45,6 +46,7 @@ namespace Shift
         public bool Resolved { get; private set; }
         public double OffsetMs { get; private set; }
         public double InputTime { get; private set; }
+        public double ReleaseTime { get; private set; }
 
         public bool HasInput => Judgement != TimingJudgement.OutsideWindow;
         public bool Passed => Judgement is TimingJudgement.Perfect or TimingJudgement.Early or TimingJudgement.Late;
@@ -56,6 +58,8 @@ namespace Shift
             OffsetMs = offsetMs;
             InputTime = inputTime;
         }
+
+        public void Release(double time) => ReleaseTime = Math.Max(time, InputTime);
     }
 
     internal sealed class BoxFoldingRun
@@ -261,15 +265,17 @@ namespace Shift
         private int SamplesPerBeat(int bpm) => Math.Max(1, (int)Math.Round(SampleRate * 60d / Math.Max(1, bpm)));
         private double Midpoint(int beat) => (TimeAt(beat) + (beat < 0 ? TimeAt(beat + 1) : NextNoteTime(beat))) * 0.5;
 
+        internal static double JudgementTime(double songTime, double timingOffsetMs) => songTime - timingOffsetMs / 1000d;
+
         public bool RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
         {
-            double correctedTime = time - timingOffsetMs / 1000d;
+            double correctedTime = JudgementTime(time, timingOffsetMs);
             int index = NearestBeat(correctedTime);
-            if (UsesSongChart && action == FoldingAction.SwipeRelease)
+            if (action == FoldingAction.SwipeRelease)
             {
                 int pressedBox = heldStampBox;
-                CancelStampHold();
-                if (index < 0 || index / BeatsPerBox != pressedBox)
+                ReleaseStamp(time);
+                if (UsesSongChart && (index < 0 || index / BeatsPerBox != pressedBox))
                     return false;
             }
             if (action == FoldingAction.Rest || index < 0 || index >= beats.Length)
@@ -288,12 +294,20 @@ namespace Shift
             if (result == TimingJudgement.OutsideWindow)
                 return false;
             beat.Resolve(result, offsetMs, time);
-            if (UsesSongChart && action == FoldingAction.StampPress && beat.Passed)
+            if (action == FoldingAction.StampPress && beat.Passed)
+            {
+                ReleaseStamp(time);
                 heldStampBox = index / BeatsPerBox;
+            }
             return true;
         }
 
-        public void CancelStampHold() => heldStampBox = -1;
+        public void ReleaseStamp(double time)
+        {
+            if (heldStampBox < 0) return;
+            beats[heldStampBox * BeatsPerBox + 2].Release(time);
+            heldStampBox = -1;
+        }
 
         public void Advance(double time)
         {

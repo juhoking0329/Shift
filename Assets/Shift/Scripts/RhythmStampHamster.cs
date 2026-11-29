@@ -30,7 +30,7 @@ namespace Shift
         private bool cameraWasMoving;
         private bool stamping;
         private bool lookingLeft;
-        private bool pinnedHome;
+        private Vector3? pinnedRoutePosition;
 
         private void Awake()
         {
@@ -41,7 +41,6 @@ namespace Shift
 
         private void OnEnable()
         {
-            pinnedHome = false;
             ResetAtHome();
             stamping = false;
             lookingLeft = false;
@@ -51,9 +50,9 @@ namespace Shift
         private void LateUpdate()
         {
             if (stamping) return;
-            if (pinnedHome)
+            if (pinnedRoutePosition is Vector3 pinnedPosition)
             {
-                ResetAtHome();
+                actor.position = route.TransformPoint(pinnedPosition);
                 ShowPose(moving: false);
                 return;
             }
@@ -78,18 +77,27 @@ namespace Shift
             factoryPosition = actor.anchoredPosition - cameraOffset;
         }
 
-        internal void PinAtHome(bool pinned)
+        internal void HoldOnRoute() => pinnedRoutePosition ??= route.InverseTransformPoint(actor.position);
+
+        internal void ResumeFollowing()
         {
-            if (pinnedHome == pinned) return;
-            pinnedHome = pinned;
-            ResetAtHome();
+            if (pinnedRoutePosition is not Vector3 pinnedPosition) return;
+            actor.position = route.TransformPoint(pinnedPosition);
+            pinnedRoutePosition = null;
+            ResetCameraTracking();
         }
 
-        private void ResetAtHome()
+        internal void ResetAtHome()
         {
+            pinnedRoutePosition = null;
             actor.anchoredPosition = home;
+            ResetCameraTracking();
+        }
+
+        private void ResetCameraTracking()
+        {
             previousRouteX = route.anchoredPosition.x;
-            factoryPosition = home - Vector2.right * previousRouteX;
+            factoryPosition = actor.anchoredPosition - Vector2.right * previousRouteX;
             cameraMoveStartedAt = double.NegativeInfinity;
             cameraWasMoving = false;
         }
@@ -126,10 +134,7 @@ namespace Shift
             }
             finally
             {
-                previousRouteX = route.anchoredPosition.x;
-                factoryPosition = actor.anchoredPosition - Vector2.right * previousRouteX;
-                cameraMoveStartedAt = double.NegativeInfinity;
-                cameraWasMoving = false;
+                ResetCameraTracking();
                 stamping = false;
             }
         }

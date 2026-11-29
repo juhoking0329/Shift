@@ -367,7 +367,7 @@ namespace Shift
                 if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame))
                     menu.CancelConfirmation();
                 else if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
-                    || mode == FoldingMode.Paused && keyboard.spaceKey.wasPressedThisFrame))
+                    || (mode is FoldingMode.Paused or FoldingMode.Results) && keyboard.spaceKey.wasPressedThisFrame))
                     menu.Confirm();
                 return;
             }
@@ -412,7 +412,7 @@ namespace Shift
             if (transition == null && mode == FoldingMode.Playing)
             {
                 int completedBefore = run.Delivered + run.Rejected;
-                run.Advance(previousTime - options.TimingOffset / 1000d);
+                run.Advance(BoxFoldingRun.JudgementTime(previousTime, options.TimingOffset));
                 int completed = run.Delivered + run.Rejected;
                 if (completed > completedBefore)
                 {
@@ -619,8 +619,8 @@ namespace Shift
             }
             if (unlockStage > 0)
             {
-                yield return factory.RevealStage(unlockStage);
                 RhythmProgress.UnlockThrough(unlockStage);
+                yield return factory.RevealStage(unlockStage);
             }
         }
 
@@ -838,11 +838,14 @@ namespace Shift
                 _ => null
             };
             if (question != null)
+            {
+                roundPanel.HidePauseMenu();
                 menu.ShowConfirmation(question, () =>
                 {
                     PlayButtonSound();
                     ApplyPauseAction(action);
                 });
+            }
         }
 
         private void ApplyPauseAction(PauseAction action)
@@ -851,7 +854,7 @@ namespace Shift
             {
                 case PauseAction.Settings:
                     settingsFromPause = true;
-                    transition = StartCoroutine(FadeToScreen(ShowSettings));
+                    ShowSettings();
                     break;
                 case PauseAction.Restart:
                     if (IsTutorial) QueueTutorialRound(retry: true);
@@ -1058,22 +1061,25 @@ namespace Shift
             options = draft.Copy();
             options.Save();
             if (applyBindingsAndLanguage) ApplyOptions();
+            else view.ApplyOptions(Words, options);
         }
 
         internal void CancelSettings()
         {
             if (mode != FoldingMode.Settings || transition != null) return;
             if (rebindSlot >= 0) EndRebind(null);
+            if (settingsFromPause)
+            {
+                settingsFromPause = false;
+                StopSettingsMetronome();
+                SetMode(FoldingMode.Paused);
+                ApplyVolume(options);
+                return;
+            }
             transition = StartCoroutine(FadeToScreen(() =>
             {
                 ApplyLanguage(options.Language);
-                if (settingsFromPause)
-                {
-                    settingsFromPause = false;
-                    StopSettingsMetronome();
-                    SetMode(FoldingMode.Paused);
-                }
-                else ShowTitle();
+                ShowTitle();
                 ApplyVolume(options);
             }));
         }
@@ -1219,8 +1225,13 @@ namespace Shift
 
         private void RetryStage()
         {
-            if (mode != FoldingMode.Results || IsTutorial || transition != null)
+            if (mode != FoldingMode.Results || IsTutorial || transition != null || menu.IsConfirmationOpen)
                 return;
+            menu.ShowConfirmation("result.confirm.retry", ConfirmRetryStage);
+        }
+
+        private void ConfirmRetryStage()
+        {
             int rate = AudioSettings.outputSampleRate;
             if (rate <= 0)
             {
@@ -1247,7 +1258,7 @@ namespace Shift
             SetMode(FoldingMode.StageLoading);
             if (tapeAlreadyCut)
             {
-                loadingBox.HideCutter();
+                loadingBox.ShowAlreadyCut();
             }
             else
             {
@@ -1463,7 +1474,7 @@ namespace Shift
             if (!context.performed || !Enum.TryParse(context.action.name, out FoldingAction action)) return;
             if (mode != FoldingMode.Playing || transition != null || tutorialExitOpenedAt.HasValue)
             {
-                if (action == FoldingAction.SwipeRelease) run?.CancelStampHold();
+                if (action == FoldingAction.SwipeRelease) run?.ReleaseStamp(frozenTime);
                 return;
             }
             if (!run.RecordInput(action, SongTime(context.time), options.TimingOffset)) return;
@@ -1567,15 +1578,16 @@ namespace Shift
             if (mode == FoldingMode.Results && !IsTutorial) return;
 
             double playhead = mode == FoldingMode.Playing && transition == null ? now - origin : frozenTime;
+            float resumeLead = mode == FoldingMode.Resuming ? Mathf.Clamp01((float)((resumeAt - now) / 3d)) : 0f;
             view.Present(run, ActiveStage, IsTutorial ? Words.Get("tutorial.name") : StageTitle(activeStage), playhead, false, IsTutorial, mode == FoldingMode.Playing,
-                FoldingLesson ? 1 : TutorialGoal);
+                FoldingLesson ? 1 : TutorialGoal, resumeLead);
             switch (mode)
             {
                 case FoldingMode.Paused:
-                    roundPanel.PresentPause(false, null);
+                    if (!menu.IsConfirmationOpen) roundPanel.PresentPause();
                     break;
                 case FoldingMode.Resuming:
-                    roundPanel.PresentPause(true, Words.Get("resume.title", Math.Max(1, Math.Ceiling(resumeAt - now))));
+                    roundPanel.PresentCountdown(Math.Clamp((int)Math.Ceiling(resumeAt - now), 1, 3));
                     break;
                 case FoldingMode.Results:
                     string detail = Words.Get("lesson.streak", run.DeliveryStreak, FoldingLesson ? 1 : TutorialGoal);
@@ -1628,7 +1640,7 @@ namespace Shift
             opening.Show(value);
             title.Show(value);
             menu.ResetNavigation();
-            if (value == FoldingMode.Settings) settings.BeginPresentation();
+            if (value == FoldingMode.Settings) settings.BeginPresentation(settingsFromPause);
             view.ShowLiveLesson(value == FoldingMode.Playing && IsTutorial, lesson);
         }
 

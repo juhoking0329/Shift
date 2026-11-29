@@ -17,6 +17,10 @@ namespace Shift
         private Texture finalHit, finalMiss;
         [SerializeField] private float entryDistance = 1530f;
         [SerializeField] private float exitDistance = 1530f;
+        [SerializeField, Tooltip("앞발이 도장에 닿도록 이동하는 거리입니다. 앞발 프레임의 너비와 높이에 대한 비율입니다.")]
+        private Vector2 stampReach = new Vector2(0.18f, -0.06f);
+        [SerializeField, Min(0.01f), Tooltip("도장을 찍은 뒤 앞발이 홀드 위치로 돌아오는 시간입니다. 단위는 초입니다.")]
+        private float stampSlideSeconds = 0.10f;
         [Header("4행 4열 동작 시트")]
         [SerializeField] private RhythmSpriteSheet leftFold, leftMistake, rightFold, rightMistake;
         [SerializeField] private RhythmSpriteSheet inkHit, inkMiss, dispatch;
@@ -24,9 +28,12 @@ namespace Shift
 
         private const float FoldSeconds = 0.12f;
         private const float FoldPawSeconds = 0.25f;
+        private const float StampReachPose = 6f / 15f;
+        private const float StampHeldPose = 8f / 15f;
+        private RectTransform leftPawRect;
         private Vector2 restPosition;
         private Vector2 contentsRestPosition, contentsRestSize;
-        private Vector2 inkRestPosition;
+        private Vector2 inkRestPosition, leftPawRestPosition;
         private Vector3 inkRestScale;
 
         internal bool InitializeDisplay()
@@ -43,6 +50,8 @@ namespace Shift
                 }
                 inkRestPosition = ink.rectTransform.anchoredPosition;
                 inkRestScale = ink.rectTransform.localScale;
+                leftPawRect = leftPaw != null ? leftPaw.rectTransform : null;
+                if (leftPawRect != null) leftPawRestPosition = leftPawRect.anchoredPosition;
             }
             gameObject.SetActive(ready);
             return ready;
@@ -85,13 +94,14 @@ namespace Shift
             dispatch.Show(sentParcel, showDispatch ? Mathf.RoundToInt(Mathf.Min(8, dispatch.LastFrame) * flight) : -1);
 
             float stampProgress = Age(stamp, time, stampSeconds);
-            bool stamped = stampProgress >= stampContact || (stampProgress >= 0f && departure > 0f);
+            float impactPose = stamp.Passed ? StampReachPose : stampContact;
+            bool stamped = stampProgress >= impactPose || (stampProgress >= 0f && departure > 0f);
             RhythmSpriteSheet inkArt = Select(stamp, true, inkHit, inkMiss);
             float leftProgress = FoldProgress(left, leftOpen, time);
             float rightProgress = FoldProgress(right, rightOpen, time);
             ShowContents(index, showDispatch, leftProgress, rightProgress);
             float fold = Mathf.Min(leftProgress, rightProgress);
-            float inkProgress = Mathf.InverseLerp(stampContact, 1f, stampProgress);
+            float inkProgress = Mathf.InverseLerp(impactPose, 1f, stampProgress);
             int inkFrame = Frame(inkArt, stamp.Passed ? Mathf.Min(inkProgress, fold) : inkProgress);
             RectTransform mark = ink.rectTransform;
             float scale = stamp.Passed ? Mathf.Lerp(0.72f, 1f, fold) : 1f;
@@ -116,16 +126,27 @@ namespace Shift
             RhythmSpriteSheet rightPawArt = Select(right, true, pawFold, pawMissFold);
             int leftPawFrame = ActiveFrame(leftPawArt, leftAge);
             int rightPawFrame = ActiveFrame(rightPawArt, rightAge);
-            if (stampProgress >= 0f && stampProgress < 1f && departure <= 0f)
+            float stampPawProgress = FoldingLineVisual.StampPawProgress(stamp, time, stampSeconds, StampHeldPose);
+            Vector2 leftPawPosition = leftPawRestPosition;
+            if (stampPawProgress >= 0f && stampPawProgress < 1f && flight <= 0f)
             {
                 leftPawArt = Select(stamp, true, pawStamp, pawMissStamp);
-                leftPawFrame = ActiveFrame(leftPawArt, stampProgress);
+                leftPawFrame = ActiveFrame(leftPawArt, stampPawProgress);
+                if (stamp.Passed && leftPawRect != null)
+                {
+                    float reachProgress = Mathf.InverseLerp(2f / 15f, StampReachPose, stampProgress);
+                    float slideProgress = Mathf.Clamp01((stampProgress - StampReachPose) * stampSeconds / stampSlideSeconds);
+                    float offset = Mathf.SmoothStep(0f, 1f, reachProgress) * Mathf.SmoothStep(1f, 0f, slideProgress);
+                    leftPawPosition += Vector2.Scale(leftPawRect.rect.size, stampReach) * offset;
+                }
             }
             if (departure > 0f && run.BeatAt(index, 3).HasInput)
             {
                 rightPawArt = pawDispatch;
                 rightPawFrame = ActiveFrame(rightPawArt, departure);
             }
+            if (leftPawRect != null && leftPawRect.anchoredPosition != leftPawPosition)
+                leftPawRect.anchoredPosition = leftPawPosition;
             leftPawArt.Show(leftPaw, leftPawFrame);
             rightPawArt.Show(rightPaw, rightPawFrame, mirrored: true);
             ShowIdleArms(leftPawFrame < 0, rightPawFrame < 0);

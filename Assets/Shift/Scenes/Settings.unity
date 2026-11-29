@@ -8554,6 +8554,7 @@ MonoBehaviour:
   - {fileID: 2146400182}
   - {fileID: 2146400203}
   settingsPanel: {fileID: 2142000022}
+  factoryBackdrop: {fileID: 2142000012}
   clipboardClamp: {fileID: 364446148}
   clipboardAnimation: {fileID: 2195700303}
   clipboardLift:

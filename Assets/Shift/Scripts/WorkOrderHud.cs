@@ -74,11 +74,15 @@ namespace Shift
         private RectTransform fill, goalNotch;
         private int previousQuota = -1;
 
-        internal void Present(BoxFoldingRun run, int box, int nearest, double time, double inputTime, bool preview,
-            bool tutorial, int tutorialGoal, RhythmWords words, RhythmOptions options)
+        internal void ApplyLanguage(RhythmWords words)
         {
             workLabel.text = words.Get("hud.workorder");
             quotaLabel.text = words.Get("hud.quota");
+        }
+
+        internal void Present(BoxFoldingRun run, int box, int step, double time, double inputTime,
+            bool tutorial, int tutorialGoal, RhythmOptions options)
+        {
             int total = tutorial ? tutorialGoal : run.TotalBoxes;
             int target = tutorial ? tutorialGoal : Mathf.CeilToInt(total * .8f);
             if (previousQuota != target)
@@ -88,17 +92,19 @@ namespace Shift
             }
             float fraction = (float)(tutorial ? run.DeliveryStreak : run.Delivered) / total;
             float targetFraction = (float)target / total;
-            fill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
-            goalNotch.anchorMin = goalNotch.anchorMax = new Vector2(targetFraction, .5f);
+            Vector2 fillAnchor = new Vector2(Mathf.Clamp01(fraction), 1f);
+            Vector2 goalAnchor = new Vector2(targetFraction, .5f);
+            if (fill.anchorMax != fillAnchor)
+                fill.anchorMax = fillAnchor;
+            if (goalNotch.anchorMin != goalAnchor || goalNotch.anchorMax != goalAnchor)
+                goalNotch.anchorMin = goalNotch.anchorMax = goalAnchor;
 
             int first = box * BoxFoldingRun.BeatsPerBox;
             double beatSeconds = run.UsesSongChart ? 60d / run.TempoAt(box) : run.BeatLengthAt(first);
-            bool onBeat = !preview && run.IsActionNear(nearest, inputTime);
-            int step = onBeat ? nearest % BoxFoldingRun.BeatsPerBox : -1;
             for (int index = 0; index < tickets.Length; index++)
             {
                 FoldingBeat beat = run.BeatAt(box, index);
-                double distance = onBeat && (!run.UsesSongChart || beat.Action != FoldingAction.Rest)
+                double distance = step >= 0 && (!run.UsesSongChart || beat.Action != FoldingAction.Rest)
                     ? (inputTime - run.TimeAt(first + index)) / beatSeconds : 2.0;
                 tickets[index].Draw(this, beat, step == index, distance, beatSeconds, time, options.ReduceFlash);
             }

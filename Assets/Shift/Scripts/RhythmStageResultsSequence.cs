@@ -141,8 +141,35 @@ namespace Shift
             cutter.gameObject.SetActive(true);
         }
 
-        internal IEnumerator PrintRetrySticker(RectTransform receipt, Vector2 receiptRest)
+        internal IEnumerator SettleReceipt(RectTransform receipt, Vector2 receiptRest)
         {
+            Vector2 receiptAtPrinter = receipt.anchoredPosition;
+            yield return RhythmStageBoxView.Animate(0.36f, progress =>
+            {
+                float move = Ease(progress);
+                printer.anchoredPosition = printerRest + Vector2.up * (160f * move);
+                receipt.anchoredPosition = Vector2.Lerp(receiptAtPrinter, receiptRest, move);
+            });
+            printer.gameObject.SetActive(false);
+        }
+
+        internal void ShowRetryControls()
+        {
+            koreanSticker.SetActive(korean);
+            localizedSticker.SetActive(!korean);
+            retryCaption.gameObject.SetActive(!korean);
+            tapeFrames.Show(stickerTape, tapeFrames.LastFrame);
+            ticket.gameObject.SetActive(true);
+            sticker.interactable = true;
+            cutterButton.interactable = true;
+        }
+
+        internal IEnumerator PrintRetrySticker()
+        {
+            sticker.interactable = false;
+            cutterButton.interactable = false;
+            ticket.gameObject.SetActive(false);
+            tapeFrames.Show(stickerTape, -1);
             Vector2 hidden = dispenserRest + Vector2.down * 170f;
             dispenser.anchoredPosition = hidden;
             dispenser.gameObject.SetActive(true);
@@ -164,21 +191,9 @@ namespace Shift
             ticket.localRotation = Quaternion.identity;
             ticket.localScale = stickerScale * outputScale;
             ShowPaperAtOutlet(ticket, tabHeight);
-            koreanSticker.SetActive(korean);
-            localizedSticker.SetActive(!korean);
-            retryCaption.gameObject.SetActive(!korean);
             ticket.gameObject.SetActive(true);
             blankTab.gameObject.SetActive(false);
-            yield return new WaitForSecondsRealtime(0.72f);
-
-            Vector2 receiptAtPrinter = receipt.anchoredPosition;
-            yield return RhythmStageBoxView.Animate(0.36f, progress =>
-            {
-                float move = Ease(progress);
-                printer.anchoredPosition = printerRest + Vector2.up * (160f * move);
-                receipt.anchoredPosition = Vector2.Lerp(receiptAtPrinter, receiptRest, move);
-            });
-            printer.gameObject.SetActive(false);
+            yield return new WaitForSecondsRealtime(0.35f);
 
             float stickerHeight = ticket.rect.height * ticket.localScale.y;
             carryingHand.gameObject.SetActive(true);
@@ -211,8 +226,6 @@ namespace Shift
             yield return RhythmStageBoxView.Animate(0.43f, progress =>
                 carryingHand.anchoredPosition = handAtSticker + new Vector2(410f, -180f) * Ease(progress));
             carryingHand.gameObject.SetActive(false);
-            sticker.interactable = true;
-            cutterButton.interactable = true;
         }
 
         private static void ShowPaperAtOutlet(RectTransform paper, float exposedHeight) =>

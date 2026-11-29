@@ -28,6 +28,8 @@ namespace Shift
         [SerializeField] private RhythmSpriteSheet clipboardLift;
         [SerializeField, Tooltip("설정에 들어갈 때 화면 위에서 내려오는 패널입니다.")]
         private CanvasGroup settingsPanel;
+        [SerializeField, Tooltip("타이틀에서 설정에 들어왔을 때만 사용하는 공장 배경입니다.")]
+        private GameObject factoryBackdrop;
         [SerializeField, Tooltip("측정한 보정값을 표시하는 눈금과 읽기 전용 포인터입니다.")]
         private RectTransform timingLane, timingNote;
         [SerializeField] private Text timingResult;
@@ -122,8 +124,9 @@ namespace Shift
             }
         }
 
-        internal void BeginPresentation()
+        internal void BeginPresentation(bool fromPause)
         {
+            factoryBackdrop.SetActive(!fromPause);
             settingsOpenedAt = Time.unscaledTimeAsDouble;
             visibleTab = nextTab = -1;
             PresentPanel();
