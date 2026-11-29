@@ -103,6 +103,8 @@ namespace Shift
         private AudioClip[] songCueRecordings;
         [SerializeField, Tooltip("작업반장이 읽는 한국어 튜토리얼 대사입니다. 안내 세 줄과 마무리 네 줄 순서입니다.")]
         private AudioClip[] tutorialDialogueRecordings;
+        [SerializeField, Tooltip("안내 세 줄과 마무리 네 줄 순서로 넣는 언어별 튜토리얼 음성입니다.")]
+        private AudioClip[] englishTutorialDialogueRecordings, japaneseTutorialDialogueRecordings, chineseTutorialDialogueRecordings;
         [SerializeField, Tooltip("완벽·성공·입력 인식 범위를 밀리초로 설정합니다.")]
         private JudgementSettings judgement;
         [SerializeField, Tooltip("좌우 접기와 테이프 누르기·떼기를 정의합니다.")]
@@ -1274,12 +1276,18 @@ namespace Shift
 
         private IEnumerator ReadTutorialDialogue(string group, int firstRecording, int count)
         {
+            AudioClip[] recordings = Words.Language switch
+            {
+                RhythmLanguage.English => englishTutorialDialogueRecordings,
+                RhythmLanguage.Japanese => japaneseTutorialDialogueRecordings,
+                RhythmLanguage.Chinese => chineseTutorialDialogueRecordings,
+                _ => tutorialDialogueRecordings
+            };
             for (int line = 1; line <= count; line++)
             {
                 tutorialDialogue = Words.Get($"tutorial.bird.{group}.{line}");
                 int index = firstRecording + line - 1;
-                AudioClip voice = Words.Language == RhythmLanguage.Korean && tutorialDialogueRecordings != null &&
-                    index < tutorialDialogueRecordings.Length ? tutorialDialogueRecordings[index] : null;
+                AudioClip voice = recordings != null && index < recordings.Length ? recordings[index] : null;
                 PlayPaperSound(voice, .92f);
                 yield return new WaitForSecondsRealtime(voice == null ? 1.8f : Mathf.Max(1.8f, voice.length + .16f));
             }

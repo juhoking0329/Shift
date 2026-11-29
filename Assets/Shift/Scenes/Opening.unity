@@ -546,6 +546,30 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 269ec93e59094d16b9a16efe38edbe93, type: 3}
   - {fileID: 8300000, guid: 7a6a586944d744d4a9cd0276cf0a722e, type: 3}
   - {fileID: 8300000, guid: 93ca96395bda4104ab3f34b09fd6a3b6, type: 3}
+  englishTutorialDialogueRecordings:
+  - {fileID: 8300000, guid: e3ada599c93c4a58bace3c7897c9ea54, type: 3}
+  - {fileID: 8300000, guid: 4969412e83154d2dbcde63315ed469ba, type: 3}
+  - {fileID: 8300000, guid: 14e0f34bbcec40888d60208d8944abec, type: 3}
+  - {fileID: 8300000, guid: a959bef442c04922b1122be32649f065, type: 3}
+  - {fileID: 8300000, guid: 7b41dcce2bcf49479e5733eafeb913fa, type: 3}
+  - {fileID: 8300000, guid: 2bf7cccd7d05455aa323dd5d83e592d1, type: 3}
+  - {fileID: 8300000, guid: a0d85e119aab49c5a665b2d71ebe6c66, type: 3}
+  japaneseTutorialDialogueRecordings:
+  - {fileID: 8300000, guid: d16e9574fe174932a2628910ab94dfa9, type: 3}
+  - {fileID: 8300000, guid: e32108e8436f4c888965eb12dcff4aa3, type: 3}
+  - {fileID: 8300000, guid: 9b15b820448c478b81e40497f5dde509, type: 3}
+  - {fileID: 8300000, guid: c28e960e5b0b4067a57fcdbb149b57ab, type: 3}
+  - {fileID: 8300000, guid: 7cc1edeb2b3f43e6a12ef66032f24da5, type: 3}
+  - {fileID: 8300000, guid: 6878a70445114fea873ed5f52e0efd40, type: 3}
+  - {fileID: 8300000, guid: f6671e18a3b04d05b6c54378f3248c08, type: 3}
+  chineseTutorialDialogueRecordings:
+  - {fileID: 8300000, guid: 29c4903d53274c168369fcdf834989df, type: 3}
+  - {fileID: 8300000, guid: 59856d17ca1b43ddb24545dce8943617, type: 3}
+  - {fileID: 8300000, guid: c192137c0c40484fb2a7b9e03b4c23bc, type: 3}
+  - {fileID: 8300000, guid: 8b9c88feff7d414da2b91bd0fed482af, type: 3}
+  - {fileID: 8300000, guid: 7c64278cd5ea4ca5ab01c38662396d86, type: 3}
+  - {fileID: 8300000, guid: ca041f95cb0941b7afe1fe758064a561, type: 3}
+  - {fileID: 8300000, guid: aa619faa401c4a978ca27c82b9774d61, type: 3}
   songCueRecordings:
   - {fileID: 8300000, guid: d083bf84586c4dd794110448e62b2999, type: 3}
   - {fileID: 8300000, guid: 52342adced224129b9e5db0ba9f29a71, type: 3}
