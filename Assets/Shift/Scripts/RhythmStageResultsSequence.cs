@@ -105,7 +105,7 @@ namespace Shift
 
         internal void ShowWaybill() => waybill.SetActive(true);
 
-        internal IEnumerator PrintReceipt(RectTransform receipt, Vector2 receiptRest, float feedSeconds)
+        internal IEnumerator PrintReceipt(RectTransform receipt, Vector2 receiptRest, float feedSeconds, Action feedStarted = null)
         {
             Vector2 hidden = printerRest + Vector2.up * 160f;
             printer.anchoredPosition = hidden;
@@ -122,6 +122,7 @@ namespace Shift
             Vector2 start = printed + Vector2.up * height;
             receipt.anchoredPosition = start;
 
+            feedStarted?.Invoke();
             float stepSeconds = feedSeconds / ReceiptFeedSteps;
             for (int step = 1; step <= ReceiptFeedSteps; step++)
             {

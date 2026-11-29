@@ -94,6 +94,8 @@ namespace Shift
         private AudioClip settingsTick;
         [SerializeField, Tooltip("타이틀 등장 효과음, 타이틀 음성, 스테이지 종료 소리입니다.")]
         private AudioClip openingTitleSound, openingTitleVoice, roundEndSound;
+        [SerializeField, Tooltip("로딩에서 커터칼이 테이프를 가를 때와 결과창에서 영수증이 출력될 때의 효과음입니다.")]
+        private AudioClip cutterSliceSound, receiptPrintSound;
         [SerializeField, Tooltip("결과창에 도장이 찍힐 때 등급에 맞춰 재생합니다.")]
         private AudioClip gradeAPlus, gradeA, gradeBPlus, gradeB, gradeC;
         [SerializeField, Tooltip("채보 안내 음성입니다. STOP, Three, Two, One, Go, 천천히, 빠르게 순서입니다.")]
@@ -1268,7 +1270,7 @@ namespace Shift
             yield return null;
             PrepareRoundMusic();
             if (!tapeAlreadyCut)
-                yield return loadingBox.CutTape();
+                yield return loadingBox.CutTape(() => PlayPaperSound(cutterSliceSound, 0.7f));
 
             frozenTime = -0.1;
             SetMode(FoldingMode.Playing, cover: RhythmScreen.StageLoading);
@@ -1311,7 +1313,7 @@ namespace Shift
             tutorialLoading.Prepare(Words.Get("tutorial.name"));
             SetMode(FoldingMode.Loading);
             PrepareTutorialRun(rate);
-            yield return tutorialLoading.CutTape();
+            yield return tutorialLoading.CutTape(() => PlayPaperSound(cutterSliceSound, 0.7f));
 
             frozenTime = -0.1;
             SetMode(FoldingMode.Playing, RhythmScreen.TutorialLoading);
@@ -1465,7 +1467,7 @@ namespace Shift
                     _ => gradeC
                 };
                 PlayPaperSound(gradeSound != null ? gradeSound : run.Cleared ? acceptedSound : rejectedSound, 0.62f);
-            });
+            }, () => PlayPaperSound(receiptPrintSound, 0.7f));
             transition = null;
         }
 

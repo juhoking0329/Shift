@@ -348,7 +348,7 @@ namespace Shift
             startButton.gameObject.SetActive(false);
         }
 
-        internal IEnumerator CutTape(bool approachTape = true)
+        internal IEnumerator CutTape(Action cutStarted = null, bool approachTape = true)
         {
             if (approachTape)
             {
@@ -365,6 +365,7 @@ namespace Shift
             cutLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             PresentCut(0f);
             cutLine.gameObject.SetActive(true);
+            cutStarted?.Invoke();
             yield return Animate(cutSeconds, PresentCut);
             cutter.gameObject.SetActive(false);
         }
@@ -412,7 +413,7 @@ namespace Shift
             retryHint.text = words.Get("paper.retry");
         }
 
-        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null)
+        internal IEnumerator ShowReceipt(RhythmWords words, BoxFoldingRun run, Action stampImpact = null, Action printStarted = null)
         {
             string earned = RhythmProgress.GradeFor(run);
             PrepareReceipt(words, earned);
@@ -427,7 +428,7 @@ namespace Shift
                 miss.text = words.Get("paper.receipt.count", rejected);
                 grade.text = earned;
                 evaluation.text = comment;
-                yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds);
+                yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds, printStarted);
                 yield return resultsSequence.SettleReceipt(receipt, receiptRest);
             }
             else

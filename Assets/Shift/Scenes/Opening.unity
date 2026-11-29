@@ -527,6 +527,8 @@ MonoBehaviour:
   openingTitleSound: {fileID: 8300000, guid: b61b83b7af50444ca10e11f5655a44ee, type: 3}
   openingTitleVoice: {fileID: 8300000, guid: 74a4948b010b4ebf99fbf22c927f7571, type: 3}
   roundEndSound: {fileID: 8300000, guid: 5027410392754fce97cfa3ad3bdd24b4, type: 3}
+  cutterSliceSound: {fileID: 8300000, guid: 7438891f5d1d4f89906939f67e08d697, type: 3}
+  receiptPrintSound: {fileID: 8300000, guid: 7d8e5c5433f54b3ab064df81aab67621, type: 3}
   songCueRecordings:
   - {fileID: 8300000, guid: d083bf84586c4dd794110448e62b2999, type: 3}
   - {fileID: 8300000, guid: 52342adced224129b9e5db0ba9f29a71, type: 3}
