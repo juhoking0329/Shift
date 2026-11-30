@@ -138,6 +138,7 @@ namespace Shift
         private AudioClip clickTrack, roundMusic, menuMusic, previewClick, timingLoop, tutorialMusic;
         private RhythmLanguage chartVoiceLanguage;
         private int menuResumeSample, stageSelectResumeSample;
+        private float navigationGain = 1f;
         private bool generatedRoundMusic;
         private BoxFoldingRun run;
         private RhythmOptions options, draft;
@@ -607,8 +608,7 @@ namespace Shift
             transition = null;
             loadingBox.CancelLanding();
             resultsBox.CancelLanding();
-            if (mode == FoldingMode.StageLoading && IsNavigationMusic)
-                ApplyVolume(options);
+            if (navigationGain != 1f) SetNavigationFade(0f);
         }
 
         private IEnumerator EnterFactory(int nextStage = 0, bool useArm = true)
@@ -1250,10 +1250,10 @@ namespace Shift
             PrepareRoundMusic();
             if (!tapeAlreadyCut)
             {
-                float startingVolume = musicSource.volume;
                 yield return loadingBox.CutTape(cutStarted: PlayCutterCut,
-                    cutProgress: progress => musicSource.volume = Mathf.SmoothStep(startingVolume, 0f, progress));
+                    cutProgress: SetNavigationFade);
                 StopMusic();
+                SetNavigationFade(0f);
             }
             sequenceEffects.Stop();
 
@@ -1353,14 +1353,20 @@ namespace Shift
                 StopMusic();
                 stageSelectResumeSample = 0;
                 PlayStageSelectMusic();
-            }, halfSeconds: .5f));
+            }, halfSeconds: .5f, fadeMusic: true));
         }
 
-        private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null, float halfSeconds = MenuFadeHalfSeconds)
+        private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null, float halfSeconds = MenuFadeHalfSeconds,
+            bool fadeMusic = false)
         {
-            yield return AnimateCoverage(0f, 1f, halfSeconds, menu.SetBlackFade);
+            void Present(float coverage)
+            {
+                menu.SetBlackFade(coverage);
+                if (fadeMusic) SetNavigationFade(coverage);
+            }
+            yield return AnimateCoverage(0f, 1f, halfSeconds, Present);
             show();
-            yield return AnimateCoverage(1f, 0f, halfSeconds, menu.SetBlackFade);
+            yield return AnimateCoverage(1f, 0f, halfSeconds, Present);
             menu.SetCurtain(0f, options.ReduceFlash);
             if (afterFade != null)
                 yield return afterFade;
@@ -1738,14 +1744,25 @@ namespace Shift
             metronome.volume = source.Muted(2) ? 0f : source.Effects / 100f * clickVolume;
             settingsMetronome.volume = metronome.volume;
             bool timingPreview = mode == FoldingMode.Calibration || mode == FoldingMode.Settings && settingsTab == RhythmSettingsTab.Timing;
-            bool background = IsNavigationMusic;
-            float musicGain = timingPreview && background ? .15f : 1f;
-            musicSource.volume = source.Muted(background ? 0 : 1)
-                ? 0f : (background ? source.Background : source.Music) * (musicGain / 100f);
+            ApplyMusicVolume(source, timingPreview);
             if (paperEffects != null)
                 paperEffects.volume = timingPreview || source.Muted(2) ? 0f : source.Effects / 100f;
             if (buttonEffects != null)
                 buttonEffects.volume = timingPreview || source.Muted(3) ? 0f : source.Buttons / 100f;
+        }
+
+        private void SetNavigationFade(float progress)
+        {
+            navigationGain = Mathf.SmoothStep(1f, 0f, progress);
+            ApplyMusicVolume(options, false);
+        }
+
+        private void ApplyMusicVolume(RhythmOptions source, bool timingPreview)
+        {
+            bool background = IsNavigationMusic;
+            float gain = background ? navigationGain * (timingPreview ? .15f : 1f) : 1f;
+            musicSource.volume = source.Muted(background ? 0 : 1)
+                ? 0f : (background ? source.Background : source.Music) * (gain / 100f);
         }
 
         private bool IsNavigationMusic => musicSource.clip != null &&
