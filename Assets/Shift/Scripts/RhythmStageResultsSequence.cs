@@ -42,6 +42,8 @@ namespace Shift
         [SerializeField] private RhythmSpriteSheet tapeFrames;
         [SerializeField, Tooltip("다시하기 커터칼의 이동 몸체와 그 안에서 앞으로 나오는 칼날입니다.")]
         private RectTransform cutter, blade, cutterSlider;
+        [SerializeField, Tooltip("칼의 바깥 윤곽을 만드는 뒤판, 몸체와 칼날입니다.")]
+        private Graphic[] cutterShadowParts;
         [SerializeField, Tooltip("테이프와 닿는 칼날 오른쪽 끝입니다.")]
         private RectTransform bladeContact;
         [SerializeField, Tooltip("포장 테이프 위에서 커터칼이 지나가는 시작과 끝 지점입니다.")]
@@ -140,7 +142,7 @@ namespace Shift
         internal IEnumerator ShowDetails()
         {
             yield return RhythmStageBoxView.LandOnBox((RectTransform)employee.transform, 185f, .25f);
-            yield return RhythmStageBoxView.LandOnBox(cutter, 190f, .27f);
+            yield return RhythmStageBoxView.LandOnBox(cutter, 190f, .27f, cutterShadowParts);
             yield return RhythmStageBoxView.LandOnBox((RectTransform)tipNote.transform, 140f, .23f);
         }
 

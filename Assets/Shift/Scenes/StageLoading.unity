@@ -2632,6 +2632,10 @@ MonoBehaviour:
   bladeContact: {fileID: 2146620002}
   loadingBlade: {fileID: 2166000029}
   loadingSlider: {fileID: 2166000037}
+  cutterShadowParts:
+  - {fileID: 2166000027}
+  - {fileID: 2166000035}
+  - {fileID: 2166000031}
   cutLine: {fileID: 2142000033}
   cutStart: {fileID: 2142000146}
   cutEnd: {fileID: 2142000148}

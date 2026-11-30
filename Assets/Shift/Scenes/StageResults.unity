@@ -5529,6 +5529,10 @@ MonoBehaviour:
   cutter: {fileID: 2189100151}
   blade: {fileID: 2189100171}
   cutterSlider: {fileID: 2189100191}
+  cutterShadowParts:
+  - {fileID: 2189100163}
+  - {fileID: 2189100183}
+  - {fileID: 2189100173}
   bladeContact: {fileID: 2189110251}
   cutStart: {fileID: 2189100201}
   cutEnd: {fileID: 2189100211}
