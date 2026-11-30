@@ -8,7 +8,14 @@ namespace Shift
     public sealed class RhythmNoteLane : MonoBehaviour
     {
         private static readonly Rect FullImage = new Rect(0f, 0f, 1f, 1f);
-        private static readonly Rect HoldPaper = new Rect(0.13f, 0.26f, 0.10f, 0.50f);
+        private static readonly Rect HoldHead = new Rect(9f / 1024f, 9f / 280f, 90f / 1024f, 264f / 280f);
+        private static readonly Rect HoldMiddle = new Rect(99f / 1024f, 9f / 280f, 826f / 1024f, 264f / 280f);
+        private static readonly Rect HoldTail = new Rect(925f / 1024f, 9f / 280f, 90f / 1024f, 264f / 280f);
+        private static readonly Rect PawCrop = new Rect(42f / 1024f, 73f / 280f, 200f / 1024f, 153f / 280f);
+        private const float PawScaleX = 0.8f;
+        private static readonly Rect ArrowCrop = new Rect(279f / 1024f, 54f / 280f, 93f / 1024f, 184f / 280f);
+        private static readonly Color FastPaper = new Color32(203, 100, 38, 100);
+        private static readonly Color SlowPaper = new Color32(38, 110, 114, 111);
 
         [SerializeField, Tooltip("흘러오는 노트가 보이는 안쪽 통로입니다.")]
         private RectTransform track;
@@ -16,6 +23,8 @@ namespace Shift
         private RectTransform judgementLine;
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 누르기와 떼기의 노트입니다.")]
         private Texture leftNote, rightNote, stampNote, releaseNote;
+        [SerializeField, Tooltip("길게 누르기 띠, 발도장과 누르는 방향을 표시하는 원본 이미지입니다.")]
+        private Texture holdPaper, holdPaw, pressArrow;
         [SerializeField, Tooltip("통로 안에서 움직이는 노트 이미지입니다.")]
         private RawImage[] notes;
         [SerializeField, Tooltip("채보 마디의 시작 위치를 따라 이동하는 구분선입니다.")]
@@ -42,7 +51,10 @@ namespace Shift
         private float missDarkness = 0.25f;
 
         private BoxFoldingRun scrollRun;
-        private readonly List<(double time, double distance, float scale)> scrollChanges = new();
+        private readonly List<(double time, double distance, float scale, bool ramp)> scrollChanges = new();
+        private readonly List<RawImage> tempoBands = new();
+        private readonly List<RawImage> holdParts = new();
+        private RawImage heldPaw;
 
         private void OnValidate() => scrollRun = null;
 
@@ -52,6 +64,19 @@ namespace Shift
             scrollRun = run;
             scrollChanges.Clear();
             if (!run.UsesSongChart) return;
+
+            if (run.ScrollPoints is { Count: > 0 } points)
+            {
+                scrollChanges.Add((0d, 0d, 1f, false));
+                foreach (RhythmScrollPoint point in points)
+                {
+                    var last = scrollChanges[scrollChanges.Count - 1];
+                    double pointDistance = last.distance + (point.time - last.time) *
+                        (point.ramp ? (last.scale + point.scale) * 0.5f : last.scale);
+                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp));
+                }
+                return;
+            }
 
             int baseTempo = Mathf.Max(1, run.TempoAt(0));
             float scale = 1f;
@@ -65,18 +90,36 @@ namespace Shift
                 distance += (time - changedAt) * scale;
                 changedAt = time;
                 scale = next;
-                scrollChanges.Add((time, distance, scale));
+                scrollChanges.Add((time, distance, scale, false));
             }
         }
 
         private double ScrollTimeAt(double time)
         {
+            int index = ScrollIndex(time);
+            if (index < 0) return time;
+            var change = scrollChanges[index];
+            double elapsed = time - change.time;
+            return change.distance + elapsed * (change.scale + ScrollScaleAt(time, index)) * 0.5;
+        }
+
+        private int ScrollIndex(double time)
+        {
             for (int index = scrollChanges.Count - 1; index >= 0; index--)
+                if (time >= scrollChanges[index].time) return index;
+            return -1;
+        }
+
+        private float ScrollScaleAt(double time, int index)
+        {
+            if (index < 0) return 1f;
+            var change = scrollChanges[index];
+            if (index + 1 < scrollChanges.Count && scrollChanges[index + 1].ramp)
             {
-                var change = scrollChanges[index];
-                if (time >= change.time) return change.distance + (time - change.time) * change.scale;
+                var next = scrollChanges[index + 1];
+                return Mathf.Lerp(change.scale, next.scale, (float)((time - change.time) / (next.time - change.time)));
             }
-            return time;
+            return change.scale;
         }
 
         internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead, int boxLimit)
@@ -87,10 +130,15 @@ namespace Shift
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
             PrepareScroll(run);
-            double scrollTime = ScrollTimeAt(playhead) - resumeLead * ((rightEdge - judgementX + 12f) / speed);
+            double endSlope = 3d * ScrollScaleAt(playhead, ScrollIndex(playhead));
+            double leadDistance = System.Math.Max((rightEdge - judgementX + 12f) / speed, endSlope * 0.5);
+            double leadOffset = resumeLead * (leadDistance + (1d - resumeLead) * (endSlope - leadDistance));
+            double scrollTime = ScrollTimeAt(playhead) - leadOffset;
             int first = FirstVisibleBox(run, boxLimit, scrollTime + (leftEdge - judgementX - 48f) / speed) * BoxFoldingRun.BeatsPerBox;
+            PresentTempoBands(run, scrollTime, judgementX, leftEdge, rightEdge);
             PresentMeasureMarkers(run, scrollTime, first / BoxFoldingRun.BeatsPerBox, boxLimit, judgementX, leftEdge, rightEdge);
             int visible = 0;
+            int holdPart = 0;
 
             for (int index = first; index < boxLimit * BoxFoldingRun.BeatsPerBox && visible < notes.Length; index++)
             {
@@ -102,14 +150,15 @@ namespace Shift
                 int box = index / BoxFoldingRun.BeatsPerBox;
                 int step = index % BoxFoldingRun.BeatsPerBox;
                 FoldingBeat beat = run.BeatAt(box, step);
-                if (resumeLead > 0f && beat.Resolved)
+                bool activeHold = beat.Action == FoldingAction.StampPress && beat.Passed && time < beat.ReleaseTime;
+                if (resumeLead > 0f && beat.Resolved && !activeHold)
                     continue;
                 (Texture texture, float width, float height, float padding) = beat.Action switch
                 {
                     FoldingAction.FoldLeft => (leftNote, 44f, 43f, leadingPadding.x),
                     FoldingAction.FoldRight => (rightNote, 44f, 43f, leadingPadding.y),
-                    FoldingAction.StampPress => (stampNote, 48f, 35f, leadingPadding.z),
-                    FoldingAction.SwipeRelease => (releaseNote, 28f, 26f, leadingPadding.w),
+                    FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, 38f * PawScaleX, 29f, 0f),
+                    FoldingAction.SwipeRelease => (releaseNote, 35f, 29f, leadingPadding.w),
                     _ => (null, 0f, 0f, 0f)
                 };
                 if (texture == null)
@@ -138,19 +187,94 @@ namespace Shift
                 float centerX = leadingX + (0.5f - padding) * width;
                 width *= scale;
                 bool showIcon = centerX + width * 0.5f >= leftEdge;
-                if (beat.Action == FoldingAction.StampPress)
+                bool stamp = beat.Action == FoldingAction.StampPress;
+                if (stamp && holdPaper != null)
                 {
-                    // 띠의 끝이 Space를 떼는 위치에 닿도록 입력 사이의 실제 간격을 유지합니다.
-                    float holdWidth = (float)(ScrollTimeAt(run.NextNoteTime(index)) - noteScrollTime) * speed;
-                    if (leadingX + holdWidth >= leftEdge && visible + (showIcon ? 1 : 0) < notes.Length)
-                        Draw(notes[visible++], stampNote, HoldPaper, leadingX + holdWidth * 0.5f, holdWidth, 12f * iconScale, tint);
+                    float holdEnd = judgementX + (float)(ScrollTimeAt(run.NextNoteTime(index)) - scrollTime) * speed;
+                    float holdStart = activeHold ? Mathf.Max(judgementX, leadingX) : leadingX;
+                    if (holdEnd >= leftEdge && holdEnd > holdStart)
+                        DrawHold(holdStart, holdEnd - holdStart, tint, ref holdPart);
                 }
 
-                if (showIcon)
-                    Draw(notes[visible++], texture, FullImage, centerX, width, height * iconScale * scale, tint);
+                if (showIcon && !(stamp && beat.Passed))
+                {
+                    if (beat.Action == FoldingAction.SwipeRelease && holdPaper != null)
+                        Draw(TrackImage(holdParts, holdPart++, "Hold release marker"), holdPaper, FullImage,
+                            centerX, width * 1.14f, height * iconScale * scale, tint * new Color32(123, 87, 48, 255));
+                    Draw(notes[visible++], texture, stamp && holdPaw != null ? PawCrop : FullImage,
+                        centerX, width, height * iconScale * scale, tint);
+                }
             }
             for (int index = visible; index < notes.Length; index++)
                 notes[index].enabled = false;
+            for (int index = holdPart; index < holdParts.Count; index++) holdParts[index].enabled = false;
+            PresentHeldPaw(run.RecentStamp, time, judgementX, preview);
+        }
+
+        private RawImage TrackImage(List<RawImage> pool, int index, string label)
+        {
+            if (index < pool.Count) return pool[index];
+            RawImage image = NewTrackImage(label);
+            image.rectTransform.SetSiblingIndex(pool == tempoBands ? 0 : notes[0].transform.GetSiblingIndex());
+            pool.Add(image);
+            return image;
+        }
+
+        private RawImage NewTrackImage(string label)
+        {
+            var image = new GameObject(label, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+            image.gameObject.layer = track.gameObject.layer;
+            image.rectTransform.SetParent(track, false);
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void DrawHold(float left, float width, Color tint, ref int part)
+        {
+            float height = 24f * iconScale;
+            float cap = Mathf.Min(height * 90f / 264f, width * 0.5f);
+            Draw(TrackImage(holdParts, part++, "Hold start"), holdPaper, HoldHead, left + cap * 0.5f, cap, height, tint);
+            Draw(TrackImage(holdParts, part++, "Hold paper"), holdPaper, HoldMiddle, left + width * 0.5f, width - 2f * cap, height, tint);
+            Draw(TrackImage(holdParts, part++, "Hold end"), holdPaper, HoldTail, left + width - cap * 0.5f, cap, height, tint);
+            if (pressArrow != null && width >= 48f)
+                Draw(TrackImage(holdParts, part++, "Hold press arrow"), pressArrow, ArrowCrop, left + 29f, 7f, 14f, tint);
+        }
+
+        private void PresentHeldPaw(FoldingBeat stamp, double time, float x, bool preview)
+        {
+            double releaseAge = time - stamp.ReleaseTime;
+            if (preview || !stamp.Passed || time < stamp.InputTime || releaseAge >= 0.19d || holdPaw == null)
+            {
+                if (heldPaw != null) heldPaw.enabled = false;
+                return;
+            }
+            if (heldPaw == null) heldPaw = NewTrackImage("Held paw at judgement line");
+            float lift = Mathf.Clamp01((float)(releaseAge / 0.19d));
+            float shake = Mathf.Sin((float)(time - stamp.InputTime) * 57f) * (1f - lift);
+            float scale = Mathf.SmoothStep(0.82f, 1f, lift);
+            Draw(heldPaw, holdPaw, PawCrop, x + shake * 1.1f, 35f * PawScaleX * scale, 25f * scale,
+                new Color(1f, 1f, 1f, 1f - lift));
+            heldPaw.rectTransform.anchoredPosition += Vector2.up * (14f * lift + shake * 0.65f);
+        }
+
+        private void PresentTempoBands(BoxFoldingRun run, double scrollTime, float line, float left, float right)
+        {
+            int count = 0;
+            for (int index = 0; index < scrollChanges.Count; index++)
+            {
+                var point = scrollChanges[index];
+                bool hasNext = index + 1 < scrollChanges.Count;
+                float tintScale = hasNext && scrollChanges[index + 1].ramp ? scrollChanges[index + 1].scale : point.scale;
+                if (Mathf.Approximately(tintScale, 1f)) continue;
+                double end = hasNext ? scrollChanges[index + 1].time : run.EndTime;
+                float startX = Mathf.Max(left, line + (float)(point.distance - scrollTime) * speed);
+                float endX = Mathf.Min(right, line + (float)(ScrollTimeAt(end) - scrollTime) * speed);
+                if (endX <= startX) continue;
+                RawImage band = TrackImage(tempoBands, count++, "Tempo paper tint");
+                Draw(band, Texture2D.whiteTexture, FullImage, (startX + endX) * 0.5f, endX - startX,
+                    track.rect.height + 2f, tintScale > 1f ? FastPaper : SlowPaper);
+            }
+            for (int index = count; index < tempoBands.Count; index++) tempoBands[index].enabled = false;
         }
 
         private int FirstVisibleBox(BoxFoldingRun run, int boxLimit, double leftTime)
@@ -170,9 +294,12 @@ namespace Shift
         {
             if (measureMarkers == null) return;
             int visible = 0;
-            for (int box = firstBox; box < boxLimit && visible < measureMarkers.Length; box++)
+            var authored = run.MeasureTimes;
+            int count = authored != null ? authored.Count : boxLimit;
+            for (int box = authored != null ? 0 : firstBox; box < count && visible < measureMarkers.Length; box++)
             {
-                float x = lineX + (float)(ScrollTimeAt(run.TimeAt(box * BoxFoldingRun.BeatsPerBox)) - scrollTime) * speed;
+                double measureTime = authored != null ? authored[box] : run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
+                float x = lineX + (float)(ScrollTimeAt(measureTime) - scrollTime) * speed;
                 if (x > right) break;
                 if (x < left) continue;
                 RectTransform marker = measureMarkers[visible++];

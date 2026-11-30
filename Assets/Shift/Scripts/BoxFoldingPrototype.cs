@@ -425,7 +425,6 @@ namespace Shift
                 int completedBefore = run.Delivered + run.Rejected;
                 run.Advance(BoxFoldingRun.JudgementTime(previousTime, options.TimingOffset),
                     IsTutorial ? TutorialGoal - tutorialPreviousDeliveries : int.MaxValue);
-                while (run.TryConsumeStopCue(previousTime, options.TimingOffset)) PlayStopCue();
                 int completed = run.Delivered + run.Rejected;
                 if (completed > completedBefore)
                 {
@@ -1505,9 +1504,6 @@ namespace Shift
             }
             double songTime = SongTime(context.time);
             if (!run.RecordInput(action, songTime, options.TimingOffset)) return;
-            double judgementTime = BoxFoldingRun.JudgementTime(songTime, options.TimingOffset);
-            int beat = run.NearestBeat(judgementTime);
-            if (run.TryConsumeStopCue(songTime, options.TimingOffset, beat)) PlayStopCue();
 
             AudioClip clip = action switch
             {
@@ -1678,13 +1674,6 @@ namespace Shift
         private void PlayCutterCut() => PlaySequenceSound(cutterCutSound, .78f);
         private void PlayReceiptPrint() => PlaySequenceSound(receiptPrintSound, .8f);
         private void PlayStageUnlock() => PlayPaperSound(stageUnlockSound, .85f);
-
-        private void PlayStopCue()
-        {
-            int index = (int)ChartCueKind.Stop;
-            if (songCueRecordings != null && index < songCueRecordings.Length)
-                PlayPaperSound(songCueRecordings[index], clickVolume);
-        }
 
         private void PlaySequenceSound(AudioClip sound, float gain)
         {

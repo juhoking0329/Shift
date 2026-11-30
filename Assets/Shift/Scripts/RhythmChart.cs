@@ -27,9 +27,18 @@ namespace Shift
     }
 
     [Serializable]
+    internal struct RhythmScrollPoint
+    {
+        public float time, scale;
+        public bool ramp;
+    }
+
+    [Serializable]
     internal sealed class RhythmChart
     {
         public RhythmChartBox[] boxes;
         public RhythmChartCue[] cues;
+        public float[] measureTimes;
+        public RhythmScrollPoint[] scroll;
     }
 }

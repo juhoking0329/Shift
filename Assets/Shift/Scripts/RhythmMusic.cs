@@ -45,7 +45,6 @@ namespace Shift
             for (int index = 0; index < cues.Count; index++)
             {
                 RhythmChartCue cue = cues[index];
-                if (cue.kind == ChartCueKind.Stop) continue;
                 int voice = (int)cue.kind;
                 if (voice < 0 || voice >= recordings.Length) continue;
                 AudioClip recording = cue.kind switch

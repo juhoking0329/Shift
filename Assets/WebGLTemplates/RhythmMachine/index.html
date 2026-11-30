@@ -14,10 +14,15 @@
       color: #fff3d5;
       font: 16px system-ui, sans-serif;
     }
+    body {
+      display: grid;
+      place-items: center;
+      height: 100dvh;
+    }
     #unity-canvas {
       display: block;
-      width: 100%;
-      height: 100%;
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
       outline: none;
     }
     #unity-loading-bar {
@@ -67,7 +72,7 @@
 
     const config = {
       arguments: [],
-      // Keep the canvas at page size without multiplying pixel work on high-DPI displays.
+      // Keep the artwork at 16:9 without multiplying pixel work on high-DPI displays.
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1),
       dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
       frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",

@@ -16077,6 +16077,9 @@ MonoBehaviour:
   rightNote: {fileID: 2800000, guid: 5d9213b60f904b7aae22d97c7e513375, type: 3}
   stampNote: {fileID: 2800000, guid: ce43df8edb184a94b71a816d4fad9103, type: 3}
   releaseNote: {fileID: 2800000, guid: 97140e00adb148edba177824b44bcc76, type: 3}
+  holdPaper: {fileID: 2800000, guid: 0d26895067884f97b97b139652c58c2f, type: 3}
+  holdPaw: {fileID: 2800000, guid: c6ed02268ada4a4dbd80874778e113f5, type: 3}
+  pressArrow: {fileID: 2800000, guid: 0570bc9ebaf448129e9fb1ee2dbc64d2, type: 3}
   notes:
   - {fileID: 2190000203}
   - {fileID: 2190000213}

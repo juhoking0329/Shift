@@ -538,14 +538,14 @@ RectTransform:
   m_GameObject: {fileID: 2142000032}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.18, y: 1.18, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2166000005}
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.0265625, y: 0.22499999999999998}
-  m_AnchorMax: {x: 0.1765625, y: 0.4305555555555556}
+  m_AnchorMin: {x: 0.0315, y: 0.195}
+  m_AnchorMax: {x: 0.2385, y: 0.485}
   m_AnchoredPosition: {x: 0, y: -145}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -792,7 +792,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.38, y: 0.26}
   m_AnchorMax: {x: 0.9, y: 0.39}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 5, y: 7.5}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2142000079
@@ -881,7 +881,7 @@ MonoBehaviour:
     m_BestFit: 1
     m_MinSize: 14
     m_MaxSize: 25
-    m_Alignment: 3
+    m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
     m_HorizontalOverflow: 0
@@ -1011,7 +1011,7 @@ MonoBehaviour:
     m_BestFit: 1
     m_MinSize: 14
     m_MaxSize: 25
-    m_Alignment: 3
+    m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
@@ -1052,7 +1052,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.38, y: 0.4}
   m_AnchorMax: {x: 0.9, y: 0.53}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 8}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2142000093
@@ -4977,7 +4977,7 @@ RectTransform:
   m_GameObject: {fileID: 2189100150}
   m_LocalRotation: {x: 0, y: 0, z: 0.10452846326765346, w: 0.9945218953682733}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 4.55, y: 1.16, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2189100161}
@@ -4986,10 +4986,10 @@ RectTransform:
   - {fileID: 2189100191}
   m_Father: {fileID: 2142000007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 12}
-  m_AnchorMin: {x: 0.27421875, y: 0.29166666666666663}
-  m_AnchorMax: {x: 0.27421875, y: 0.29166666666666663}
+  m_AnchorMin: {x: 0.193, y: 0.125}
+  m_AnchorMax: {x: 0.193, y: 0.125}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 87, y: 87}
+  m_SizeDelta: {x: 622, y: 143.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2189100152
 CanvasRenderer:
@@ -5315,7 +5315,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -24, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2189100192
@@ -5528,6 +5528,7 @@ MonoBehaviour:
   stickerTape: {fileID: 2189100143}
   cutter: {fileID: 2189100151}
   blade: {fileID: 2189100171}
+  cutterSlider: {fileID: 2189100191}
   bladeContact: {fileID: 2189110251}
   cutStart: {fileID: 2189100201}
   cutEnd: {fileID: 2189100211}

@@ -128,7 +128,7 @@ namespace Shift
             int rightPawFrame = ActiveFrame(rightPawArt, rightAge);
             float stampPawProgress = FoldingLineVisual.StampPawProgress(stamp, time, stampSeconds, StampHeldPose);
             Vector2 leftPawPosition = leftPawRestPosition;
-            if (stampPawProgress >= 0f && stampPawProgress < 1f && flight <= 0f)
+            if (stampPawProgress >= 0f && stampPawProgress < 1f)
             {
                 leftPawArt = Select(stamp, true, pawStamp, pawMissStamp);
                 leftPawFrame = ActiveFrame(leftPawArt, stampPawProgress);
@@ -138,6 +138,13 @@ namespace Shift
                     float slideProgress = Mathf.Clamp01((stampProgress - StampReachPose) * stampSeconds / stampSlideSeconds);
                     float offset = Mathf.SmoothStep(0f, 1f, reachProgress) * Mathf.SmoothStep(1f, 0f, slideProgress);
                     leftPawPosition += Vector2.Scale(leftPawRect.rect.size, stampReach) * offset;
+                    if (time < stamp.ReleaseTime && stampPawProgress >= StampHeldPose)
+                    {
+                        float shake = Mathf.Sin((float)(time - stamp.InputTime) * 57f);
+                        leftPawPosition += new Vector2(shake * 1.5f, -1.2f + shake * 0.7f);
+                    }
+                    else if (time >= stamp.ReleaseTime)
+                        leftPawPosition += Vector2.up * (18f * Mathf.InverseLerp(StampHeldPose, 1f, stampPawProgress));
                 }
             }
             if (departure > 0f && run.BeatAt(index, 3).HasInput)

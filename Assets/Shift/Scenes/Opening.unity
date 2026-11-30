@@ -501,17 +501,17 @@ MonoBehaviour:
     boxes: 00000000010000000000000002000000030000000100000002000000000000000300000001000000
     disruption: 1
     disruptionBox: 6
-  - title: Closing Shift
-    songName: The Line Won't Stop
-    recording: {fileID: 8300000, guid: 7fdf3e4dbfbf4de1bc6a434e8ac10c4e, type: 3}
-    songChart: {fileID: 4900000, guid: e0049a334ea742d484c7cc4b0282c936, type: 3}
+  - title: Overtime
+    songName: Lights Still On
+    recording: {fileID: 8300000, guid: 3e83156736f545cbac807820aa9018a9, type: 3}
+    songChart: {fileID: 4900000, guid: 9635b7c48d964d07b9c26bacb58c4f3b, type: 3}
     difficulty: 2
     tipKey: 
-    openingBpm: 137
-    closingBpm: 164
-    boxes: 000000000200000001000000030000000000000002000000010000000300000000000000020000000100000000000000
-    disruption: 2
-    disruptionBox: 7
+    openingBpm: 154
+    closingBpm: 123
+    boxes: []
+    disruption: 0
+    disruptionBox: 0
   clickVolume: 0.55
   musicSource: {fileID: 2130000991}
   paperEffects: {fileID: 1175321393}

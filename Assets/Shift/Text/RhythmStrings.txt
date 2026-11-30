@@ -65,7 +65,7 @@ stage.name.1	첫 출근	First Shift	初出勤	初次上岗
 stage.name.2	손에 익게	Getting the Hang of It	慣らし作業	熟悉工序
 stage.name.3	속도를 올려!	Pick Up the Pace!	ペースアップ！	加快速度！
 stage.name.4	바쁜 작업대	Busy Workstation	大忙しの作業台	忙碌工位
-stage.name.5	마감 근무	Closing Shift	最終シフト	收尾班次
+stage.name.5	야근	Overtime	残業	加班
 stage.desc.1	{0} BPM · 양쪽 날개가 열린 상자\n납품률 80% 이상이면 완료	{0} BPM · Boxes start with both flaps open\nDeliver at least 80% to clear	{0} BPM · 両フラップが開いた箱\n納品率80%以上でクリア	{0} BPM · 两侧箱盖均已打开\n交货率达到 80% 即可通过
 stage.desc.2	{0} BPM · 여러 상자, 작업반장 말풍선\n납품률 80% 이상이면 완료	{0} BPM · Different box types and pop-ups from the foreman\nDeliver at least 80% to clear	{0} BPM · さまざまな箱と班長の吹き出し\n納品率80%以上でクリア	{0} BPM · 不同箱型，留意工头的对话框\n交货率达到 80% 即可通过
 stage.desc.3	시작 {0} BPM · 빨라지는 박자와 정전\n납품률 80% 이상이면 완료	Starts at {0} BPM · Speeds up, with a blackout\nDeliver at least 80% to clear	開始 {0} BPM · テンポアップと停電\n納品率80%以上でクリア	起始 {0} BPM · 节拍加快，途中停电\n交货率达到 80% 即可通过

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,17 +9,20 @@ namespace Shift
 {
     internal sealed class CutterBladeHover
     {
-        private readonly RectTransform blade;
+        private readonly RectTransform blade, slider;
         private readonly Vector2 retracted, extended;
+        private readonly Vector2 sliderOffset;
         private readonly Action playExtend;
         private const float TravelSeconds = .18f;
         private float progress;
         private bool hovered, locked;
 
-        internal CutterBladeHover(Button button, RectTransform blade, Vector2 extended, float travel,
+        internal CutterBladeHover(Button button, RectTransform blade, RectTransform slider, Vector2 extended, float travel,
             Action playExtend, Action playRetract)
         {
             this.blade = blade;
+            this.slider = slider;
+            if (slider != null) sliderOffset = slider.anchoredPosition - blade.anchoredPosition;
             this.extended = extended;
             this.playExtend = playExtend;
             retracted = extended - Vector2.right * travel;
@@ -44,8 +48,7 @@ namespace Shift
         internal void Reset()
         {
             hovered = locked = false;
-            progress = 0f;
-            blade.anchoredPosition = retracted;
+            SetProgress(0f);
         }
 
         internal void Present()
@@ -70,6 +73,7 @@ namespace Shift
         {
             progress = amount;
             blade.anchoredPosition = Vector2.Lerp(retracted, extended, Mathf.SmoothStep(0f, 1f, progress));
+            if (slider != null) slider.anchoredPosition = blade.anchoredPosition + sliderOffset;
         }
     }
 
@@ -140,13 +144,15 @@ namespace Shift
         [SerializeField, Tooltip("일반 스테이지 로딩 화면의 송장과 작업 안내를 표시합니다.")]
         private GameObject[] loadingArtwork = Array.Empty<GameObject>();
         [SerializeField, Tooltip("스테이지 로딩에서 차례대로 붙거나 떨어지는 송장과 사원증입니다.")]
-        private RectTransform loadingWaybill, loadingBadge;
+        private RectTransform loadingWaybill, loadingBadge, loadingTip;
+        [SerializeField, Tooltip("이전 등급의 그림 도장이 있을 때 숨기는 기본 테두리입니다.")]
+        private GameObject loadingStampOutline;
         [SerializeField, Tooltip("칼날이 그림의 오른쪽 변에 닿는 지점입니다. 커터칼 아트를 바꿀 때 이 점을 칼날 끝에 맞춥니다.")]
         private RectTransform bladeContact;
         [SerializeField, Tooltip("스테이지 로딩에서 커터칼을 움직이기 시작하는 버튼입니다.")]
         private Button startButton;
         [SerializeField, Tooltip("마우스를 올리면 앞으로 나오는 빨간 커터칼의 칼날입니다.")]
-        private RectTransform loadingBlade;
+        private RectTransform loadingBlade, loadingSlider;
         [SerializeField, Tooltip("직전 근무 등급 도장을 표시하는 준비 화면의 이미지입니다.")]
         private Image loadingStampImage;
         [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
@@ -212,7 +218,7 @@ namespace Shift
                 {
                     startButton.onClick.AddListener(RequestStart);
                     if (loadingBlade != null)
-                        bladeHover = new CutterBladeHover(startButton, loadingBlade, loadingBlade.anchoredPosition,
+                        bladeHover = new CutterBladeHover(startButton, loadingBlade, loadingSlider, loadingBlade.anchoredPosition,
                             82f, cutterExtend, cutterRetract);
                 }
             }
@@ -275,6 +281,7 @@ namespace Shift
             {
                 loadingWaybill.gameObject.SetActive(false);
                 loadingBadge.gameObject.SetActive(false);
+                if (loadingTip != null) loadingTip.gameObject.SetActive(false);
                 HideCutter();
                 bladeHover?.Reset();
                 hasLoadingStamp = !string.IsNullOrEmpty(lastGrade);
@@ -283,6 +290,7 @@ namespace Shift
                     Sprite artwork = GradeSprite(words, lastGrade);
                     loadingStampImage.sprite = artwork;
                     loadingStampImage.enabled = artwork != null;
+                    if (loadingStampOutline != null) loadingStampOutline.SetActive(artwork == null);
                     stampGrade.gameObject.SetActive(artwork == null);
                     stampCaption.gameObject.SetActive(artwork == null);
                     SetGradeText(words, lastGrade);
@@ -376,12 +384,13 @@ namespace Shift
         internal IEnumerator WriteInformation()
         {
             if (resultsSequence != null)
-                resultsSequence.ShowWaybill();
+                yield return resultsSequence.ShowWaybill();
             if (loadingWaybill != null)
             {
-                yield return LandOnBox(loadingWaybill, waybillRest, waybillScale, 42f, 0.14f);
-                yield return LandOnBox(loadingBadge, badgeRest, badgeScale, 360f, 0.24f);
-                yield return LandOnBox(cutter, cutterRest, cutterScale, 430f, 0.27f);
+                yield return LandOnBox(loadingWaybill, 115f, 0.20f);
+                yield return LandOnBox(loadingBadge, 185f, 0.25f);
+                yield return LandOnBox(cutter, 190f, 0.27f);
+                if (loadingTip != null) yield return LandOnBox(loadingTip, 140f, 0.23f);
             }
 
             for (int index = 0; index < notes.Length; index++)
@@ -394,18 +403,107 @@ namespace Shift
             }
         }
 
-        private static IEnumerator LandOnBox(RectTransform artwork, Vector2 rest, Vector3 size, float height, float seconds)
+        internal static IEnumerator LandOnBox(RectTransform artwork, float height, float seconds)
         {
-            artwork.anchoredPosition = rest + Vector2.up * height;
-            artwork.localScale = size * 1.14f;
-            artwork.gameObject.SetActive(true);
-            yield return Animate(seconds, progress =>
+            Vector2 rest = artwork.anchoredPosition;
+            Vector3 size = artwork.localScale;
+            CanvasGroup opacity = artwork.GetComponent<CanvasGroup>();
+            if (opacity == null) opacity = artwork.gameObject.AddComponent<CanvasGroup>();
+            float restAlpha = opacity.alpha;
+            var shadow = new LandingShadow(artwork);
+            try
             {
-                float drop = progress * progress;
-                artwork.anchoredPosition = rest + Vector2.up * Mathf.Lerp(height, 0f, drop);
-                artwork.localScale = size * Mathf.Lerp(1.14f, 0.94f, drop);
-            });
-            yield return Animate(0.12f, progress => artwork.localScale = size * Mathf.SmoothStep(0.94f, 1f, progress));
+                yield return Animate(.10f, progress => shadow.Present(progress, 1f));
+                artwork.anchoredPosition = rest + Vector2.up * height;
+                artwork.localScale = size * 1.12f;
+                opacity.alpha = 0f;
+                artwork.gameObject.SetActive(true);
+                yield return Animate(seconds, progress =>
+                {
+                    float drop = progress * progress;
+                    opacity.alpha = restAlpha * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress * 3.5f));
+                    artwork.anchoredPosition = rest + Vector2.up * Mathf.Lerp(height, 0f, drop);
+                    artwork.localScale = size * Mathf.Lerp(1.12f, 0.95f, drop);
+                    shadow.Present(1f, 1f - drop);
+                });
+                yield return Animate(0.12f, progress =>
+                {
+                    artwork.localScale = size * Mathf.SmoothStep(0.95f, 1f, progress);
+                    shadow.Present(1f - progress, 0f);
+                });
+            }
+            finally
+            {
+                artwork.anchoredPosition = rest;
+                artwork.localScale = size;
+                opacity.alpha = restAlpha;
+                shadow.Dispose();
+            }
+        }
+
+        private sealed class LandingShadow : IDisposable
+        {
+            private readonly RectTransform root;
+            private readonly Vector2 landingPosition;
+            private readonly List<CanvasRenderer> silhouettes = new();
+            private readonly List<Mesh> meshes = new();
+
+            internal LandingShadow(RectTransform artwork)
+            {
+                root = (RectTransform)new GameObject("Paper landing shadow", typeof(RectTransform)).transform;
+                root.gameObject.layer = artwork.gameObject.layer;
+                root.SetParent(artwork.parent, false);
+                root.SetSiblingIndex(artwork.GetSiblingIndex());
+                root.anchorMin = artwork.anchorMin;
+                root.anchorMax = artwork.anchorMax;
+                root.pivot = artwork.pivot;
+                landingPosition = artwork.anchoredPosition;
+                root.anchoredPosition = landingPosition;
+
+                bool visible = artwork.gameObject.activeSelf;
+                artwork.gameObject.SetActive(true);
+                Canvas.ForceUpdateCanvases();
+                Matrix4x4 toParent = artwork.parent.worldToLocalMatrix;
+                Vector3 origin = artwork.localPosition;
+                foreach (Graphic graphic in artwork.GetComponentsInChildren<Graphic>())
+                {
+                    if (!graphic.isActiveAndEnabled || graphic is Text || graphic.color.a < 0.04f) continue;
+                    Mesh source = graphic.canvasRenderer.GetMesh();
+                    if (source == null || source.vertexCount == 0) continue;
+                    Mesh mesh = Instantiate(source);
+                    Matrix4x4 transform = toParent * graphic.transform.localToWorldMatrix;
+                    Vector3[] vertices = mesh.vertices;
+                    for (int i = 0; i < vertices.Length; i++)
+                        vertices[i] = transform.MultiplyPoint3x4(vertices[i]) - origin;
+                    mesh.vertices = vertices;
+                    mesh.RecalculateBounds();
+                    meshes.Add(mesh);
+
+                    var part = new GameObject(graphic.name, typeof(RectTransform), typeof(CanvasRenderer));
+                    part.layer = root.gameObject.layer;
+                    part.transform.SetParent(root, false);
+                    var renderer = part.GetComponent<CanvasRenderer>();
+                    renderer.SetMaterial(Graphic.defaultGraphicMaterial, graphic.mainTexture);
+                    renderer.SetMesh(mesh);
+                    silhouettes.Add(renderer);
+                }
+                artwork.gameObject.SetActive(visible);
+                Present(0f, 1f);
+            }
+
+            internal void Present(float opacity, float lift)
+            {
+                root.anchoredPosition = landingPosition + new Vector2(5f + 12f * lift, -6f - 15f * lift);
+                root.localScale = Vector3.one * (1f + lift * .035f);
+                foreach (CanvasRenderer renderer in silhouettes)
+                    renderer.SetColor(new Color(0f, 0f, 0f, opacity * Mathf.Lerp(.27f, .17f, lift)));
+            }
+
+            public void Dispose()
+            {
+                Destroy(root.gameObject);
+                foreach (Mesh mesh in meshes) Destroy(mesh);
+            }
         }
 
         internal void ShowAlreadyCut()
@@ -421,6 +519,7 @@ namespace Shift
             }
             foreach (Note note in notes)
                 note.Present(1f);
+            if (loadingTip != null) loadingTip.gameObject.SetActive(true);
             if (hasLoadingStamp) badgeSlot.SetActive(true);
             HideCutter();
         }
@@ -573,7 +672,7 @@ namespace Shift
 
             if (resultsSequence != null)
             {
-                resultsSequence.ShowDetails();
+                yield return resultsSequence.ShowDetails();
                 for (int index = 3; index < notes.Length; index++)
                     yield return Animate(writeSeconds, notes[index].Present);
                 resultsSequence.ShowRetryControls();
