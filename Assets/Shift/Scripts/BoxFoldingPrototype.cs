@@ -607,6 +607,8 @@ namespace Shift
             transition = null;
             loadingBox.CancelLanding();
             resultsBox.CancelLanding();
+            if (mode == FoldingMode.StageLoading && IsNavigationMusic)
+                ApplyVolume(options);
         }
 
         private IEnumerator EnterFactory(int nextStage = 0, bool useArm = true)
@@ -1228,7 +1230,7 @@ namespace Shift
         private IEnumerator LoadStageRound(int stage, int rate, bool alreadySealed, bool tapeAlreadyCut = false)
         {
             StopAudio(keepNavigationMusic: true);
-            PlayStageSelectMusic();
+            if (!tapeAlreadyCut) PlayStageSelectMusic();
             if (!alreadySealed)
                 yield return SealStageBox();
             activeStage = stage;
@@ -1247,7 +1249,12 @@ namespace Shift
             yield return null;
             PrepareRoundMusic();
             if (!tapeAlreadyCut)
-                yield return loadingBox.CutTape(cutStarted: PlayCutterCut);
+            {
+                float startingVolume = musicSource.volume;
+                yield return loadingBox.CutTape(cutStarted: PlayCutterCut,
+                    cutProgress: progress => musicSource.volume = Mathf.SmoothStep(startingVolume, 0f, progress));
+                StopMusic();
+            }
             sequenceEffects.Stop();
 
             frozenTime = -0.1;

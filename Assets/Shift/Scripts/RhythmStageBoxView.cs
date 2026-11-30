@@ -620,7 +620,7 @@ namespace Shift
             startButton.gameObject.SetActive(false);
         }
 
-        internal IEnumerator CutTape(bool approachTape = true, Action cutStarted = null)
+        internal IEnumerator CutTape(bool approachTape = true, Action cutStarted = null, Action<float> cutProgress = null)
         {
             if (bladeHover != null) yield return bladeHover.ExtendForCut();
             if (approachTape)
@@ -639,7 +639,11 @@ namespace Shift
             PresentCut(0f);
             cutLine.gameObject.SetActive(true);
             cutStarted?.Invoke();
-            yield return Animate(cutSeconds, PresentCut);
+            yield return Animate(cutSeconds, progress =>
+            {
+                PresentCut(progress);
+                cutProgress?.Invoke(progress);
+            });
             cutter.gameObject.SetActive(false);
         }
 

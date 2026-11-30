@@ -524,6 +524,7 @@ MonoBehaviour:
   selectSound: {fileID: 8300000, guid: 6b5feccd7f2c42aa8583188b87b50f27, type: 3}
   menuRecording: {fileID: 8300000, guid: d8b52b9384f14ce6a70065cca8df4ef9, type: 3}
   stageSelectRecording: {fileID: 8300000, guid: f33b628b89194eb09a47b7dc0ca28061, type: 3}
+  hardStageSelectRecording: {fileID: 8300000, guid: 1a474b2b92d94d8195621d985e6a920b, type: 3}
   resultLowMusic: {fileID: 8300000, guid: db145f9c9bee4f73899f26c774a9093f, type: 3}
   resultClearMusic: {fileID: 8300000, guid: 24727fad722e462a94ad2e3ffb0a1e23, type: 3}
   resultPerfectMusic: {fileID: 8300000, guid: efd6340e481b44c4a51871a98a604016, type: 3}
