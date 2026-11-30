@@ -13,6 +13,8 @@ namespace Shift
         private static readonly Rect HoldTail = new Rect(925f / 1024f, 9f / 280f, 90f / 1024f, 264f / 280f);
         private static readonly Rect PawCrop = new Rect(42f / 1024f, 73f / 280f, 200f / 1024f, 153f / 280f);
         private const float PawScaleX = 0.8f;
+        private const float PawWidth = 38f * PawScaleX;
+        private const float ReleasePawOpacity = 0.33f;
         private static readonly Rect ArrowCrop = new Rect(279f / 1024f, 54f / 280f, 93f / 1024f, 184f / 280f);
         private static readonly Color FastPaper = new Color32(203, 100, 38, 100);
         private static readonly Color SlowPaper = new Color32(38, 110, 114, 111);
@@ -157,8 +159,8 @@ namespace Shift
                 {
                     FoldingAction.FoldLeft => (leftNote, 44f, 43f, leadingPadding.x),
                     FoldingAction.FoldRight => (rightNote, 44f, 43f, leadingPadding.y),
-                    FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, 38f * PawScaleX, 29f, 0f),
-                    FoldingAction.SwipeRelease => (holdPaper, 26f, 29f, 0f),
+                    FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, PawWidth, 29f, 0f),
+                    FoldingAction.SwipeRelease => (holdPaw, PawWidth, 29f, 0f),
                     _ => (null, 0f, 0f, 0f)
                 };
                 if (texture == null)
@@ -191,6 +193,7 @@ namespace Shift
                 if (stamp && holdPaper != null)
                 {
                     float holdEnd = judgementX + (float)(ScrollTimeAt(run.NextNoteTime(index)) - scrollTime) * speed;
+                    if (holdPaw != null) holdEnd += PawWidth * iconScale;
                     float holdStart = activeHold ? Mathf.Max(judgementX, leadingX) : leadingX;
                     if (holdEnd >= leftEdge && holdEnd > holdStart)
                         DrawHold(holdStart, holdEnd - holdStart, tint, ref holdPart);
@@ -199,8 +202,8 @@ namespace Shift
                 if (showIcon && !(stamp && beat.Passed))
                 {
                     if (beat.Action == FoldingAction.SwipeRelease)
-                        tint *= new Color32(123, 87, 48, 255);
-                    Draw(notes[visible++], texture, stamp && holdPaw != null ? PawCrop : FullImage,
+                        tint.a *= ReleasePawOpacity;
+                    Draw(notes[visible++], texture, texture == holdPaw ? PawCrop : FullImage,
                         centerX, width, height * iconScale * scale, tint);
                 }
             }
