@@ -22,7 +22,7 @@ namespace Shift
         [SerializeField, Tooltip("노트가 이 기준선에 닿을 때 입력합니다.")]
         private RectTransform judgementLine;
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 누르기와 떼기의 노트입니다.")]
-        private Texture leftNote, rightNote, stampNote, releaseNote;
+        private Texture leftNote, rightNote, stampNote;
         [SerializeField, Tooltip("길게 누르기 띠, 발도장과 누르는 방향을 표시하는 원본 이미지입니다.")]
         private Texture holdPaper, holdPaw, pressArrow;
         [SerializeField, Tooltip("통로 안에서 움직이는 노트 이미지입니다.")]
@@ -33,8 +33,6 @@ namespace Shift
         private float speed = 164f;
         [SerializeField, Min(0.1f), Tooltip("빠른 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
         private float fastSpeedScale = 2f;
-        [SerializeField, Min(0.1f), Tooltip("느린 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
-        private float slowSpeedScale = 0.5f;
         [SerializeField, Range(0.1f, 1f), Tooltip("기존 크기 대비 노트 아이콘의 배율입니다.")]
         private float iconScale = 0.75f;
         [SerializeField, Tooltip("L, R, 누르기, 떼기 그림의 왼쪽 투명 여백 비율입니다.")]
@@ -51,7 +49,7 @@ namespace Shift
         private float missDarkness = 0.25f;
 
         private BoxFoldingRun scrollRun;
-        private readonly List<(double time, double distance, float scale, bool ramp)> scrollChanges = new();
+        private readonly List<(double time, double distance, float scale, bool ramp, bool slow)> scrollChanges = new();
         private readonly List<RawImage> tempoBands = new();
         private readonly List<RawImage> holdParts = new();
         private RawImage heldPaw;
@@ -67,13 +65,13 @@ namespace Shift
 
             if (run.ScrollPoints is { Count: > 0 } points)
             {
-                scrollChanges.Add((0d, 0d, 1f, false));
+                scrollChanges.Add((0d, 0d, 1f, false, false));
                 foreach (RhythmScrollPoint point in points)
                 {
                     var last = scrollChanges[scrollChanges.Count - 1];
                     double pointDistance = last.distance + (point.time - last.time) *
                         (point.ramp ? (last.scale + point.scale) * 0.5f : last.scale);
-                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp));
+                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp, point.slow));
                 }
                 return;
             }
@@ -84,13 +82,13 @@ namespace Shift
             for (int box = 0; box < run.TotalBoxes; box++)
             {
                 float ratio = (float)run.TempoAt(box) / baseTempo;
-                float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? slowSpeedScale : 1f;
+                float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? ratio : 1f;
                 if (Mathf.Approximately(next, scale)) continue;
                 double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
                 distance += (time - changedAt) * scale;
                 changedAt = time;
                 scale = next;
-                scrollChanges.Add((time, distance, scale, false));
+                scrollChanges.Add((time, distance, scale, false, ratio <= 0.67f));
             }
         }
 
@@ -158,7 +156,7 @@ namespace Shift
                     FoldingAction.FoldLeft => (leftNote, 44f, 43f, leadingPadding.x),
                     FoldingAction.FoldRight => (rightNote, 44f, 43f, leadingPadding.y),
                     FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, 38f * PawScaleX, 29f, 0f),
-                    FoldingAction.SwipeRelease => (releaseNote, 35f, 29f, leadingPadding.w),
+                    FoldingAction.SwipeRelease => (holdPaper, 26f, 29f, 0f),
                     _ => (null, 0f, 0f, 0f)
                 };
                 if (texture == null)
@@ -198,9 +196,8 @@ namespace Shift
 
                 if (showIcon && !(stamp && beat.Passed))
                 {
-                    if (beat.Action == FoldingAction.SwipeRelease && holdPaper != null)
-                        Draw(TrackImage(holdParts, holdPart++, "Hold release marker"), holdPaper, FullImage,
-                            centerX, width * 1.14f, height * iconScale * scale, tint * new Color32(123, 87, 48, 255));
+                    if (beat.Action == FoldingAction.SwipeRelease)
+                        tint *= new Color32(123, 87, 48, 255);
                     Draw(notes[visible++], texture, stamp && holdPaw != null ? PawCrop : FullImage,
                         centerX, width, height * iconScale * scale, tint);
                 }
@@ -265,14 +262,14 @@ namespace Shift
                 var point = scrollChanges[index];
                 bool hasNext = index + 1 < scrollChanges.Count;
                 float tintScale = hasNext && scrollChanges[index + 1].ramp ? scrollChanges[index + 1].scale : point.scale;
-                if (Mathf.Approximately(tintScale, 1f)) continue;
+                if (!point.slow && Mathf.Approximately(tintScale, 1f)) continue;
                 double end = hasNext ? scrollChanges[index + 1].time : run.EndTime;
                 float startX = Mathf.Max(left, line + (float)(point.distance - scrollTime) * speed);
                 float endX = Mathf.Min(right, line + (float)(ScrollTimeAt(end) - scrollTime) * speed);
                 if (endX <= startX) continue;
                 RawImage band = TrackImage(tempoBands, count++, "Tempo paper tint");
                 Draw(band, Texture2D.whiteTexture, FullImage, (startX + endX) * 0.5f, endX - startX,
-                    track.rect.height + 2f, tintScale > 1f ? FastPaper : SlowPaper);
+                    track.rect.height + 2f, !point.slow && tintScale > 1f ? FastPaper : SlowPaper);
             }
             for (int index = count; index < tempoBands.Count; index++) tempoBands[index].enabled = false;
         }

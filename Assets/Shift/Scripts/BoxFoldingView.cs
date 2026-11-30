@@ -21,9 +21,6 @@ namespace Shift
         [SerializeField, Tooltip("스테이지, 준비 박자와 현재 상자 번호를 표시합니다.")]
         private Text status;
 
-        [SerializeField, Tooltip("실전 또는 튜토리얼에 맞는 단축키를 표시합니다.")]
-        private Text controlsHint;
-
         [SerializeField, Tooltip("납품한 상자의 개수를 표시합니다.")]
         private Text deliveredCount;
 
@@ -79,12 +76,11 @@ namespace Shift
         private float blackoutOpacity;
         private RhythmWords words;
         private RhythmOptions options;
-        private string stageControlsHint, tutorialControlsHint;
         private int displayedTempo = -1, displayedDelivered = -1, displayedRejected = -1;
 
         internal bool InitializeDisplay(Action skipTutorial)
         {
-            if (line == null || tempo == null || status == null || controlsHint == null || deliveredCount == null
+            if (line == null || tempo == null || status == null || deliveredCount == null
                 || rejectedCount == null || liveLesson == null || liveLessonTitle == null || liveSkip == null
                 || foremanBubble == null || foremanLine == null || foremanArt == null || blackout == null || beatCards == null
                 || beatCards.Length != BoxFoldingRun.BeatsPerBox || !Array.TrueForAll(beatCards, card => card != null && card.IsBound))
@@ -109,8 +105,6 @@ namespace Shift
         {
             words = language;
             options = profile;
-            stageControlsHint = words.Get("game.hint");
-            tutorialControlsHint = words.Get("game.hint.lesson");
             workOrder?.ApplyLanguage(words);
             foreach (BeatCard card in beatCards)
                 card.InvalidateLabels();
@@ -147,7 +141,6 @@ namespace Shift
                 displayedTempo = bpm;
                 tempo.text = $"{bpm} BPM";
             }
-            controlsHint.text = tutorial ? tutorialControlsHint : stageControlsHint;
             if (displayedDelivered != run.Delivered)
             {
                 displayedDelivered = run.Delivered;

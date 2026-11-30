@@ -155,6 +155,8 @@ namespace Shift
         private RectTransform loadingBlade, loadingSlider;
         [SerializeField, Tooltip("칼의 바깥 윤곽을 만드는 뒤판, 몸체와 칼날입니다.")]
         private Graphic[] cutterShadowParts;
+        [SerializeField, Tooltip("대기 화면에서 접힌 칼의 단일 그림자 마스크입니다.")]
+        private Texture cutterLandingMask;
         [SerializeField, Tooltip("직전 근무 등급 도장을 표시하는 준비 화면의 이미지입니다.")]
         private Image loadingStampImage;
         [SerializeField, Tooltip("테이프 위에서 커터칼이 내려오기 시작하는 위치와 끝나는 위치입니다.")]
@@ -391,7 +393,7 @@ namespace Shift
             {
                 yield return LandOnBox(loadingWaybill, 115f, 0.20f);
                 yield return LandOnBox(loadingBadge, 185f, 0.25f);
-                yield return LandOnBox(cutter, 190f, 0.27f, cutterShadowParts);
+                yield return LandOnBox(cutter, 190f, 0.27f, cutterShadowParts, cutterLandingMask);
                 if (loadingTip != null) yield return LandOnBox(loadingTip, 140f, 0.23f);
             }
 
@@ -405,14 +407,15 @@ namespace Shift
             }
         }
 
-        internal static IEnumerator LandOnBox(RectTransform artwork, float height, float seconds, Graphic[] shadowParts = null)
+        internal static IEnumerator LandOnBox(RectTransform artwork, float height, float seconds,
+            Graphic[] shadowParts = null, Texture bakedMask = null)
         {
             Vector2 rest = artwork.anchoredPosition;
             Vector3 size = artwork.localScale;
             CanvasGroup opacity = artwork.GetComponent<CanvasGroup>();
             if (opacity == null) opacity = artwork.gameObject.AddComponent<CanvasGroup>();
             float restAlpha = opacity.alpha;
-            var shadow = new LandingShadow(artwork, shadowParts);
+            var shadow = new LandingShadow(artwork, shadowParts, bakedMask);
             try
             {
                 yield return Animate(.10f, progress => shadow.Present(progress, 1f));
@@ -452,7 +455,7 @@ namespace Shift
             private RawImage combined;
             private RenderTexture mask;
 
-            internal LandingShadow(RectTransform artwork, Graphic[] shadowParts)
+            internal LandingShadow(RectTransform artwork, Graphic[] shadowParts, Texture bakedMask)
             {
                 root = (RectTransform)new GameObject("Paper landing shadow", typeof(RectTransform)).transform;
                 root.gameObject.layer = artwork.gameObject.layer;
@@ -498,16 +501,27 @@ namespace Shift
                     renderer.SetMesh(mesh);
                     silhouettes.Add(renderer);
                 }
-                if (combine && meshes.Count > 0) Combine(textures);
+                if (combine && meshes.Count > 0) Combine(textures, bakedMask);
                 artwork.gameObject.SetActive(visible);
                 Present(0f, 1f);
             }
 
-            private void Combine(List<Texture> textures)
+            private void Combine(List<Texture> textures, Texture bakedMask)
             {
                 Bounds bounds = meshes[0].bounds;
                 foreach (Mesh mesh in meshes) bounds.Encapsulate(mesh.bounds);
                 bounds.Expand(4f);
+                combined = new GameObject("Cutter outer silhouette", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+                combined.gameObject.layer = root.gameObject.layer;
+                combined.raycastTarget = false;
+                combined.texture = bakedMask != null ? bakedMask : RenderMask(textures, bounds);
+                combined.rectTransform.SetParent(root, false);
+                combined.rectTransform.anchoredPosition = bounds.center;
+                combined.rectTransform.sizeDelta = bounds.size;
+            }
+
+            private Texture RenderMask(List<Texture> textures, Bounds bounds)
+            {
                 const int width = 512;
                 int height = Mathf.Clamp(Mathf.CeilToInt(width * bounds.size.y / bounds.size.x), 1, width);
                 mask = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
@@ -532,13 +546,7 @@ namespace Shift
                     Destroy(material);
                 }
 
-                combined = new GameObject("Cutter outer silhouette", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
-                combined.gameObject.layer = root.gameObject.layer;
-                combined.raycastTarget = false;
-                combined.texture = mask;
-                combined.rectTransform.SetParent(root, false);
-                combined.rectTransform.anchoredPosition = bounds.center;
-                combined.rectTransform.sizeDelta = bounds.size;
+                return mask;
             }
 
             internal void Present(float opacity, float lift)
@@ -552,6 +560,7 @@ namespace Shift
 
             public void Dispose()
             {
+                root.gameObject.SetActive(false);
                 Destroy(root.gameObject);
                 if (combined != null) combined.texture = null;
                 if (mask != null) RenderTexture.ReleaseTemporary(mask);

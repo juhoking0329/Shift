@@ -300,7 +300,6 @@ MonoBehaviour:
   line: {fileID: 2120100307}
   tempo: {fileID: 2100000020}
   status: {fileID: 2100000058}
-  controlsHint: {fileID: 2100000284}
   deliveredCount: {fileID: 2100000036}
   rejectedCount: {fileID: 2100000052}
   noteLane: {fileID: 2166000095}
@@ -450,7 +449,6 @@ RectTransform:
   - {fileID: 2120100168}
   - {fileID: 785927865}
   - {fileID: 1489619958}
-  - {fileID: 2100000282}
   - {fileID: 477279296}
   m_Father: {fileID: 2100000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3023,85 +3021,6 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Release to swipe"
---- !u!1 &2100000281
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2100000282}
-  - component: {fileID: 2100000283}
-  - component: {fileID: 2100000284}
-  m_Layer: 5
-  m_Name: Controls Hint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2100000282
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000281}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2100000010}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 170, y: -510}
-  m_SizeDelta: {x: 620, y: 23}
-  m_Pivot: {x: 0, y: 1}
---- !u!222 &2100000283
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000281}
-  m_CullTransparentMesh: 1
---- !u!114 &2100000284
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000281}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.9411765, b: 0.79607844, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 12
-    m_FontStyle: 0
-    m_BestFit: 1
-    m_MinSize: 9
-    m_MaxSize: 12
-    m_Alignment: 4
-    m_AlignByGeometry: 1
-    m_RichText: 0
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "ESC Pause     ENTER Restart     3 Press to stamp · 4 Release to swipe"
 --- !u!1 &2120100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -16076,7 +15995,6 @@ MonoBehaviour:
   leftNote: {fileID: 2800000, guid: 687c464a91dd4f3a9e51582fa3a0bc42, type: 3}
   rightNote: {fileID: 2800000, guid: 5d9213b60f904b7aae22d97c7e513375, type: 3}
   stampNote: {fileID: 2800000, guid: ce43df8edb184a94b71a816d4fad9103, type: 3}
-  releaseNote: {fileID: 2800000, guid: 97140e00adb148edba177824b44bcc76, type: 3}
   holdPaper: {fileID: 2800000, guid: 0d26895067884f97b97b139652c58c2f, type: 3}
   holdPaw: {fileID: 2800000, guid: c6ed02268ada4a4dbd80874778e113f5, type: 3}
   pressArrow: {fileID: 2800000, guid: 0570bc9ebaf448129e9fb1ee2dbc64d2, type: 3}

@@ -30,7 +30,7 @@ namespace Shift
     internal struct RhythmScrollPoint
     {
         public float time, scale;
-        public bool ramp;
+        public bool ramp, slow;
     }
 
     [Serializable]
