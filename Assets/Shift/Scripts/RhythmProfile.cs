@@ -197,7 +197,34 @@ namespace Shift
             return next > 1 && next <= stageCount && Cleared(next - 1) ? next : 0;
         }
 
-        public void RestoreLegacyUnlocks(int stageCount)
+        internal static void RestoreStageProgress(int stageCount)
+        {
+            Easy.RestoreLegacyUnlocks(stageCount);
+            const string imported = "Shift.Progress.ImportedHardResults";
+            if (PlayerPrefs.GetInt(imported, 0) != 0) return;
+
+            for (int stage = 1; stage <= stageCount; stage++)
+            {
+                string last = Hard.LastGrade(stage);
+                if (last == null && !Hard.Cleared(stage)) continue;
+                string grade = Hard.ClearGrade(stage);
+                if (grade != null)
+                {
+                    if (GradeRank(grade) > GradeRank(Easy.ClearGrade(stage)))
+                        PlayerPrefs.SetString(Easy.GradeKey(stage), grade);
+                    PlayerPrefs.SetInt(Easy.ClearKey(stage), 1);
+                }
+                PlayerPrefs.SetFloat(Easy.BestKey(stage), Mathf.Max(Easy.Best(stage), Hard.Best(stage)));
+                if (Hard.Perfect(stage)) PlayerPrefs.SetInt(Easy.PerfectKey(stage), 1);
+                if (last != null && !PlayerPrefs.HasKey(Easy.LastGradeKey(stage)))
+                    PlayerPrefs.SetString(Easy.LastGradeKey(stage), last);
+            }
+            Easy.StoreUnlock(Hard.HighestUnlockedStage);
+            PlayerPrefs.SetInt(imported, 1);
+            PlayerPrefs.Save();
+        }
+
+        private void RestoreLegacyUnlocks(int stageCount)
         {
             if (PlayerPrefs.HasKey(HighestUnlockedStageKey)) return;
 
@@ -213,10 +240,16 @@ namespace Shift
 
         public void UnlockThrough(int stage)
         {
+            StoreUnlock(stage);
+            if (this == Hard) Easy.StoreUnlock(stage);
+            PlayerPrefs.Save();
+        }
+
+        private void StoreUnlock(int stage)
+        {
             PlayerPrefs.SetInt(HighestUnlockedStageKey, Mathf.Max(HighestUnlockedStage, stage));
             if (PlayerPrefs.GetInt(PendingUnlockStageKey, 0) <= HighestUnlockedStage)
                 PlayerPrefs.DeleteKey(PendingUnlockStageKey);
-            PlayerPrefs.Save();
         }
 
         public bool Perfect(int stage) => PlayerPrefs.GetInt(PerfectKey(stage), 0) != 0;
@@ -227,8 +260,9 @@ namespace Shift
         {
             if (!Cleared(stage)) return null;
             if (Perfect(stage)) return "Perfect";
-            float best = Best(stage);
-            return best >= BoxFoldingRun.ClearPercent ? GradeFromPercent(best) : PlayerPrefs.GetString(GradeKey(stage), "C");
+            string saved = PlayerPrefs.GetString(GradeKey(stage), "C");
+            string fromBest = GradeFromPercent(Best(stage));
+            return GradeRank(fromBest) > GradeRank(saved) ? fromBest : saved;
         }
 
         internal string LastGrade(int stage) => PlayerPrefs.HasKey(LastGradeKey(stage))
@@ -259,6 +293,14 @@ namespace Shift
 
         public bool Record(int stage, int stageCount, BoxFoldingRun result)
         {
+            bool improved = StoreResult(stage, stageCount, result);
+            if (this == Hard) Easy.StoreResult(stage, stageCount, result);
+            PlayerPrefs.Save();
+            return improved;
+        }
+
+        private bool StoreResult(int stage, int stageCount, BoxFoldingRun result)
+        {
             string previous = ClearGrade(stage);
             string earned = GradeFor(result);
             bool improved = result.Cleared && GradeRank(earned) > GradeRank(previous);
@@ -273,19 +315,24 @@ namespace Shift
             }
             if (result.PerfectRun)
                 PlayerPrefs.SetInt(PerfectKey(stage), 1);
-            PlayerPrefs.Save();
             return improved;
         }
 
 #if UNITY_EDITOR
         public void RecordPerfect(int stage)
         {
+            StorePerfect(stage);
+            if (this == Hard) Easy.StorePerfect(stage);
+            PlayerPrefs.Save();
+        }
+
+        private void StorePerfect(int stage)
+        {
             PlayerPrefs.SetInt(PerfectKey(stage), 1);
             PlayerPrefs.SetInt(ClearKey(stage), 1);
             PlayerPrefs.SetFloat(BestKey(stage), 100f);
             PlayerPrefs.SetString(GradeKey(stage), "Perfect");
             PlayerPrefs.SetString(LastGradeKey(stage), "Perfect");
-            PlayerPrefs.Save();
         }
 
         public void ClearStageRecords(int stageCount)

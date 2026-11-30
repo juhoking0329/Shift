@@ -267,7 +267,7 @@ namespace Shift
             options = RhythmOptions.Load();
             settingsFromPause = false;
             selectedStage = 0;
-            factory.Progress.RestoreLegacyUnlocks(StageCount);
+            RhythmProgress.RestoreStageProgress(StageCount);
             factory.ResetPlayer();
             int sampleRate = AudioSettings.outputSampleRate;
             if (sampleRate > 0)
