@@ -206,6 +206,7 @@ namespace Shift
         private bool startRequested;
         private bool hasLoadingStamp, printRetrySticker;
         private CutterBladeHover bladeHover;
+        private Action finishLanding;
         private bool HasCoverSheet => animatedCover != null && coverFrames.IsAvailable;
         private int ShutFrame => Mathf.Clamp(shutFrame, 0, coverFrames.LastFrame);
 
@@ -272,6 +273,7 @@ namespace Shift
         internal void Prepare(RhythmWords words, int stage, string songName, StageDifficulty level,
             string playerName, string stageTip, string lastGrade = null)
         {
+            CancelLanding();
             ResetCover(true);
             foreach (GameObject artwork in loadingArtwork)
                 artwork.SetActive(true);
@@ -388,7 +390,7 @@ namespace Shift
         internal IEnumerator WriteInformation()
         {
             if (resultsSequence != null)
-                yield return resultsSequence.ShowWaybill();
+                yield return resultsSequence.ShowWaybill(this);
             if (loadingWaybill != null)
             {
                 yield return LandOnBox(loadingWaybill, 115f, 0.20f);
@@ -407,15 +409,32 @@ namespace Shift
             }
         }
 
-        internal static IEnumerator LandOnBox(RectTransform artwork, float height, float seconds,
+        private void OnDisable() => CancelLanding();
+
+        internal void CancelLanding()
+        {
+            finishLanding?.Invoke();
+            finishLanding = null;
+        }
+
+        internal IEnumerator LandOnBox(RectTransform artwork, float height, float seconds,
             Graphic[] shadowParts = null, Texture bakedMask = null)
         {
+            CancelLanding();
             Vector2 rest = artwork.anchoredPosition;
             Vector3 size = artwork.localScale;
             CanvasGroup opacity = artwork.GetComponent<CanvasGroup>();
             if (opacity == null) opacity = artwork.gameObject.AddComponent<CanvasGroup>();
             float restAlpha = opacity.alpha;
             var shadow = new LandingShadow(artwork, shadowParts, bakedMask);
+            Action restore = () =>
+            {
+                artwork.anchoredPosition = rest;
+                artwork.localScale = size;
+                opacity.alpha = restAlpha;
+                shadow.Dispose();
+            };
+            finishLanding = restore;
             try
             {
                 yield return Animate(.10f, progress => shadow.Present(progress, 1f));
@@ -439,10 +458,7 @@ namespace Shift
             }
             finally
             {
-                artwork.anchoredPosition = rest;
-                artwork.localScale = size;
-                opacity.alpha = restAlpha;
-                shadow.Dispose();
+                if (finishLanding == restore) CancelLanding();
             }
         }
 
@@ -734,7 +750,7 @@ namespace Shift
 
             if (resultsSequence != null)
             {
-                yield return resultsSequence.ShowDetails();
+                yield return resultsSequence.ShowDetails(this);
                 for (int index = 3; index < notes.Length; index++)
                     yield return Animate(writeSeconds, notes[index].Present);
                 resultsSequence.ShowRetryControls();

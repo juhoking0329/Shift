@@ -107,7 +107,7 @@ namespace Shift
             tapeFrames.Show(stickerTape, -1);
         }
 
-        internal IEnumerator ShowWaybill() => RhythmStageBoxView.LandOnBox((RectTransform)waybill.transform, 115f, .20f);
+        internal IEnumerator ShowWaybill(RhythmStageBoxView box) => box.LandOnBox((RectTransform)waybill.transform, 115f, .20f);
 
         internal IEnumerator PrintReceipt(RectTransform receipt, Vector2 receiptRest, float feedSeconds, Action printStarted)
         {
@@ -139,11 +139,11 @@ namespace Shift
             }
         }
 
-        internal IEnumerator ShowDetails()
+        internal IEnumerator ShowDetails(RhythmStageBoxView box)
         {
-            yield return RhythmStageBoxView.LandOnBox((RectTransform)employee.transform, 185f, .25f);
-            yield return RhythmStageBoxView.LandOnBox(cutter, 190f, .27f, cutterShadowParts);
-            yield return RhythmStageBoxView.LandOnBox((RectTransform)tipNote.transform, 140f, .23f);
+            yield return box.LandOnBox((RectTransform)employee.transform, 185f, .25f);
+            yield return box.LandOnBox(cutter, 190f, .27f, cutterShadowParts);
+            yield return box.LandOnBox((RectTransform)tipNote.transform, 140f, .23f);
         }
 
         internal IEnumerator SettleReceipt(RectTransform receipt, Vector2 receiptRest)

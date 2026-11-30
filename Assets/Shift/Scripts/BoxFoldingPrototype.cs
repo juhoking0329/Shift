@@ -89,6 +89,8 @@ namespace Shift
         private AudioClip acceptedSound, rejectedSound, selectSound;
         [SerializeField, Tooltip("타이틀과 스테이지 선택에서 각각 반복할 배경 음악입니다.")]
         private AudioClip menuRecording, stageSelectRecording;
+        [SerializeField, Tooltip("하드 모드의 스테이지 선택 음악입니다. 비워 두면 기본 스테이지 선택 음악을 사용합니다.")]
+        private AudioClip hardStageSelectRecording;
         [SerializeField, Tooltip("영수증 도장에 맞춰 시작하는 하위 등급, 클리어, 완벽 결과 음악입니다.")]
         private AudioClip resultLowMusic, resultClearMusic, resultPerfectMusic;
         [SerializeField, Tooltip("커터칼 날이 나오고 들어가는 소리, 절개, 영수증 인쇄, 잠금 해제 효과음입니다.")]
@@ -344,9 +346,7 @@ namespace Shift
             if (!ready)
                 return;
 
-            if (transition != null)
-                StopCoroutine(transition);
-            transition = null;
+            CancelTransition();
             returningToStages = false;
             tutorialExitOpenedAt = null;
             rebindSlot = -1;
@@ -594,10 +594,19 @@ namespace Shift
 
         private void ReturnToStages()
         {
-            if (transition != null) StopCoroutine(transition);
+            CancelTransition();
             bool useArm = mode is not (FoldingMode.StageLoading or FoldingMode.Results);
             returningToStages = true;
             transition = StartCoroutine(EnterFactory(useArm: useArm));
+        }
+
+        private void CancelTransition()
+        {
+            if (transition == null) return;
+            StopCoroutine(transition);
+            transition = null;
+            loadingBox.CancelLanding();
+            resultsBox.CancelLanding();
         }
 
         private IEnumerator EnterFactory(int nextStage = 0, bool useArm = true)
@@ -1331,7 +1340,13 @@ namespace Shift
         {
             if (mode != FoldingMode.StageSelect || transition != null) return;
             PlayButtonSound();
-            transition = StartCoroutine(FadeToScreen(() => factory.SetHardMode(!factory.HardMode), halfSeconds: .5f));
+            transition = StartCoroutine(FadeToScreen(() =>
+            {
+                factory.SetHardMode(!factory.HardMode);
+                StopMusic();
+                stageSelectResumeSample = 0;
+                PlayStageSelectMusic();
+            }, halfSeconds: .5f));
         }
 
         private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null, float halfSeconds = MenuFadeHalfSeconds)
@@ -1466,8 +1481,7 @@ namespace Shift
 #if UNITY_EDITOR
         private void PreviewStageResults()
         {
-            if (transition != null) StopCoroutine(transition);
-            transition = null;
+            CancelTransition();
             StopAudio();
             menu.SetCurtain(0f, options.ReduceFlash);
             transition = StartCoroutine(PresentStageResults());
@@ -1668,7 +1682,11 @@ namespace Shift
 
         private void PlayMenuMusic() => PlayMusic(menuMusic, loop: true, menuResumeSample);
 
-        private void PlayStageSelectMusic() => PlayMusic(stageSelectRecording, loop: true, stageSelectResumeSample);
+        private void PlayStageSelectMusic()
+        {
+            var music = factory.HardMode && hardStageSelectRecording != null ? hardStageSelectRecording : stageSelectRecording;
+            PlayMusic(music, loop: true, stageSelectResumeSample);
+        }
 
         private void PlayMusic(AudioClip clip, bool loop, int resumeSample = 0)
         {
@@ -1723,7 +1741,8 @@ namespace Shift
                 buttonEffects.volume = timingPreview || source.Muted(3) ? 0f : source.Buttons / 100f;
         }
 
-        private bool IsNavigationMusic => musicSource.clip != null && (musicSource.clip == menuMusic || musicSource.clip == stageSelectRecording);
+        private bool IsNavigationMusic => musicSource.clip != null &&
+            (musicSource.clip == menuMusic || musicSource.clip == stageSelectRecording || musicSource.clip == hardStageSelectRecording);
 
         private void StopMusic()
         {

@@ -265,3 +265,5 @@ waybill.work	작업 안내	Work Instructions	作業ガイド	作业指南
 waybill.how	하나 · 둘   좌우 날개를 접어요.\n셋           눌러 발도장을 찍어요.\n넷           떼고 왼쪽으로 납품해요.	One · Two   Fold the left and right flaps.\nThree         Press to stamp.\nFour           Release to send the box left.	1・2　左右のふたを折る。\n3　　 押して肉球スタンプを押す。\n4　　 離して左へ出荷する。	一、二　折好左右盖板。\n三　　　按下盖爪印。\n四　　　松开，向左交货。
 waybill.ready	출근	ON SHIFT	出勤	上工
 waybill.ready.sub	준비 완료	READY FOR WORK	準備完了	准备就绪
+factory.mode.easy	판정이 쉬워집니다	Timing is more forgiving	判定がやさしくなります	判定更宽松了
+factory.mode.hard	판정이 어려워집니다	Timing is stricter	判定が厳しくなります	判定更严格了

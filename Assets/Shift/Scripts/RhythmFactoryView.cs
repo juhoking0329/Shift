@@ -18,7 +18,8 @@ namespace Shift
         private RectTransform panoramaArtwork;
         [SerializeField] private Texture hardPanorama;
         [SerializeField] private RhythmStageModePanel[] modePanels;
-        [SerializeField] private GameObject[] daylightWindows;
+        [SerializeField] private RhythmWindowPanes[] factoryWindows;
+        [SerializeField] private RhythmFactoryLighting factoryLighting;
         [SerializeField, Min(1f), Tooltip("다음 스테이지 카드를 배치하는 가로 간격입니다. 1920×1080 기준 픽셀입니다.")]
         private float stageSpacing = 690f;
         [SerializeField, Min(0.01f), Tooltip("카메라가 작업자의 가로 위치를 따라가는 반응 속도입니다.")]
@@ -66,12 +67,16 @@ namespace Shift
         private Quaternion leftJawOpen, rightJawOpen;
         private RawImage panoramaImage;
         private Texture easyPanorama;
+        private RhythmFactoryTraffic traffic;
         internal bool HardMode { get; private set; }
 
         internal void BindMode(Action toggle)
         {
             panoramaImage = panoramaArtwork.GetComponent<RawImage>();
             easyPanorama = panoramaImage.texture;
+            traffic = panoramaArtwork.GetComponent<RhythmFactoryTraffic>();
+            if (factoryLighting == null)
+                factoryLighting = panoramaArtwork.GetComponent<RhythmFactoryLighting>();
             foreach (RhythmStageModePanel panel in modePanels)
                 panel.onClick.AddListener(() => toggle());
             SetHardMode(false);
@@ -79,10 +84,18 @@ namespace Shift
 
         internal void SetHardMode(bool enabled)
         {
+            bool changed = HardMode != enabled;
             HardMode = enabled;
             panoramaImage.texture = enabled ? hardPanorama : easyPanorama;
-            foreach (RhythmStageModePanel panel in modePanels) panel.SetHardMode(enabled);
-            foreach (GameObject window in daylightWindows) window.SetActive(!enabled);
+            foreach (RhythmStageModePanel panel in modePanels)
+            {
+                panel.SetHardMode(enabled);
+                if (changed) panel.ShowHint();
+            }
+            foreach (RhythmWindowPanes window in factoryWindows)
+                if (window != null) window.SetNight(enabled);
+            if (factoryLighting != null) factoryLighting.SetNight(enabled);
+            if (traffic != null) traffic.SetNightShift(enabled);
         }
 
         internal string PlayerName(RhythmWords words) =>
@@ -142,6 +155,8 @@ namespace Shift
             playerSelection.text = words.Get("factory.enter");
             if (shortcutFont != null && words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
                 tutorialShortcut.font = playerSelection.font = shortcutFont;
+            foreach (RhythmStageModePanel panel in modePanels)
+                panel.SetHints(words.Get("factory.mode.easy"), words.Get("factory.mode.hard"), playerSelection.font);
             for (int index = 0; index < stages.Length; index++)
                 stages[index].Initialize(words, font, gradeFont, index + 1);
         }

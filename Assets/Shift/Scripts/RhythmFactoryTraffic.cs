@@ -29,6 +29,17 @@ namespace Shift
         private bool loopOffscreen;
         private int visibleWorkers;
         private int[] appearanceOrder;
+        private bool nightShift;
+
+        internal void SetNightShift(bool enabled)
+        {
+            nightShift = enabled;
+            for (int index = 0; index < workers.Length; index++)
+                workers[index].artwork.enabled = IsOnShift(index);
+        }
+
+        // Each lane has four workers. Keep a walker and a runner moving in opposite directions.
+        private bool IsOnShift(int index) => !nightShift || index % 4 is 0 or 3;
 
         private void OnEnable()
         {
@@ -70,6 +81,7 @@ namespace Shift
             for (int index = 0; index < visibleWorkers; index++)
             {
                 Worker worker = workers[index];
+                if (!IsOnShift(index)) continue;
                 RhythmSpriteSheet frames = randomizeMenuWorkers ? workers[appearanceOrder[index]].frames : worker.frames;
                 RectTransform actor = worker.artwork.rectTransform;
                 float width = ((RectTransform)actor.parent).rect.width;

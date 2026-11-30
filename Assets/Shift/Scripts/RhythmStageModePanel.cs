@@ -14,7 +14,43 @@ namespace Shift
         }
 
         [SerializeField] private Artwork easy, hard;
+        [SerializeField, Tooltip("버튼 아래에 2초간 표시할 난이도 변경 안내입니다.")]
+        private Text hint;
+        private string easyHint, hardHint;
         private bool hardMode;
+        private double hintStartedAt;
+
+        internal void SetHints(string easyText, string hardText, Font font)
+        {
+            if (hint == null) return;
+            easyHint = easyText;
+            hardHint = hardText;
+            hint.font = font;
+            hint.text = hardMode ? hardHint : easyHint;
+        }
+
+        internal void ShowHint()
+        {
+            if (hint == null) return;
+            hint.text = hardMode ? hardHint : easyHint;
+            hintStartedAt = Time.unscaledTimeAsDouble;
+            hint.canvasRenderer.SetAlpha(1f);
+            hint.enabled = true;
+        }
+
+        private void Update()
+        {
+            if (!Application.isPlaying || hint == null || !hint.enabled) return;
+            float elapsed = (float)(Time.unscaledTimeAsDouble - hintStartedAt);
+            hint.canvasRenderer.SetAlpha(1f - Mathf.InverseLerp(1.6f, 2f, elapsed));
+            if (elapsed >= 2f) hint.enabled = false;
+        }
+
+        protected override void OnDisable()
+        {
+            if (Application.isPlaying && hint != null) hint.enabled = false;
+            base.OnDisable();
+        }
 
         internal void SetHardMode(bool enabled)
         {
