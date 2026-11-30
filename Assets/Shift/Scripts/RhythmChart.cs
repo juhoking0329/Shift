@@ -39,6 +39,8 @@ namespace Shift
         public RhythmChartBox[] boxes;
         public RhythmChartCue[] cues;
         public float[] measureTimes;
+        // 시각 오름차순의 수동 배율입니다. 첫 지점부터 BPM 유도 배율을 덮어씁니다.
+        // ramp 지점은 직전 전환의 배율에서 해당 시각의 배율까지 보간합니다.
         public RhythmScrollPoint[] scroll;
     }
 }
