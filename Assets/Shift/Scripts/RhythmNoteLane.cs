@@ -67,32 +67,41 @@ namespace Shift
             scrollChanges.Clear();
             if (!run.UsesSongChart) return;
 
-            if (run.ScrollPoints is { Count: > 0 } points)
-            {
+            var points = run.ScrollPoints;
+            bool hasManualScroll = points is { Count: > 0 };
+            double manualStart = hasManualScroll ? points[0].time : double.PositiveInfinity;
+            if (hasManualScroll)
                 scrollChanges.Add((0d, 0d, 1f, false));
-                foreach (RhythmScrollPoint point in points)
-                {
-                    var last = scrollChanges[scrollChanges.Count - 1];
-                    double pointDistance = last.distance + (point.time - last.time) *
-                        (point.ramp ? (last.scale + point.scale) * 0.5f : last.scale);
-                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp));
-                }
-                return;
-            }
 
+            // 기본 배율은 BPM에서 유도하고, 첫 수동 지점부터는 채보의 배율을 사용합니다.
             int baseTempo = Mathf.Max(1, run.TempoAt(0));
             float scale = 1f;
-            double changedAt = 0d, distance = 0d;
             for (int box = 0; box < run.TotalBoxes; box++)
             {
+                double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
+                if (time >= manualStart) break;
                 float ratio = (float)run.TempoAt(box) / baseTempo;
                 float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? slowSpeedScale : 1f;
                 if (Mathf.Approximately(next, scale)) continue;
-                double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
-                distance += (time - changedAt) * scale;
-                changedAt = time;
                 scale = next;
-                scrollChanges.Add((time, distance, scale, false));
+                scrollChanges.Add((time, 0d, scale, false));
+            }
+            if (hasManualScroll)
+            {
+                foreach (RhythmScrollPoint point in points)
+                    scrollChanges.Add((point.time, 0d, point.scale, point.ramp));
+            }
+
+            // 수동 램프도 직전 BPM 전환에서 이어지도록 전체 거리를 한 번에 누적합니다.
+            double changedAt = 0d, distance = 0d;
+            scale = 1f;
+            for (int index = 0; index < scrollChanges.Count; index++)
+            {
+                var point = scrollChanges[index];
+                distance += (point.time - changedAt) * (point.ramp ? (scale + point.scale) * 0.5f : scale);
+                scrollChanges[index] = (point.time, distance, point.scale, point.ramp);
+                changedAt = point.time;
+                scale = point.scale;
             }
         }
 
