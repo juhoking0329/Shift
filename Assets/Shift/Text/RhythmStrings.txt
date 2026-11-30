@@ -49,6 +49,11 @@ guide.modeDetail	EASY는 판정이 넉넉하고, HARD는 더 정교한 타이밍
 guide.perfect	PERFECT 기준	PERFECT timing	PERFECT 判定	PERFECT 判定
 guide.perfectDetail	단, 최고 점수인 PERFECT의 판정 범위는 EASY와 HARD 모두 동일합니다.	The window for PERFECT, the highest judgement, is the same on EASY and HARD.	ただし、最高判定のPERFECTを取れるタイミングの幅は、どちらの難易度でも同じです。	不过，最高评价 PERFECT 的判定时间范围在两种难度下完全相同。
 gallery.title	음악 감상	Music Gallery	ミュージックギャラリー	音乐鉴赏
+gallery.track.1	Clock Out	Clock Out	退勤時間	下班时间
+gallery.track.2	Coffee Break	Coffee Break	コーヒー休憩	咖啡小憩
+gallery.track.3	One Box Behind	One Box Behind	箱ひとつ分の遅れ	慢了一箱
+gallery.track.4	Right Stamp, Wrong Box	Right Stamp, Wrong Box	ハンコは正解、箱は間違い	章盖对了，箱子错了
+gallery.track.5	자율 야근	Voluntary Overtime	自主残業	自愿加班
 gallery.nowPlaying	재생 중인 곡	Now playing	再生中の曲	正在播放
 gallery.idle	곡을 골라 주세요.	Choose a song.	曲を選んでください。	请选择一首歌曲。
 gallery.hint	곡을 누르면 가사가 있는 원곡을 재생하고, 다시 누르면 멈춥니다.	Select a song to play the original version with vocals. Select it again to stop.	曲を選ぶとボーカル入りの原曲を再生し、もう一度選ぶと停止します。	点击歌曲即可播放带人声的原曲，再次点击则停止。

@@ -999,7 +999,7 @@ namespace Shift
         private string GalleryTitle(int stage)
         {
             string song = stages[stage].VocalSongName;
-            return string.IsNullOrEmpty(song) ? StageTitle(stage) : song;
+            return Words.GetOrDefault($"gallery.track.{stage}", string.IsNullOrEmpty(song) ? StageTitle(stage) : song);
         }
 
         private bool IsGalleryTrackUnlocked(int stage) => stages[stage].VocalRecording != null
