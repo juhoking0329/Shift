@@ -195,7 +195,11 @@ namespace Shift
         public double TimeAt(int beat) => (double)SampleAt(beat) / SampleRate;
         public double NextNoteTime(int beat) => TimeAt(UsesSongChart ? nextChartNote[beat] : beat + 1);
         public double BeatLengthAt(int beat) => NextNoteTime(beat) - TimeAt(beat);
-        public double BeatDeadline(int beat) => Math.Min(TimeAt(beat) + judgement.RecognitionWindowMs / 1000d, Midpoint(beat));
+        public double BeatDeadline(int beat)
+        {
+            double deadline = TimeAt(beat) + judgement.RecognitionWindowMs / 1000d;
+            return judgement.IsEasy ? deadline : Math.Min(deadline, Midpoint(beat));
+        }
 
         public int CountInNumber(double time)
         {
@@ -280,7 +284,7 @@ namespace Shift
         public bool RecordInput(FoldingAction action, double time, double timingOffsetMs = 0)
         {
             double correctedTime = JudgementTime(time, timingOffsetMs);
-            int index = NearestBeat(correctedTime);
+            int index = judgement.IsEasy ? NearestEasyInput(action, correctedTime) : NearestBeat(correctedTime);
             if (action == FoldingAction.SwipeRelease)
             {
                 int pressedBox = heldStampBox;
@@ -310,6 +314,25 @@ namespace Shift
                 lastStampBox = heldStampBox = index / BeatsPerBox;
             }
             return true;
+        }
+
+        private int NearestEasyInput(FoldingAction action, double time)
+        {
+            if (UsesSongChart && action == FoldingAction.SwipeRelease)
+                return heldStampBox < 0 ? -1 : heldStampBox * BeatsPerBox + BeatsPerBox - 1;
+
+            int best = -1;
+            double distance = judgement.RecognitionWindowMs / 1000d + 0.000000001d;
+            for (int index = nextBeatToClose; index < beats.Length; index++)
+            {
+                double delta = TimeAt(index) - time;
+                if (delta > distance) break;
+                if (Math.Abs(delta) >= distance || beats[index].Resolved || beats[index].Action != action) continue;
+                if (action == FoldingAction.StampPress && !CanStamp(index / BeatsPerBox)) continue;
+                best = index;
+                distance = Math.Abs(delta);
+            }
+            return best;
         }
 
         public void ReleaseStamp(double time)

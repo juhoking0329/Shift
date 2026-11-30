@@ -16,6 +16,9 @@ namespace Shift
         private RectTransform backdropExtension;
         [SerializeField, Tooltip("이동 경로 전체를 덮는 공장 파노라마입니다.")]
         private RectTransform panoramaArtwork;
+        [SerializeField] private Texture hardPanorama;
+        [SerializeField] private RhythmStageModePanel[] modePanels;
+        [SerializeField] private GameObject[] daylightWindows;
         [SerializeField, Min(1f), Tooltip("다음 스테이지 카드를 배치하는 가로 간격입니다. 1920×1080 기준 픽셀입니다.")]
         private float stageSpacing = 690f;
         [SerializeField, Min(0.01f), Tooltip("카메라가 작업자의 가로 위치를 따라가는 반응 속도입니다.")]
@@ -61,6 +64,26 @@ namespace Shift
         private RhythmFactoryStage cameraStage;
         private bool hamsterPinnedForUnlock;
         private Quaternion leftJawOpen, rightJawOpen;
+        private RawImage panoramaImage;
+        private Texture easyPanorama;
+        internal bool HardMode { get; private set; }
+
+        internal void BindMode(Action toggle)
+        {
+            panoramaImage = panoramaArtwork.GetComponent<RawImage>();
+            easyPanorama = panoramaImage.texture;
+            foreach (RhythmStageModePanel panel in modePanels)
+                panel.onClick.AddListener(() => toggle());
+            SetHardMode(false);
+        }
+
+        internal void SetHardMode(bool enabled)
+        {
+            HardMode = enabled;
+            panoramaImage.texture = enabled ? hardPanorama : easyPanorama;
+            foreach (RhythmStageModePanel panel in modePanels) panel.SetHardMode(enabled);
+            foreach (GameObject window in daylightWindows) window.SetActive(!enabled);
+        }
 
         internal string PlayerName(RhythmWords words) =>
             string.IsNullOrWhiteSpace(playerNickname) ? words.Get("factory.player") : playerNickname.Trim();

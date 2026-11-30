@@ -30,6 +30,17 @@ namespace Shift
         private int recognitionWindowMs = 150;
 
         public int RecognitionWindowMs => recognitionWindowMs;
+        internal bool IsEasy { get; private set; }
+
+        internal JudgementSettings CreateEasy()
+        {
+            const int extraMs = 50;
+            JudgementSettings settings = Instantiate(this);
+            settings.IsEasy = true;
+            settings.successWindowMs += extraMs;
+            settings.recognitionWindowMs += extraMs;
+            return settings;
+        }
 
         // A negative offset means the input arrived before the target beat.
         public TimingJudgement Evaluate(double offsetMs)

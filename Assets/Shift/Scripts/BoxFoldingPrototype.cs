@@ -123,6 +123,8 @@ namespace Shift
         private RhythmRoundPanelView roundPanel;
         private BoxFoldingView view;
         private RhythmFactoryView factory;
+        private JudgementSettings easyJudgement;
+        private JudgementSettings StageJudgement => factory != null && !factory.HardMode ? easyJudgement : judgement;
         private RhythmStageBoxView entryBox, loadingBox, resultsBox;
         private bool ready;
 
@@ -195,6 +197,7 @@ namespace Shift
             }
 
             foldingActions = map.Clone();
+            easyJudgement = judgement.CreateEasy();
             calibrationTap = new InputAction("Calibration space", InputActionType.Button, "<Keyboard>/space");
             metronome = GetComponent<AudioSource>();
             metronome.playOnAwake = false;
@@ -231,6 +234,7 @@ namespace Shift
             }
 
             menu.Bind();
+            factory.BindMode(ToggleStageMode);
             title.Bind(this);
             opening.Bind(title, () =>
             {
@@ -310,7 +314,7 @@ namespace Shift
                     if (sampleRate > 0)
                     {
                         activeStage = 1;
-                        run = ActiveStage.Build(judgement, sampleRate);
+                        run = ActiveStage.Build(StageJudgement, sampleRate);
                         PrepareRoundMusic();
                         Schedule(0.12);
                         SetMode(FoldingMode.Playing);
@@ -323,7 +327,7 @@ namespace Shift
                     if (sampleRate > 0)
                     {
                         activeStage = 1;
-                        run = ActiveStage.Build(judgement, sampleRate);
+                        run = ActiveStage.Build(StageJudgement, sampleRate);
                         PreviewStageResults();
                     }
                     else OpenStages();
@@ -358,6 +362,7 @@ namespace Shift
 
         private void OnDestroy()
         {
+            if (easyJudgement != null) Destroy(easyJudgement);
             foldingActions?.Dispose();
             calibrationTap?.Dispose();
             if (menuMusic != null && menuMusic != menuRecording) Destroy(menuMusic);
@@ -1218,7 +1223,7 @@ namespace Shift
             if (!alreadySealed)
                 yield return SealStageBox();
             activeStage = stage;
-            run = ActiveStage.Build(judgement, rate);
+            run = ActiveStage.Build(StageJudgement, rate);
             PrepareStageBox(loadingBox, stage);
             SetMode(FoldingMode.StageLoading);
             if (tapeAlreadyCut)
@@ -1322,11 +1327,18 @@ namespace Shift
             LeaveTutorial();
         }
 
-        private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null)
+        private void ToggleStageMode()
         {
-            yield return AnimateCoverage(0f, 1f, MenuFadeHalfSeconds, menu.SetBlackFade);
+            if (mode != FoldingMode.StageSelect || transition != null) return;
+            PlayButtonSound();
+            transition = StartCoroutine(FadeToScreen(() => factory.SetHardMode(!factory.HardMode), halfSeconds: .5f));
+        }
+
+        private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null, float halfSeconds = MenuFadeHalfSeconds)
+        {
+            yield return AnimateCoverage(0f, 1f, halfSeconds, menu.SetBlackFade);
             show();
-            yield return AnimateCoverage(1f, 0f, MenuFadeHalfSeconds, menu.SetBlackFade);
+            yield return AnimateCoverage(1f, 0f, halfSeconds, menu.SetBlackFade);
             menu.SetCurtain(0f, options.ReduceFlash);
             if (afterFade != null)
                 yield return afterFade;
