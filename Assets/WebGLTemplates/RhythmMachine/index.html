@@ -55,19 +55,63 @@
   <div id="unity-loading-bar" role="progressbar" aria-label="Loading Rhythm Machine">
     <div id="unity-progress-bar-full"></div>
   </div>
-  <div id="unity-error" hidden role="alert"></div>
+  <div id="unity-error" hidden role="alert">
+    <span id="unity-error-message"></span>
+    <button type="button" onclick="location.reload()">다시 시도 / Retry</button>
+  </div>
   <script>
     const canvas = document.getElementById("unity-canvas");
     const buildUrl = "Build";
     const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
     const loadingBar = document.getElementById("unity-loading-bar");
     const progressBar = document.getElementById("unity-progress-bar-full");
+    const dataParts = null; // Filled by the Vercel packager for split downloads.
 
     function showLoadError(message) {
       loadingBar.hidden = true;
       const error = document.getElementById("unity-error");
-      error.textContent = String(message);
+      document.getElementById("unity-error-message").textContent = String(message);
       error.hidden = false;
+    }
+
+    function setProgress(value) {
+      progressBar.style.width = (100 * value) + "%";
+      loadingBar.setAttribute("aria-valuenow", String(Math.round(value * 100)));
+    }
+
+    async function downloadPart(part, index) {
+      for (let attempt = 0; ; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 90000);
+        try {
+          const response = await fetch(buildUrl + "/" + part.name, {
+            cache: attempt ? "reload" : "default",
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const bytes = await response.arrayBuffer();
+          if (bytes.byteLength !== part.size) throw new Error("Incomplete download");
+          const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+          const hex = Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+          if (hex !== part.sha256) throw new Error("Incorrect file contents");
+          return new Blob([bytes]);
+        } catch (error) {
+          if (attempt === 2) throw new Error("Game data " + (index + 1) + "/" + dataParts.length + " · " + error.message);
+        } finally {
+          clearTimeout(timer);
+        }
+        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+    }
+
+    async function prepareDataUrl() {
+      const pieces = [];
+      for (let i = 0; i < dataParts.length; i += 2) {
+        const pair = dataParts.slice(i, i + 2);
+        pieces.push(...await Promise.all(pair.map((part, j) => downloadPart(part, i + j))));
+        setProgress(0.8 * pieces.length / dataParts.length);
+      }
+      return URL.createObjectURL(new Blob(pieces, { type: "application/octet-stream" }));
     }
 
     const config = {
@@ -101,13 +145,20 @@
     const script = document.createElement("script");
     script.src = loaderUrl;
     script.onerror = () => showLoadError("The game could not load. Refresh the page to try again.");
-    script.onload = () => {
-      createUnityInstance(canvas, config, (progress) => {
-        progressBar.style.width = (100 * progress) + "%";
-        loadingBar.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
-      }).then(() => {
+    script.onload = async () => {
+      let dataUrl;
+      try {
+        if (dataParts) {
+          dataUrl = await prepareDataUrl();
+          config.dataUrl = dataUrl;
+        }
+        await createUnityInstance(canvas, config, progress => setProgress(dataParts ? 0.8 + 0.2 * progress : progress));
         loadingBar.style.display = "none";
-      }).catch(showLoadError);
+      } catch (error) {
+        showLoadError(error);
+      } finally {
+        if (dataUrl) URL.revokeObjectURL(dataUrl);
+      }
     };
     document.body.appendChild(script);
   </script>
