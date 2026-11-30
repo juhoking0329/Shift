@@ -9203,8 +9203,6 @@ MonoBehaviour:
     key: game.delivered
   - label: {fileID: 2100000048}
     key: game.rejected
-  - label: {fileID: 2100000284}
-    key: game.hint
   - label: {fileID: 2100000212}
     key: game.beat1
   - label: {fileID: 2100000232}

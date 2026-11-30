@@ -33,6 +33,8 @@ namespace Shift
         private float speed = 164f;
         [SerializeField, Min(0.1f), Tooltip("빠른 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
         private float fastSpeedScale = 2f;
+        [SerializeField, Min(0.1f), Tooltip("느린 구간에서 노트 이동 속도에 곱하는 배율입니다.")]
+        private float slowSpeedScale = 0.5f;
         [SerializeField, Range(0.1f, 1f), Tooltip("기존 크기 대비 노트 아이콘의 배율입니다.")]
         private float iconScale = 0.75f;
         [SerializeField, Tooltip("L, R, 누르기, 떼기 그림의 왼쪽 투명 여백 비율입니다.")]
@@ -49,7 +51,7 @@ namespace Shift
         private float missDarkness = 0.25f;
 
         private BoxFoldingRun scrollRun;
-        private readonly List<(double time, double distance, float scale, bool ramp, bool slow)> scrollChanges = new();
+        private readonly List<(double time, double distance, float scale, bool ramp)> scrollChanges = new();
         private readonly List<RawImage> tempoBands = new();
         private readonly List<RawImage> holdParts = new();
         private RawImage heldPaw;
@@ -65,13 +67,13 @@ namespace Shift
 
             if (run.ScrollPoints is { Count: > 0 } points)
             {
-                scrollChanges.Add((0d, 0d, 1f, false, false));
+                scrollChanges.Add((0d, 0d, 1f, false));
                 foreach (RhythmScrollPoint point in points)
                 {
                     var last = scrollChanges[scrollChanges.Count - 1];
                     double pointDistance = last.distance + (point.time - last.time) *
                         (point.ramp ? (last.scale + point.scale) * 0.5f : last.scale);
-                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp, point.slow));
+                    scrollChanges.Add((point.time, pointDistance, point.scale, point.ramp));
                 }
                 return;
             }
@@ -82,13 +84,13 @@ namespace Shift
             for (int box = 0; box < run.TotalBoxes; box++)
             {
                 float ratio = (float)run.TempoAt(box) / baseTempo;
-                float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? ratio : 1f;
+                float next = ratio >= 1.5f ? fastSpeedScale : ratio <= 0.67f ? slowSpeedScale : 1f;
                 if (Mathf.Approximately(next, scale)) continue;
                 double time = run.TimeAt(box * BoxFoldingRun.BeatsPerBox);
                 distance += (time - changedAt) * scale;
                 changedAt = time;
                 scale = next;
-                scrollChanges.Add((time, distance, scale, false, ratio <= 0.67f));
+                scrollChanges.Add((time, distance, scale, false));
             }
         }
 
@@ -262,14 +264,14 @@ namespace Shift
                 var point = scrollChanges[index];
                 bool hasNext = index + 1 < scrollChanges.Count;
                 float tintScale = hasNext && scrollChanges[index + 1].ramp ? scrollChanges[index + 1].scale : point.scale;
-                if (!point.slow && Mathf.Approximately(tintScale, 1f)) continue;
+                if (Mathf.Approximately(tintScale, 1f)) continue;
                 double end = hasNext ? scrollChanges[index + 1].time : run.EndTime;
                 float startX = Mathf.Max(left, line + (float)(point.distance - scrollTime) * speed);
                 float endX = Mathf.Min(right, line + (float)(ScrollTimeAt(end) - scrollTime) * speed);
                 if (endX <= startX) continue;
                 RawImage band = TrackImage(tempoBands, count++, "Tempo paper tint");
                 Draw(band, Texture2D.whiteTexture, FullImage, (startX + endX) * 0.5f, endX - startX,
-                    track.rect.height + 2f, !point.slow && tintScale > 1f ? FastPaper : SlowPaper);
+                    track.rect.height + 2f, tintScale > 1f ? FastPaper : SlowPaper);
             }
             for (int index = count; index < tempoBands.Count; index++) tempoBands[index].enabled = false;
         }
