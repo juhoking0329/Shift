@@ -44,6 +44,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Shift/Scenes/GameGuide.unity
     guid: 84893d692a3a4d489d97962807db4a41
+  - enabled: 1
+    path: Assets/Shift/Scenes/MusicGallery.unity
+    guid: 55bdabc93cdd43f7b59b814b0f12a8e1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 67f35c3c6aaf453eaec1d5323f6e3e26, type: 3}
   m_UseUCBPForAssetBundles: 0

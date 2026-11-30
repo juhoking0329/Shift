@@ -44,6 +44,8 @@ namespace Shift
         [SerializeField] private Button flash, reset;
         [SerializeField, FormerlySerializedAs("replayTutorial"), Tooltip("기타 탭에서 게임 설명 책을 여는 버튼입니다.")]
         private Button gameGuideButton;
+        [SerializeField, Tooltip("기타 탭에서 음악 감상 책을 여는 버튼입니다. 일시정지 중에 연 설정에서는 숨깁니다.")]
+        private Button musicGalleryButton;
         [SerializeField, Tooltip("각 설정 탭에 배치된 돌아가기 버튼입니다.")]
         private Button[] pageBackButtons;
 
@@ -114,6 +116,8 @@ namespace Shift
             foreach (Button back in pageBackButtons)
                 back.onClick.AddListener(game.CancelSettings);
             gameGuideButton.onClick.AddListener(game.OpenGameGuide);
+            if (musicGalleryButton != null)
+                musicGalleryButton.onClick.AddListener(game.OpenMusicGallery);
         }
 
         internal void ApplyLanguage(RhythmMenuView menu)
@@ -130,6 +134,8 @@ namespace Shift
         internal void BeginPresentation(bool fromPause, bool immediate)
         {
             factoryBackdrop.SetActive(!fromPause);
+            if (musicGalleryButton != null)
+                musicGalleryButton.gameObject.SetActive(!fromPause);
             settingsOpenedAt = immediate ? double.NegativeInfinity : Time.unscaledTimeAsDouble;
             visibleTab = nextTab = -1;
             PresentPanel();

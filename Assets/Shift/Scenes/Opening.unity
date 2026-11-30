@@ -460,6 +460,8 @@ MonoBehaviour:
   - title: First Shift
     songName: Clock Out
     recording: {fileID: 8300000, guid: 0353086641a3467eb3b8bb1873695825, type: 3}
+    vocalRecording: {fileID: 8300000, guid: 487caf567d3b4093945145596075f640, type: 3}
+    vocalSongName: 
     songChart: {fileID: 4900000, guid: d3f690a75cb74887bf090a36c32d5862, type: 3}
     difficulty: 0
     tipKey: 
@@ -471,6 +473,8 @@ MonoBehaviour:
   - title: Getting the Hang of It
     songName: Coffee Break
     recording: {fileID: 8300000, guid: ee56973c8a6f4c0480d56798375f3549, type: 3}
+    vocalRecording: {fileID: 8300000, guid: dc1f5e7967144887bc92d44ab8d61971, type: 3}
+    vocalSongName: 
     songChart: {fileID: 4900000, guid: 5cd20c6ebbba4967a58291e2674e144d, type: 3}
     difficulty: 0
     tipKey: 
@@ -482,6 +486,8 @@ MonoBehaviour:
   - title: Pick Up the Pace!
     songName: One Box Behind
     recording: {fileID: 8300000, guid: 68357fc73ba742b7b6299867850beedc, type: 3}
+    vocalRecording: {fileID: 8300000, guid: 0cf2cd8b2348490fa39f2f85ed65a5a2, type: 3}
+    vocalSongName: 
     songChart: {fileID: 4900000, guid: 9903be4e99d644b493698d964441e51c, type: 3}
     difficulty: 1
     tipKey: 
@@ -493,6 +499,8 @@ MonoBehaviour:
   - title: Busy Workstation
     songName: Right Stamp, Wrong Box
     recording: {fileID: 8300000, guid: c558615c67a64074891e36c8d02af18b, type: 3}
+    vocalRecording: {fileID: 8300000, guid: 3bbd5d0fdfba43499856ae9e0236abfa, type: 3}
+    vocalSongName: 
     songChart: {fileID: 4900000, guid: 3ad033ba1d3e4e44b81e8c9fe525a652, type: 3}
     difficulty: 1
     tipKey: 
@@ -504,6 +512,8 @@ MonoBehaviour:
   - title: Overtime
     songName: Lights Still On
     recording: {fileID: 8300000, guid: 3e83156736f545cbac807820aa9018a9, type: 3}
+    vocalRecording: {fileID: 8300000, guid: 3e9e71c6f647462d8e272cd8d6e95b81, type: 3}
+    vocalSongName: "\uC790\uC728 \uC57C\uADFC"
     songChart: {fileID: 4900000, guid: 9635b7c48d964d07b9c26bacb58c4f3b, type: 3}
     difficulty: 2
     tipKey: 

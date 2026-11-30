@@ -7,7 +7,8 @@ namespace Shift
 {
     internal enum FoldingMode
     {
-        Opening, Title, Settings, StageSelect, TutorialBriefing, Calibration, Playing, Paused, Resuming, Results, StageLoading, GameGuide
+        Opening, Title, Settings, StageSelect, TutorialBriefing, Calibration, Playing, Paused, Resuming, Results, StageLoading, GameGuide,
+        MusicGallery
     }
 
     internal enum FoldingDisruption
@@ -26,6 +27,10 @@ namespace Shift
         private string songName;
         [SerializeField, Tooltip("첫 작업 박자부터 재생할 스테이지 반주입니다. 비워 두면 게임이 박자에 맞춰 반주를 만듭니다.")]
         private AudioClip recording;
+        [SerializeField, Tooltip("음악 감상에서 들려주는 가사가 있는 원곡입니다. 비워 두면 이 스테이지의 곡은 목록에서 열리지 않습니다.")]
+        private AudioClip vocalRecording;
+        [SerializeField, Tooltip("음악 감상에 적을 원곡 이름입니다. 비워 두면 로딩 상자의 곡 이름을 사용합니다.")]
+        private string vocalSongName;
         [SerializeField, Tooltip("음원 시작 기준 초 단위의 상자 입력과 안내 음성을 정의한 채보입니다.")]
         private TextAsset songChart;
         [SerializeField, Tooltip("로딩 상자에 색상과 함께 표시하는 난이도입니다.")]
@@ -46,6 +51,8 @@ namespace Shift
         public string Title => title;
         public string SongName => songName;
         public AudioClip Recording => recording;
+        public AudioClip VocalRecording => vocalRecording;
+        public string VocalSongName => string.IsNullOrEmpty(vocalSongName) ? songName : vocalSongName;
         public StageDifficulty Difficulty => difficulty;
         public string TipKey => tipKey;
         public FoldingDisruption Disruption => disruption;
@@ -123,6 +130,8 @@ namespace Shift
         private RhythmTitleView title;
         private RhythmSettingsView settings;
         private RhythmGameGuide gameGuide;
+        private RhythmMusicGallery musicGallery;
+        private int galleryStage;
         private RhythmLessonView calibration;
         private RhythmRoundPanelView roundPanel;
         private BoxFoldingView view;
@@ -225,6 +234,7 @@ namespace Shift
             title = scenes.Find<RhythmTitleView>(RhythmScreen.MainMenu);
             settings = scenes.Find<RhythmSettingsView>(RhythmScreen.Settings);
             gameGuide = scenes.Find<RhythmGameGuide>(RhythmScreen.GameGuide);
+            musicGallery = scenes.Find<RhythmMusicGallery>(RhythmScreen.MusicGallery);
             calibration = scenes.Find<RhythmLessonView>(RhythmScreen.Calibration);
             roundPanel = scenes.Find<RhythmRoundPanelView>(RhythmScreen.Pause);
             view = scenes.Find<BoxFoldingView>(RhythmScreen.Gameplay);
@@ -248,6 +258,7 @@ namespace Shift
             });
             settings.Bind(this, Words, menu.Events);
             gameGuide.Bind(CloseGameGuide);
+            musicGallery.Bind(CloseMusicGallery, track => ToggleGalleryTrack(track + 1));
             calibration.Bind(this, Words);
             roundPanel.Bind(SelectPauseAction);
             entryBox.Bind();
@@ -308,6 +319,11 @@ namespace Shift
                     draft = options.Copy();
                     PlayMenuMusic();
                     ShowGameGuide();
+                    break;
+                case RhythmScreen.MusicGallery:
+                    draft = options.Copy();
+                    PlayMenuMusic();
+                    ShowMusicGallery();
                     break;
                 case RhythmScreen.Tutorial:
                 case RhythmScreen.TutorialLoading:
@@ -431,6 +447,8 @@ namespace Shift
             }
             if (tutorialExitOpenedAt.HasValue)
                 return;
+            if (transition == null && mode == FoldingMode.MusicGallery && galleryStage > 0 && !musicSource.isPlaying)
+                StopGalleryTrack();
             if (mode == FoldingMode.Resuming && now >= resumeAt)
                 Resume(now);
 
@@ -502,6 +520,9 @@ namespace Shift
                     break;
                 case FoldingMode.GameGuide:
                     if (escape || back) CloseGameGuide();
+                    break;
+                case FoldingMode.MusicGallery:
+                    if (escape || back) CloseMusicGallery();
                     break;
                 case FoldingMode.StageSelect:
                     if (escape || back) transition = StartCoroutine(LeaveFactory());
@@ -947,6 +968,73 @@ namespace Shift
             PlayButtonSound();
             transition = StartCoroutine(FadeToScreen(() =>
             {
+                settingsTab = RhythmSettingsTab.Other;
+                SetMode(FoldingMode.Settings);
+                ShowSettingsTab();
+            }, halfSeconds: GameGuideFadeHalfSeconds));
+        }
+
+        internal void OpenMusicGallery()
+        {
+            if (mode != FoldingMode.Settings || settingsTab != RhythmSettingsTab.Other || settingsFromPause
+                || transition != null) return;
+            PlayButtonSound();
+            transition = StartCoroutine(FadeToScreen(ShowMusicGallery, halfSeconds: GameGuideFadeHalfSeconds));
+        }
+
+        private void ShowMusicGallery()
+        {
+            SetMode(FoldingMode.MusicGallery);
+            galleryStage = 0;
+            var titles = new string[StageCount];
+            var unlocked = new bool[StageCount];
+            for (int stage = 1; stage <= StageCount; stage++)
+            {
+                titles[stage - 1] = GalleryTitle(stage);
+                unlocked[stage - 1] = IsGalleryTrackUnlocked(stage);
+            }
+            musicGallery.Open(Words, titles, unlocked);
+        }
+
+        private string GalleryTitle(int stage)
+        {
+            string song = stages[stage].VocalSongName;
+            return string.IsNullOrEmpty(song) ? StageTitle(stage) : song;
+        }
+
+        private bool IsGalleryTrackUnlocked(int stage) => stages[stage].VocalRecording != null
+            && (RhythmProgress.ForMode(false).Cleared(stage) || RhythmProgress.ForMode(true).Cleared(stage));
+
+        private void ToggleGalleryTrack(int stage)
+        {
+            if (mode != FoldingMode.MusicGallery || transition != null || stage < 1 || stage > StageCount
+                || !IsGalleryTrackUnlocked(stage)) return;
+            PlayButtonSound();
+            if (galleryStage == stage)
+            {
+                StopGalleryTrack();
+                return;
+            }
+            galleryStage = stage;
+            PlayMusic(stages[stage].VocalRecording, loop: false);
+            musicGallery.ShowPlaying(stage - 1);
+        }
+
+        private void StopGalleryTrack()
+        {
+            galleryStage = 0;
+            PlayMenuMusic();
+            musicGallery.ShowPlaying(-1);
+        }
+
+        private void CloseMusicGallery()
+        {
+            if (mode != FoldingMode.MusicGallery || transition != null) return;
+            musicGallery.StopEntrySlide();
+            PlayButtonSound();
+            transition = StartCoroutine(FadeToScreen(() =>
+            {
+                galleryStage = 0;
                 settingsTab = RhythmSettingsTab.Other;
                 SetMode(FoldingMode.Settings);
                 ShowSettingsTab();
@@ -1687,7 +1775,7 @@ namespace Shift
 
         private void SetMode(FoldingMode value, RhythmScreen? cover = null)
         {
-            bool returningFromGuide = mode == FoldingMode.GameGuide;
+            bool returningFromGuide = mode is FoldingMode.GameGuide or FoldingMode.MusicGallery;
             mode = value;
             RhythmScreen front = value switch
             {
@@ -1695,6 +1783,7 @@ namespace Shift
                 FoldingMode.Title => RhythmScreen.MainMenu,
                 FoldingMode.Settings => RhythmScreen.Settings,
                 FoldingMode.GameGuide => RhythmScreen.GameGuide,
+                FoldingMode.MusicGallery => RhythmScreen.MusicGallery,
                 FoldingMode.StageSelect => RhythmScreen.StageSelect,
                 FoldingMode.Calibration => RhythmScreen.Calibration,
                 FoldingMode.StageLoading => RhythmScreen.StageLoading,
