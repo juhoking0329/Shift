@@ -162,12 +162,19 @@ namespace Shift
         }
     }
 
-    internal static class RhythmProgress
+    internal sealed class RhythmProgress
     {
         private const string TutorialKey = "Shift.Prototype.TutorialComplete";
         private const string IntroKey = "Shift.Prototype.TutorialSeen";
-        private const string HighestUnlockedStageKey = "Shift.Progress.HighestUnlockedStage";
-        private const string PendingUnlockStageKey = "Shift.Progress.PendingUnlockStage";
+        private static readonly RhythmProgress Easy = new RhythmProgress("Shift.");
+        private static readonly RhythmProgress Hard = new RhythmProgress("Shift.Hard.");
+        private readonly string prefix;
+
+        private RhythmProgress(string prefix) => this.prefix = prefix;
+
+        internal static RhythmProgress ForMode(bool hard) => hard ? Hard : Easy;
+        private string HighestUnlockedStageKey => prefix + "Progress.HighestUnlockedStage";
+        private string PendingUnlockStageKey => prefix + "Progress.PendingUnlockStage";
 
         public static bool TutorialCompleted => PlayerPrefs.GetInt(TutorialKey, 0) != 0;
         public static bool TutorialSeen => PlayerPrefs.GetInt(IntroKey, 0) != 0 || TutorialCompleted;
@@ -180,17 +187,17 @@ namespace Shift
             PlayerPrefs.Save();
         }
 
-        private static int HighestUnlockedStage => PlayerPrefs.GetInt(HighestUnlockedStageKey, 1);
+        private int HighestUnlockedStage => PlayerPrefs.GetInt(HighestUnlockedStageKey, 1);
 
-        public static bool IsStageUnlocked(int stage) => stage >= 1 && stage <= HighestUnlockedStage;
+        public bool IsStageUnlocked(int stage) => stage >= 1 && stage <= HighestUnlockedStage;
 
-        public static int PendingUnlock(int stageCount)
+        public int PendingUnlock(int stageCount)
         {
             int next = HighestUnlockedStage + 1;
             return next > 1 && next <= stageCount && Cleared(next - 1) ? next : 0;
         }
 
-        public static void RestoreLegacyUnlocks(int stageCount)
+        public void RestoreLegacyUnlocks(int stageCount)
         {
             if (PlayerPrefs.HasKey(HighestUnlockedStageKey)) return;
 
@@ -204,7 +211,7 @@ namespace Shift
             UnlockThrough(highestUnlocked);
         }
 
-        public static void UnlockThrough(int stage)
+        public void UnlockThrough(int stage)
         {
             PlayerPrefs.SetInt(HighestUnlockedStageKey, Mathf.Max(HighestUnlockedStage, stage));
             if (PlayerPrefs.GetInt(PendingUnlockStageKey, 0) <= HighestUnlockedStage)
@@ -212,11 +219,11 @@ namespace Shift
             PlayerPrefs.Save();
         }
 
-        public static bool Perfect(int stage) => PlayerPrefs.GetInt(PerfectKey(stage), 0) != 0;
-        public static bool Cleared(int stage) => Best(stage) >= BoxFoldingRun.ClearPercent || PlayerPrefs.GetInt(ClearKey(stage), 0) != 0;
-        public static float Best(int stage) => Perfect(stage) ? 100f : PlayerPrefs.GetFloat(BestKey(stage), -1f);
+        public bool Perfect(int stage) => PlayerPrefs.GetInt(PerfectKey(stage), 0) != 0;
+        public bool Cleared(int stage) => Best(stage) >= BoxFoldingRun.ClearPercent || PlayerPrefs.GetInt(ClearKey(stage), 0) != 0;
+        public float Best(int stage) => Perfect(stage) ? 100f : PlayerPrefs.GetFloat(BestKey(stage), -1f);
 
-        public static string ClearGrade(int stage)
+        public string ClearGrade(int stage)
         {
             if (!Cleared(stage)) return null;
             if (Perfect(stage)) return "Perfect";
@@ -224,7 +231,7 @@ namespace Shift
             return best >= BoxFoldingRun.ClearPercent ? GradeFromPercent(best) : PlayerPrefs.GetString(GradeKey(stage), "C");
         }
 
-        internal static string LastGrade(int stage) => PlayerPrefs.HasKey(LastGradeKey(stage))
+        internal string LastGrade(int stage) => PlayerPrefs.HasKey(LastGradeKey(stage))
             ? PlayerPrefs.GetString(LastGradeKey(stage)) : Best(stage) >= 0f ? ClearGrade(stage) ?? "F" : null;
 
         internal static string GradeFor(BoxFoldingRun run) => run.PerfectRun ? "Perfect" : GradeFromPercent(run.DeliveryPercent);
@@ -250,7 +257,7 @@ namespace Shift
             _ => 0
         };
 
-        public static bool Record(int stage, int stageCount, BoxFoldingRun result)
+        public bool Record(int stage, int stageCount, BoxFoldingRun result)
         {
             string previous = ClearGrade(stage);
             string earned = GradeFor(result);
@@ -271,7 +278,7 @@ namespace Shift
         }
 
 #if UNITY_EDITOR
-        public static void RecordPerfect(int stage)
+        public void RecordPerfect(int stage)
         {
             PlayerPrefs.SetInt(PerfectKey(stage), 1);
             PlayerPrefs.SetInt(ClearKey(stage), 1);
@@ -281,7 +288,7 @@ namespace Shift
             PlayerPrefs.Save();
         }
 
-        public static void ClearStageRecords(int stageCount)
+        public void ClearStageRecords(int stageCount)
         {
             PlayerPrefs.SetInt(HighestUnlockedStageKey, 1);
             PlayerPrefs.DeleteKey(PendingUnlockStageKey);
@@ -297,10 +304,10 @@ namespace Shift
         }
 #endif
 
-        private static string GradeKey(int stage) => $"Shift.Progress.ClearGrade.{stage}";
-        private static string LastGradeKey(int stage) => $"Shift.Progress.LastGrade.{stage}";
-        private static string PerfectKey(int stage) => $"Shift.Prototype.Perfect.{stage}";
-        private static string ClearKey(int stage) => $"Shift.Progress.Cleared.{stage}";
-        private static string BestKey(int stage) => $"Shift.Progress.Best.{stage}";
+        private string GradeKey(int stage) => $"{prefix}Progress.ClearGrade.{stage}";
+        private string LastGradeKey(int stage) => $"{prefix}Progress.LastGrade.{stage}";
+        private string PerfectKey(int stage) => $"{prefix}Prototype.Perfect.{stage}";
+        private string ClearKey(int stage) => $"{prefix}Progress.Cleared.{stage}";
+        private string BestKey(int stage) => $"{prefix}Progress.Best.{stage}";
     }
 }

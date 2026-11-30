@@ -267,7 +267,7 @@ namespace Shift
             options = RhythmOptions.Load();
             settingsFromPause = false;
             selectedStage = 0;
-            RhythmProgress.RestoreLegacyUnlocks(StageCount);
+            factory.Progress.RestoreLegacyUnlocks(StageCount);
             factory.ResetPlayer();
             int sampleRate = AudioSettings.outputSampleRate;
             if (sampleRate > 0)
@@ -547,7 +547,7 @@ namespace Shift
         private int StageCount => stages.Length - 1;
         private string StageTitle(int stage) => Words.GetOrDefault($"stage.name.{stage}", stages[stage].Title);
         private bool IsStageUnlocked(int stage) => stage >= 1 && stage <= StageCount
-            && RhythmProgress.IsStageUnlocked(stage);
+            && factory.Progress.IsStageUnlocked(stage);
 
         internal void OpenTitle()
         {
@@ -613,7 +613,7 @@ namespace Shift
 
         private IEnumerator EnterFactory(int nextStage = 0, bool useArm = true)
         {
-            int unlockStage = RhythmProgress.PendingUnlock(StageCount);
+            int unlockStage = factory.Progress.PendingUnlock(StageCount);
             int stampStage = unlockStage > 0 ? unlockStage - 1 : pendingStageStamp;
             yield return FadeToScreen(() =>
             {
@@ -637,7 +637,7 @@ namespace Shift
             }
             if (unlockStage > 0)
             {
-                RhythmProgress.UnlockThrough(unlockStage);
+                factory.Progress.UnlockThrough(unlockStage);
                 yield return factory.RevealStage(unlockStage, PlayStageUnlock);
             }
         }
@@ -673,7 +673,7 @@ namespace Shift
         {
             if (IsStageUnlocked(StageCount)) return;
 
-            RhythmProgress.UnlockThrough(StageCount);
+            factory.Progress.UnlockThrough(StageCount);
             transition = StartCoroutine(RevealAllStages());
         }
 
@@ -696,7 +696,7 @@ namespace Shift
 
         private void ResetStageDataForTesting()
         {
-            RhythmProgress.ClearStageRecords(StageCount);
+            factory.Progress.ClearStageRecords(StageCount);
             pendingStageStamp = 0;
             selectedStage = 0;
             factory.ResetPlayer();
@@ -1285,7 +1285,7 @@ namespace Shift
             };
             if (!string.IsNullOrWhiteSpace(data.TipKey))
                 tip = Words.GetOrDefault(data.TipKey, tip);
-            box.Prepare(Words, stage, song, data.Difficulty, factory.PlayerName(Words), tip, RhythmProgress.LastGrade(stage));
+            box.Prepare(Words, stage, song, data.Difficulty, factory.PlayerName(Words), tip, factory.Progress.LastGrade(stage));
         }
 
         private IEnumerator IntroduceTutorial()
@@ -1347,13 +1347,23 @@ namespace Shift
         {
             if (mode != FoldingMode.StageSelect || transition != null) return;
             PlayButtonSound();
+            bool hard = !factory.HardMode;
+            int unlockStage = RhythmProgress.ForMode(hard).PendingUnlock(StageCount);
+            int stampStage = unlockStage > 0 ? unlockStage - 1 : 0;
             transition = StartCoroutine(FadeToScreen(() =>
             {
-                factory.SetHardMode(!factory.HardMode);
+                factory.SetHardMode(hard);
+                pendingStageStamp = 0;
+                if (selectedStage > 0 && !IsStageUnlocked(selectedStage))
+                {
+                    selectedStage = 0;
+                    factory.ResetPlayer();
+                }
+                factory.ShowProgress(IsStageUnlocked, stampStage);
                 StopMusic();
                 stageSelectResumeSample = 0;
                 PlayStageSelectMusic();
-            }, halfSeconds: .5f, fadeMusic: true));
+            }, PresentFactoryArrival(false, stampStage, unlockStage), halfSeconds: .5f, fadeMusic: true));
         }
 
         private IEnumerator FadeToScreen(Action show, IEnumerator afterFade = null, float halfSeconds = MenuFadeHalfSeconds,
@@ -1486,7 +1496,7 @@ namespace Shift
 
             StopAudio();
             PlayPaperSound(roundEndSound, 0.65f);
-            if (RhythmProgress.Record(activeStage, StageCount, run))
+            if (factory.Progress.Record(activeStage, StageCount, run))
                 pendingStageStamp = activeStage;
             transition = StartCoroutine(PresentStageResults());
         }

@@ -69,6 +69,7 @@ namespace Shift
         private Texture easyPanorama;
         private RhythmFactoryTraffic traffic;
         internal bool HardMode { get; private set; }
+        internal RhythmProgress Progress => RhythmProgress.ForMode(HardMode);
 
         internal void BindMode(Action toggle)
         {
@@ -167,12 +168,12 @@ namespace Shift
             {
                 int stage = index + 1;
                 stages[index].Refresh(isUnlocked(stage));
-                stages[index].ShowGrade(stage == stampStage ? null : RhythmProgress.ClearGrade(stage));
+                stages[index].ShowGrade(stage == stampStage ? null : Progress.ClearGrade(stage));
             }
         }
 
         internal IEnumerator StampClear(int stage, Action impact) =>
-            StampStage(stages[stage - 1], RhythmProgress.ClearGrade(stage), impact);
+            StampStage(stages[stage - 1], Progress.ClearGrade(stage), impact);
 
         private IEnumerator StampStage(RhythmFactoryStage stage, string grade, Action impact)
         {
@@ -208,7 +209,7 @@ namespace Shift
                 int stage = index + 1;
                 yield return StampStage(stages[index], "Perfect", () =>
                 {
-                    RhythmProgress.RecordPerfect(stage);
+                    Progress.RecordPerfect(stage);
                     impact?.Invoke();
                 });
             }
