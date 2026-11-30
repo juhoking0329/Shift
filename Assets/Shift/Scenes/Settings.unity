@@ -349,7 +349,7 @@ MonoBehaviour:
   - label: {fileID: 2142000650}
     key: settings.flash
   - label: {fileID: 2142000684}
-    key: settings.replay
+    key: guide.title
   - label: {fileID: 2142000713}
     key: settings.reset
   - label: {fileID: 2142000739}
@@ -1968,7 +1968,6 @@ RectTransform:
   - {fileID: 2142000648}
   - {fileID: 2142000656}
   - {fileID: 2142000673}
-  - {fileID: 2142000686}
   - {fileID: 2166000083}
   m_Father: {fileID: 2142000021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -7855,7 +7854,7 @@ GameObject:
   - component: {fileID: 2142000675}
   - component: {fileID: 2142000676}
   m_Layer: 5
-  m_Name: Replay tutorial
+  m_Name: Game guide
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7975,7 +7974,7 @@ GameObject:
   - component: {fileID: 2142000683}
   - component: {fileID: 2142000684}
   m_Layer: 5
-  m_Name: Replay tutorial label
+  m_Name: Game guide label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8041,86 +8040,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\uD29C\uD1A0\uB9AC\uC5BC \uB2E4\uC2DC \uD558\uAE30"
---- !u!1 &2142000685
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2142000686}
-  - component: {fileID: 2142000687}
-  - component: {fileID: 2142000688}
-  m_Layer: 5
-  m_Name: Tutorial unlock hint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2142000686
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2142000685}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2142000110}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.533, y: 0.199}
-  m_AnchorMax: {x: 0.818, y: 0.236}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2142000687
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2142000685}
-  m_CullTransparentMesh: 1
---- !u!114 &2142000688
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2142000685}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.364706, g: 0.407843, b: 0.290196, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
-    m_FontStyle: 0
-    m_BestFit: 1
-    m_MinSize: 14
-    m_MaxSize: 27
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 0
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: 
+  m_Text: "\uac8c\uc784 \uc124\uba85"
 --- !u!1 &2142000693
 GameObject:
   m_ObjectHideFlags: 0
@@ -8690,7 +8610,6 @@ MonoBehaviour:
   settingsMessage: {fileID: 2142000696}
   offsetValue: {fileID: 2142000118}
   flashValue: {fileID: 2142000667}
-  replayHint: {fileID: 2142000688}
   flash: {fileID: 2142000659}
   reset: {fileID: 2142000705}
   pageBackButtons:
@@ -8698,7 +8617,7 @@ MonoBehaviour:
   - {fileID: 2166000008}
   - {fileID: 2166000073}
   - {fileID: 2166000086}
-  replayTutorial: {fileID: 2142000676}
+  gameGuideButton: {fileID: 2142000676}
   tabArtwork:
   - {fileID: 2166000052}
   - {fileID: 2166000056}

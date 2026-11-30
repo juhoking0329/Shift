@@ -41,6 +41,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Shift/Scenes/StageResults.unity
     guid: b2b07e0d4b324beeacfb0ca3abf725b4
+  - enabled: 1
+    path: Assets/Shift/Scenes/GameGuide.unity
+    guid: 84893d692a3a4d489d97962807db4a41
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 67f35c3c6aaf453eaec1d5323f6e3e26, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -21,8 +21,33 @@ settings.waitkey	새 키를 누르세요	Press a new key	新しいキーを押�
 settings.credits	제작진	Credits	クレジット	制作名单
 settings.team	Game Off 2026 · 리듬 머신 팀	Game Off 2026 · Rhythm Machine team	Game Off 2026 · リズムマシン制作チーム	Game Off 2026 · 节拍机器制作团队
 settings.chrome	본 게임은 <b>크롬(Chrome) 브라우저</b>에 최적화되어 있습니다.	This game is optimized for the <b>Google Chrome browser</b>.	本ゲームは<b>Google Chromeブラウザ</b>に最適化されています。	本游戏已针对 <b>Google Chrome 浏览器</b>优化。
-settings.replay	튜토리얼 다시 하기	Replay tutorial	チュートリアルをもう一度	重玩教程
-settings.replaylocked	첫 튜토리얼을 마치면 열립니다.	Complete the first tutorial to unlock replay.	最初のチュートリアルをクリアすると解放されます。	完成首次教程后解锁重玩。
+guide.title	게임 설명	Game Guide	ゲームの遊び方	游戏说明
+guide.controls	게임 목표 및 기본 조작	Goal and controls	ゲームの目的と基本操作	游戏目标与基本操作
+guide.goal	리듬에 맞춰 상자를 예쁘게 접고, 발도장을 찍어 납품하세요!	Fold each box to the beat, stamp it with your paw, and send it off!	リズムに合わせて箱を折り、肉球スタンプで出荷！	跟着节奏叠好纸箱，盖上爪印，然后发货！
+guide.left	왼쪽 날개 닫기	Close the left flap	左のふたを閉じる	合上左侧箱盖
+guide.right	오른쪽 날개 닫기	Close the right flap	右のふたを閉じる	合上右侧箱盖
+guide.stamp	발도장 찍기	Stamp the box	肉球スタンプを押す	盖爪印
+guide.send	옆으로 쳐내기	Swipe the box aside	横に払い出す	将纸箱拨向一旁
+guide.holdKey	{0} (꾹 누르기)	{0} (hold)	{0}（長押し）	{0}（按住）
+guide.releaseKey	{0} (떼기)	{0} (release)	{0}（離す）	{0}（松开）
+guide.remap	※ 모든 조작키는 설정에서 자유롭게 변경할 수 있습니다.	You can rebind every action in Settings.	※ すべての操作キーは設定で変更できます。	※ 所有操作按键都可以在设置中更改。
+guide.delivery	상자 납품 과정	How to ship a box	箱を出荷する手順	纸箱发货流程
+guide.pattern	채보에 따라 왼쪽, 오른쪽, 혹은 양쪽이 열린 상자가 등장합니다.	Depending on the chart, a box may arrive with its left flap, right flap, or both flaps open.	譜面に応じて、左・右・両方のいずれかのふたが開いた箱が流れてきます。	根据谱面，出现的纸箱可能左盖打开、右盖打开，或两侧都打开。
+guide.foldStep	열려 있는 쪽의 날개를 박자에 맞춰 모두 닫으세요.	Close every open flap on the beat.	開いているふたを拍に合わせてすべて閉じます。	跟着节拍，合上所有打开的箱盖。
+guide.stampStep	{0}를 꾹 눌러 발도장을 찍으세요.	Press and hold {0} to stamp the box.	{0} を長押しして肉球スタンプを押します。	按住 {0}，给箱子盖上爪印。
+guide.dispatchStep	타이밍에 맞춰 {0}를 떼고 옆으로 쳐내면 납품 성공!	Release {0} on the beat to swipe the box aside and complete the delivery!	拍で{0}を離し、箱を横に払って出荷！	踩准节拍松开 {0}，将纸箱拨向一旁，发货成功！
+guide.combo	핵심 규칙 — 한 상자가 1콤보!	One box, one combo!	基本ルール：1箱で1コンボ！	核心规则：一箱计一次连击！
+guide.judging	리듬머신은 기존 리듬 게임과 판정 방식이 다릅니다.	Rhythm Machine judges a whole box differently from a typical rhythm game.	リズムマシンは、ほかの音ゲーと判定が違います。	《节拍机器》的判定方式和常见的节奏游戏有所不同。
+guide.oneBox	상자 하나가 곧 1콤보입니다.	Each box counts as one combo.	1箱出荷するごとに1コンボ！	每成功交付一个纸箱，就增加一次连击。
+guide.mistake	닫기나 발도장 중 하나라도 실수하면 해당 상자는 불량 처리됩니다.	Miss a fold or a paw stamp and that box is rejected.	ふた閉じやスタンプでミスした箱は不良品です。	合盖或盖爪印时，只要有一步失误，这个纸箱就会被判为次品。
+guide.nextBox	불량 상자는 남은 동작이 입력되지 않으니, 당황하지 말고 바로 다음 상자를 준비하세요!	A rejected box accepts no more inputs. Take a breath and get ready for the next box!	不良品になった箱には、それ以降の操作は入りません。焦らず次の箱に備えましょう！	次品不会再响应后续操作。别慌，准备好处理下一个纸箱吧！
+guide.speedMode	변속 및 난이도 안내	Speed and difficulty	速度変化と難易度	变速与难度
+guide.speed	변속 주의	Speed changes	速度変化に注意	注意变速
+guide.speedDetail	구간마다 속도가 갑자기 빨라지거나 느려집니다. 리듬의 변화에 집중하세요.	Some sections suddenly speed up or slow down. Listen for the change in rhythm.	区間によって急に速くなったり遅くなったりします。リズムの変化をよく聴きましょう。	部分段落会突然加速或减速，请留意节奏的变化。
+guide.modes	EASY vs HARD	EASY vs HARD	EASY と HARD	EASY 与 HARD
+guide.modeDetail	EASY는 판정이 넉넉하고, HARD는 더 정교한 타이밍을 요구합니다.	EASY gives you more leeway. HARD requires more precise timing.	EASYは判定に余裕があり、HARDではより正確なタイミングが求められます。	EASY 的判定更宽松，HARD 则需要更精准的时机。
+guide.perfect	PERFECT 기준	PERFECT timing	PERFECT 判定	PERFECT 判定
+guide.perfectDetail	단, 최고 점수인 PERFECT의 판정 범위는 EASY와 HARD 모두 동일합니다.	The window for PERFECT, the highest judgement, is the same on EASY and HARD.	ただし、最高判定のPERFECTを取れるタイミングの幅は、どちらの難易度でも同じです。	不过，最高评价 PERFECT 的判定时间范围在两种难度下完全相同。
 settings.master	배경음	Background music	背景音	背景音
 settings.music	음악	Stage music	ステージ曲	关卡音乐
 settings.effects	효과음	Sound effects	効果音	音效
@@ -143,7 +168,6 @@ pause.resume	계속하기	Resume	再開	继续
 pause.restart	재시작	Restart	リスタート	重新开始
 pause.stages	스테이지 선택	Stage select	ステージ選択	选择关卡
 pause.menu	타이틀 메뉴	Title menu	タイトルメニュー	标题菜单
-pause.replaylocked	튜토리얼 다시하기는 타이틀의 설정에서 열 수 있어요.	Open Settings from the title menu to replay the tutorial.	チュートリアルの再プレイはタイトルの設定から行えます。	请从标题菜单打开设置以重玩教程。
 pause.body	작업과 박자가 잠시 멈췄어요.	Work and the beat are paused.	作業と拍が一時停止しています。	作业和节拍已暂停。
 pause.keys	Enter / Esc 이어 하기     Backspace 근무 선택	Enter / Esc Resume     Backspace Shift select	Enter / Esc 再開     Backspace シフト選択	Enter / Esc 继续     Backspace 选择班次
 pause.confirm.restart	근무를 처음부터 다시 시작할까요?\n현재 진행 상황은 사라져요.	Restart this shift from the beginning?\nYour current progress will be lost.	シフトを最初からやり直しますか？\n現在の進行状況は失われます。	要从头开始当前班次吗？\n本次进度将丢失。
@@ -248,7 +272,6 @@ tutorial.bird.outro.2	너무 잘하잖아? 완벽해!	You’re really good at th
 tutorial.bird.outro.3	나중에 어려울 수도 있는데…	It might get harder later…	そのうち難しくなるかもだけど…	后面可能会更难……
 tutorial.bird.outro.4	급하니까 얼른 가봐!	We’re in a hurry, so get going!	急いでるから、さっそく行って！	赶时间，快去吧！
 lesson.exit.question	튜토리얼을 중단하고 돌아가시겠습니까?	Stop the tutorial and return to stage select?	チュートリアルを中断してステージ選択に戻りますか？	要退出教程并返回关卡选择吗？
-lesson.exit.question.settings	튜토리얼을 중단하고 설정으로 돌아가시겠습니까?	Stop the tutorial and return to settings?	チュートリアルを中断して設定に戻りますか？	要退出教程并返回设置吗？
 lesson.exit.yes	예	Yes	はい	是
 lesson.exit.no	아니요	No	いいえ	否
 lesson.complete	튜토리얼 완료	Tutorial complete	チュートリアル完了	教程完成

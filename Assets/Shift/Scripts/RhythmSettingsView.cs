@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Shift
@@ -39,8 +40,10 @@ namespace Shift
         [SerializeField] private Text[] volumeValues;
         [SerializeField] private Button[] keyButtons, languageButtons;
         [SerializeField] private Text[] keyValues, languageValues;
-        [SerializeField] private Text settingsMessage, offsetValue, flashValue, replayHint;
-        [SerializeField] private Button flash, reset, replayTutorial;
+        [SerializeField] private Text settingsMessage, offsetValue, flashValue;
+        [SerializeField] private Button flash, reset;
+        [SerializeField, FormerlySerializedAs("replayTutorial"), Tooltip("기타 탭에서 게임 설명 책을 여는 버튼입니다.")]
+        private Button gameGuideButton;
         [SerializeField, Tooltip("각 설정 탭에 배치된 돌아가기 버튼입니다.")]
         private Button[] pageBackButtons;
 
@@ -110,7 +113,7 @@ namespace Shift
             reset.onClick.AddListener(game.ResetSettings);
             foreach (Button back in pageBackButtons)
                 back.onClick.AddListener(game.CancelSettings);
-            replayTutorial.onClick.AddListener(game.ReplaySettingsTutorial);
+            gameGuideButton.onClick.AddListener(game.OpenGameGuide);
         }
 
         internal void ApplyLanguage(RhythmMenuView menu)
@@ -124,10 +127,10 @@ namespace Shift
             }
         }
 
-        internal void BeginPresentation(bool fromPause)
+        internal void BeginPresentation(bool fromPause, bool immediate)
         {
             factoryBackdrop.SetActive(!fromPause);
-            settingsOpenedAt = Time.unscaledTimeAsDouble;
+            settingsOpenedAt = immediate ? double.NegativeInfinity : Time.unscaledTimeAsDouble;
             visibleTab = nextTab = -1;
             PresentPanel();
         }
@@ -157,7 +160,7 @@ namespace Shift
             }
         }
 
-        internal void ShowSettings(RhythmOptions options, string message, bool fromPause)
+        internal void ShowSettings(RhythmOptions options, string message)
         {
             var volumes = new[] { options.Background, options.Music, options.Effects, options.Buttons };
             for (int index = 0; index < volumes.Length; index++)
@@ -173,9 +176,6 @@ namespace Shift
             offsetValue.text = words.Get("settings.timingvalue", options.TimingOffset);
             PresentTiming(Mathf.InverseLerp(-300f, 300f, (float)options.TimingOffset));
             settingsMessage.text = message;
-            replayTutorial.interactable = !fromPause && RhythmProgress.TutorialCompleted;
-            replayHint.text = replayTutorial.interactable ? "" :
-                words.Get(fromPause ? "pause.replaylocked" : "settings.replaylocked");
             for (int i = 0; i < languageButtons.Length; i++)
                 languageButtons[i].targetGraphic.color = i == (int)options.Language ? selectedColor : unselectedColor;
         }

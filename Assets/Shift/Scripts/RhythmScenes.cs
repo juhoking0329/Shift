@@ -9,7 +9,7 @@ namespace Shift
     internal enum RhythmScreen
     {
         Opening, MainMenu, Settings, StageSelect, Tutorial, Calibration, TutorialLoading,
-        StageEntry, StageLoading, Gameplay, Pause, StageResults
+        StageEntry, StageLoading, Gameplay, Pause, StageResults, GameGuide
     }
 
     internal sealed class RhythmScenes
