@@ -65,6 +65,6 @@ namespace Shift
             glow.enabled = true;
         }
 
-        private bool IsAvailable => Debug.isDebugBuild && unlockEnabled && game != null && game.CanUnlockFromLight;
+        private bool IsAvailable => unlockEnabled && game != null && game.CanUnlockFromLight;
     }
 }
