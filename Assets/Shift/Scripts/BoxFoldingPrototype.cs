@@ -161,7 +161,8 @@ namespace Shift
         private int selectedStage;
         private int pendingStageStamp;
         private int activeStage;
-        private bool practiceListOpen;
+        private const int HiddenUnlockPresses = 10;
+        private int hiddenUnlockPresses;
         private bool isTutorial;
         private double? tutorialExitOpenedAt;
         private int tutorialPreviousDeliveries;
@@ -251,7 +252,7 @@ namespace Shift
             entryBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageEntry);
             loadingBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageLoading);
             resultsBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageResults);
-            factory.BindPractice(TogglePracticeList, StartPractice);
+            factory.BindHiddenUnlock(PressHiddenUnlock);
             if (!view.InitializeDisplay(SkipTutorial) || !factory.Initialize(StageCount, OpenTutorial))
             {
                 enabled = false;
@@ -547,9 +548,6 @@ namespace Shift
                     else if (keyboard.pKey.wasPressedThisFrame) PerfectStagesForTesting();
 #endif
                     else if (keyboard.tKey.wasPressedThisFrame) OpenTutorial();
-                    else if (keyboard.eKey.wasPressedThisFrame) TogglePracticeList();
-                    else if (practiceListOpen && keyboard.digit1Key.wasPressedThisFrame) StartPractice(1);
-                    else if (practiceListOpen && keyboard.digit2Key.wasPressedThisFrame) StartPractice(2);
                     else if (space && IsStageUnlocked(selectedStage)) QueueRound(selectedStage);
                     break;
                 case FoldingMode.Calibration:
@@ -710,9 +708,8 @@ namespace Shift
         {
             StopAudio(keepNavigationMusic: true);
             isTutorial = false;
-            practiceListOpen = false;
+            hiddenUnlockPresses = 0;
             SetMode(FoldingMode.StageSelect);
-            factory.ShowPracticeSongs(false, null);
             factory.ShowProgress(IsStageUnlocked, stampStage);
             PlayStageSelectMusic();
         }
@@ -739,6 +736,7 @@ namespace Shift
             if (IsStageUnlocked(StageCount)) return;
 
             factory.Progress.UnlockThrough(StageCount);
+            RhythmProgress.UnlockHiddenStage(StageCount);
             transition = StartCoroutine(RevealAllStages());
         }
 
@@ -795,27 +793,25 @@ namespace Shift
             });
         }
 
-        private void TogglePracticeList()
+        private void PressHiddenUnlock()
         {
-            if (mode != FoldingMode.StageSelect || transition != null || PracticeCount == 0) return;
+            if (mode != FoldingMode.StageSelect || transition != null || IsStageUnlocked(StageCount)) return;
             PlayButtonSound();
-            practiceListOpen = !practiceListOpen;
-            var titles = new string[PracticeCount];
-            for (int index = 0; index < titles.Length; index++)
-            {
-                FoldingStage data = stages[StageCount + 1 + index];
-                titles[index] = $"{index + 1}  {(string.IsNullOrWhiteSpace(data.SongName) ? data.Title : data.SongName)}";
-            }
-            factory.ShowPracticeSongs(practiceListOpen, titles);
+            if (++hiddenUnlockPresses < HiddenUnlockPresses) return;
+            hiddenUnlockPresses = 0;
+            transition = StartCoroutine(RevealHiddenStages());
         }
 
-        private void StartPractice(int number)
+        private IEnumerator RevealHiddenStages()
         {
-            if (mode != FoldingMode.StageSelect || transition != null || number < 1 || number > PracticeCount) return;
-            PlayButtonSound();
-            practiceListOpen = false;
-            factory.ShowPracticeSongs(false, null);
-            QueueRound(StageCount + number);
+            for (int stage = RhythmProgress.FirstHiddenStage; stage <= StageCount; stage++)
+            {
+                if (IsStageUnlocked(stage)) continue;
+                RhythmProgress.UnlockHiddenStage(stage);
+                yield return factory.RevealStage(stage, PlayStageUnlock);
+            }
+            factory.ShowProgress(IsStageUnlocked);
+            transition = null;
         }
 
         internal void OpenTutorial()
@@ -1500,7 +1496,16 @@ namespace Shift
             SetMode(FoldingMode.TutorialBriefing);
             RhythmProgress.FinishTutorial(true);
             yield return ReadTutorialDialogue("outro", 3, 4);
-            LeaveTutorial();
+            int rate = AudioSettings.outputSampleRate;
+            if (PracticeCount == 0 || rate <= 0)
+            {
+                LeaveTutorial();
+                yield break;
+            }
+            // 튜토리얼 마무리 대사에 이어 연습곡을 한 번 플레이합니다. 연습곡은 기록을 남기지 않습니다.
+            isTutorial = false;
+            tutorialDialogue = null;
+            yield return LoadStageRound(StageCount + 1, rate, alreadySealed: false);
         }
 
         private void ToggleStageMode()
@@ -1781,6 +1786,7 @@ namespace Shift
         {
             if (mode == FoldingMode.StageSelect)
             {
+                factory.ShowProvisionalNotice(selectedStage >= RhythmProgress.FirstHiddenStage);
                 factory.Present();
                 return;
             }

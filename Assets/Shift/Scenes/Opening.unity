@@ -528,7 +528,7 @@ MonoBehaviour:
     vocalRecording: {fileID: 8300000, guid: 827b93e3d5384a65b584ba8046a6adb5, type: 3}
     vocalSongName: One More Bowl
     songChart: {fileID: 4900000, guid: 87ac4c04c5874ac6825154790725ca6e, type: 3}
-    difficulty: 0
+    difficulty: 1
     tipKey:
     openingBpm: 101
     closingBpm: 101
@@ -561,32 +561,6 @@ MonoBehaviour:
     boxes: []
     disruption: 0
     disruptionBox: 0
-  - title: Night Roll Call
-    songName: Responsorium
-    recording: {fileID: 8300000, guid: cc320ae4f6254344a78603013ce81a25, type: 3}
-    vocalRecording: {fileID: 8300000, guid: 6108fa4c47874ad8ad73063de69d1b85, type: 3}
-    vocalSongName: Responsorium
-    songChart: {fileID: 4900000, guid: c9361523c63e4180ae80047e9122724c, type: 3}
-    difficulty: 1
-    tipKey:
-    openingBpm: 108
-    closingBpm: 108
-    boxes: []
-    disruption: 0
-    disruptionBox: 0
-  - title: The Endless Line
-    songName: The Line Won't Stop
-    recording: {fileID: 8300000, guid: 7fdf3e4dbfbf4de1bc6a434e8ac10c4e, type: 3}
-    vocalRecording: {fileID: 8300000, guid: 57875478968e43beb154240158eab9ba, type: 3}
-    vocalSongName: The Line Won't Stop
-    songChart: {fileID: 4900000, guid: e0049a334ea742d484c7cc4b0282c936, type: 3}
-    difficulty: 2
-    tipKey:
-    openingBpm: 156
-    closingBpm: 156
-    boxes: []
-    disruption: 0
-    disruptionBox: 0
   - title: Hold That Stamp
     songName: Hold That Stamp
     recording: {fileID: 8300000, guid: c24f872dbecf4cfe8768e0e2dae2169a, type: 3}
@@ -606,23 +580,10 @@ MonoBehaviour:
     vocalRecording: {fileID: 8300000, guid: fff887327c7c4dc08fd409ab5f16f77a, type: 3}
     vocalSongName: Not Yet
     songChart: {fileID: 4900000, guid: f485d8a6d1964078812c82da742a68f1, type: 3}
-    difficulty: 2
+    difficulty: 1
     tipKey:
     openingBpm: 104
     closingBpm: 104
-    boxes: []
-    disruption: 0
-    disruptionBox: 0
-  - title: Ready, Set, Box!
-    songName: Ready, Set, Box!
-    recording: {fileID: 8300000, guid: a180f05e5f50469e8988ead56f71a8ba, type: 3}
-    vocalRecording: {fileID: 0}
-    vocalSongName:
-    songChart: {fileID: 4900000, guid: ef414533c1444e16a3c71a921d289b24, type: 3}
-    difficulty: 0
-    tipKey:
-    openingBpm: 105
-    closingBpm: 105
     boxes: []
     disruption: 0
     disruptionBox: 0
@@ -639,7 +600,7 @@ MonoBehaviour:
     boxes: []
     disruption: 0
     disruptionBox: 0
-  practiceCount: 2
+  practiceCount: 1
   clickVolume: 0.55
   musicSource: {fileID: 2130000991}
   paperEffects: {fileID: 1175321393}
