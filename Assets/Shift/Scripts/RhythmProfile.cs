@@ -250,6 +250,19 @@ namespace Shift
             PlayerPrefs.Save();
         }
 
+        internal static void UnlockEverything(int stageCount)
+        {
+            if (stageCount < 1) return;
+
+            for (int stage = 1; stage <= stageCount; stage++)
+            {
+                if (!Easy.Cleared(stage)) PlayerPrefs.SetInt(Easy.ClearKey(stage), 1);
+                if (!Hard.Cleared(stage)) PlayerPrefs.SetInt(Hard.ClearKey(stage), 1);
+            }
+            // Hard also raises Easy's unlock boundary and saves both modes once.
+            Hard.UnlockThrough(stageCount);
+        }
+
         private void StoreUnlock(int stage)
         {
             PlayerPrefs.SetInt(HighestUnlockedStageKey, Mathf.Max(HighestUnlockedStage, stage));

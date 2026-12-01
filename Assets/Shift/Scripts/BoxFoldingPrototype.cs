@@ -128,6 +128,7 @@ namespace Shift
         private RhythmScenes scenes;
         private RhythmOpeningView opening;
         private RhythmTitleView title;
+        private RhythmLightUnlock lightUnlock;
         private RhythmSettingsView settings;
         private RhythmGameGuide gameGuide;
         private RhythmMusicGallery musicGallery;
@@ -234,6 +235,7 @@ namespace Shift
 
             opening = scenes.Find<RhythmOpeningView>(RhythmScreen.Opening);
             title = scenes.Find<RhythmTitleView>(RhythmScreen.MainMenu);
+            lightUnlock = scenes.Find<RhythmLightUnlock>(RhythmScreen.MainMenu);
             settings = scenes.Find<RhythmSettingsView>(RhythmScreen.Settings);
             gameGuide = scenes.Find<RhythmGameGuide>(RhythmScreen.GameGuide);
             musicGallery = scenes.Find<RhythmMusicGallery>(RhythmScreen.MusicGallery);
@@ -253,6 +255,7 @@ namespace Shift
             menu.Bind();
             factory.BindMode(ToggleStageMode);
             title.Bind(this);
+            lightUnlock.Bind(this);
             opening.Bind(title, () =>
             {
                 PlayPaperSound(openingTitleSound, 0.52f);
@@ -577,6 +580,19 @@ namespace Shift
         }
 
         private int StageCount => stages.Length - 1;
+
+        internal bool CanUnlockFromLight => ready && isActiveAndEnabled
+            && mode == FoldingMode.Title && transition == null;
+
+        internal bool UnlockFromLight(out bool reduceFlash)
+        {
+            reduceFlash = true;
+            if (!CanUnlockFromLight) return false;
+            reduceFlash = options.ReduceFlash;
+            RhythmProgress.UnlockEverything(StageCount);
+            return true;
+        }
+
         private string StageTitle(int stage) => Words.GetOrDefault($"stage.name.{stage}", stages[stage].Title);
         private bool IsStageUnlocked(int stage) => stage >= 1 && stage <= StageCount
             && factory.Progress.IsStageUnlocked(stage);
@@ -1803,6 +1819,7 @@ namespace Shift
             scenes.Show(front, backdrop, overlay);
             opening.Show(value);
             title.Show(value);
+            if (value != FoldingMode.Title) lightUnlock.ResetClicks();
             menu.ResetNavigation();
             if (value == FoldingMode.Settings) settings.BeginPresentation(settingsFromPause, returningFromGuide);
         }
