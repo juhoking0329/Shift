@@ -30,6 +30,7 @@ namespace Shift
         private int recognitionWindowMs = 150;
 
         public int RecognitionWindowMs => recognitionWindowMs;
+        internal double GreatWindowMs => (perfectWindowMs + successWindowMs) * 0.5d;
         internal bool IsEasy { get; private set; }
 
         internal JudgementSettings CreateEasy()

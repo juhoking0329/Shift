@@ -22,7 +22,15 @@ namespace Shift
         [SerializeField, Tooltip("흘러오는 노트가 보이는 안쪽 통로입니다.")]
         private RectTransform track;
         [SerializeField, Tooltip("노트 중심이 이 원의 중심에 도착할 때 입력합니다.")]
-        private RectTransform judgementLine;
+        private RawImage judgementRing;
+        [SerializeField, Tooltip("판정원 위에 표시할 탭 판정과 홀드 연출의 이미지입니다.")]
+        private RawImage tapEffect, holdEffect;
+        [SerializeField, Tooltip("성공한 입력의 정확도에 따라 재생하는 스프라이트 시트입니다.")]
+        private RhythmSpriteSheet tapGood, tapGreat, tapPerfect;
+        [SerializeField, Tooltip("누르는 순간과 유지하는 동안 이어서 재생하는 스프라이트 시트입니다.")]
+        private RhythmSpriteSheet holdPress, holdLoop;
+        [SerializeField, Min(1f), Tooltip("판정 이펙트의 초당 프레임 수입니다.")]
+        private float effectFramesPerSecond = 50f;
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 누르기와 떼기의 노트입니다.")]
         private Texture leftNote, rightNote, stampNote;
         [SerializeField, Tooltip("길게 누르기 띠, 발도장과 누르는 방향을 표시하는 원본 이미지입니다.")]
@@ -54,6 +62,7 @@ namespace Shift
         private readonly List<(double time, double distance, float scale, bool ramp)> scrollChanges = new();
         private readonly List<RawImage> tempoBands = new();
         private readonly List<RawImage> holdParts = new();
+        private readonly List<RawImage> tapImages = new();
         private RawImage heldPaw;
 
         private void OnValidate() => scrollRun = null;
@@ -134,6 +143,7 @@ namespace Shift
         internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead, int boxLimit)
         {
             double playhead = preview ? run.TimeAt(0) - 0.65 : judgementTime;
+            RectTransform judgementLine = judgementRing.rectTransform;
             float judgementX = track.InverseTransformPoint(judgementLine.TransformPoint(judgementLine.rect.center)).x;
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
@@ -205,7 +215,7 @@ namespace Shift
                     holdEnd += halfPaw;
                     float holdStart = (activeHold ? Mathf.Max(judgementX, centerX) : centerX) - halfPaw;
                     if (holdEnd >= leftEdge && holdEnd > holdStart)
-                        DrawHold(holdStart, holdEnd - holdStart, tint, ref holdPart);
+                        DrawHold(holdStart, holdEnd - holdStart, tint, !beat.Passed, ref holdPart);
                 }
 
                 if (showIcon && !(stamp && beat.Passed))
@@ -221,15 +231,69 @@ namespace Shift
             for (int index = holdPart; index < holdParts.Count; index++) holdParts[index].enabled = false;
             PresentHeldPaw(run.RecentStamp, time, judgementX, preview);
             FoldingBeat held = run.RecentStamp;
+            bool showEffects = !preview && resumeLead <= 0f;
+            bool holding = showEffects && held.Passed && time >= held.InputTime && time < held.ReleaseTime;
+            PresentHoldEffect(held, time, holding);
+            PresentTapEffects(run, time, judgementTime, boxLimit, showEffects);
             float pulse = 0f;
-            if (!preview && resumeLead <= 0f)
+            if (showEffects)
             {
-                if (held.Passed && time >= held.InputTime && time < held.ReleaseTime)
+                if (holding)
                     pulse = Mathf.PingPong((float)((time - held.InputTime) / hitPhaseSeconds), 1f);
                 else
                     pulse = Mathf.Clamp01(1f - Mathf.Abs((float)((playhead - latestArrival) / hitPhaseSeconds) - 1f));
             }
             judgementLine.localScale = Vector3.one * Mathf.Lerp(1f, hitPeakScale, pulse);
+        }
+
+        private void PresentHoldEffect(FoldingBeat held, double time, bool holding)
+        {
+            judgementRing.color = holding ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
+            if (!holding)
+            {
+                holdEffect.enabled = false;
+                return;
+            }
+
+            int frame = (int)((time - held.InputTime) * effectFramesPerSecond);
+            if (frame <= holdPress.LastFrame)
+                holdPress.Show(holdEffect, frame);
+            else if (holdLoop.IsAvailable)
+                holdLoop.Show(holdEffect, (frame - holdPress.LastFrame - 1) % (holdLoop.LastFrame + 1));
+            else
+                holdEffect.enabled = false;
+        }
+
+        private void PresentTapEffects(BoxFoldingRun run, double time, double judgementTime, int boxLimit, bool visible)
+        {
+            int count = 0;
+            if (visible)
+            {
+                // 판정 탐색은 보정된 채보 시간, 이펙트 재생은 실제 입력 시간을 사용합니다.
+                double window = run.Timing.RecognitionWindowMs / 1000d;
+                int lastFrame = System.Math.Max(tapPerfect.LastFrame, System.Math.Max(tapGreat.LastFrame, tapGood.LastFrame));
+                double lifetime = (lastFrame + 1) / effectFramesPerSecond;
+                int first = run.FirstBeatAtOrAfter(judgementTime - lifetime - window);
+                int end = boxLimit * BoxFoldingRun.BeatsPerBox;
+                for (int index = first; index < end && run.TimeAt(index) <= judgementTime + window; index++)
+                {
+                    FoldingBeat beat = run.BeatAt(index / BoxFoldingRun.BeatsPerBox, index % BoxFoldingRun.BeatsPerBox);
+                    if (!beat.Passed || beat.Action == FoldingAction.StampPress) continue;
+                    double age = time - beat.InputTime;
+                    if (age < 0d || age >= lifetime) continue;
+
+                    RhythmSpriteSheet sheet = beat.Judgement == TimingJudgement.Perfect ? tapPerfect
+                        : System.Math.Abs(beat.OffsetMs) <= run.Timing.GreatWindowMs ? tapGreat : tapGood;
+                    int frame = (int)(age * effectFramesPerSecond);
+                    if (!sheet.IsAvailable || frame > sheet.LastFrame) continue;
+
+                    if (count == tapImages.Count)
+                        tapImages.Add(count == 0 ? tapEffect : Instantiate(tapEffect, tapEffect.transform.parent, false));
+                    sheet.Show(tapImages[count++], frame);
+                }
+            }
+            for (int index = count; index < tapImages.Count; index++)
+                tapImages[index].enabled = false;
         }
 
         private RawImage TrackImage(List<RawImage> pool, int index, string label)
@@ -250,14 +314,14 @@ namespace Shift
             return image;
         }
 
-        private void DrawHold(float left, float width, Color tint, ref int part)
+        private void DrawHold(float left, float width, Color tint, bool showPressArrow, ref int part)
         {
             float height = 24f * iconScale;
             float cap = Mathf.Min(height * 90f / 264f, width * 0.5f);
             Draw(TrackImage(holdParts, part++, "Hold start"), holdPaper, HoldHead, left + cap * 0.5f, cap, height, tint);
             Draw(TrackImage(holdParts, part++, "Hold paper"), holdPaper, HoldMiddle, left + width * 0.5f, width - 2f * cap, height, tint);
             Draw(TrackImage(holdParts, part++, "Hold end"), holdPaper, HoldTail, left + width - cap * 0.5f, cap, height, tint);
-            if (pressArrow != null && width >= 48f)
+            if (showPressArrow && pressArrow != null && width >= 48f)
                 Draw(TrackImage(holdParts, part++, "Hold press arrow"), pressArrow, ArrowCrop, left + 29f, 7f, 14f, tint);
         }
 

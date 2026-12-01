@@ -13184,7 +13184,6 @@ MonoBehaviour:
   cloudSpeed: 0
   cloudRepeatWidth: 1
   cloudPhase: 0
-  daySky: {fileID: 0}
   nightCloudTint: {r: 0.43529412, g: 0.49803922, b: 0.7137255, a: 0.8627451}
   nightPanes: []
 --- !u!114 &2166000368
@@ -13288,7 +13287,6 @@ MonoBehaviour:
   cloudSpeed: 0
   cloudRepeatWidth: 1
   cloudPhase: 0
-  daySky: {fileID: 0}
   nightCloudTint: {r: 0.43529412, g: 0.49803922, b: 0.7137255, a: 0.8627451}
   nightPanes: []
 --- !u!114 &2166000373
@@ -13392,7 +13390,6 @@ MonoBehaviour:
   cloudSpeed: 0
   cloudRepeatWidth: 1
   cloudPhase: 0
-  daySky: {fileID: 0}
   nightCloudTint: {r: 0.43529412, g: 0.49803922, b: 0.7137255, a: 0.8627451}
   nightPanes: []
 --- !u!114 &2166000383
@@ -15584,7 +15581,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2196100106}
   - {fileID: 2196100111}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -15616,25 +15612,24 @@ MonoBehaviour:
   windowArtwork: {fileID: 2196100101}
   panes:
   - serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0.3140495868
-    height: 1
+    x: 0.00312213039
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.3388429752
-    y: 0
-    width: 0.3140495868
-    height: 1
+    x: 0.346923783
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.6859504132
-    y: 0
-    width: 0.3140495868
-    height: 1
+    x: 0.687786961
+    y: -0.00942760943
+    width: 0.308539945
+    height: 1.0020202
   cloudStrip: {fileID: 2196100111}
   cloudSpeed: 0.061
   cloudRepeatWidth: 1
   cloudPhase: 0.13
-  daySky: {fileID: 2196100105}
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
@@ -15673,80 +15668,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
---- !u!1 &2196100105
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2196100106}
-  - component: {fileID: 2196100108}
-  - component: {fileID: 2196100107}
-  m_Layer: 5
-  m_Name: Paper sky inside the glass
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2196100106
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100105}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2196100101}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2196100107
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100105}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
-  m_UVRect:
-    serializedVersion: 2
-    x: 0.15234375
-    y: 0.7317708333333333
-    width: 0.00390625
-    height: 0.07552083333333333
-  outline: []
-  feather: 0
---- !u!222 &2196100108
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100105}
-  m_CullTransparentMesh: 1
 --- !u!1 &2196100110
 GameObject:
   m_ObjectHideFlags: 0
@@ -16113,7 +16034,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2196100156}
   - {fileID: 2196100161}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -16145,25 +16065,24 @@ MonoBehaviour:
   windowArtwork: {fileID: 2196100151}
   panes:
   - serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0.3140495868
-    height: 1
+    x: 0.00697887971
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.347107438
-    y: 0
-    width: 0.305785124
-    height: 1
+    x: 0.353719008
+    y: -0.00942760943
+    width: 0.299724518
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.694214876
-    y: 0
-    width: 0.305785124
-    height: 1
+    x: 0.694582185
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   cloudStrip: {fileID: 2196100161}
   cloudSpeed: 0.066
   cloudRepeatWidth: 1
   cloudPhase: 0.33
-  daySky: {fileID: 2196100155}
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
@@ -16202,80 +16121,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
---- !u!1 &2196100155
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2196100156}
-  - component: {fileID: 2196100158}
-  - component: {fileID: 2196100157}
-  m_Layer: 5
-  m_Name: Paper sky inside the glass
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2196100156
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100155}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2196100151}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2196100157
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100155}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
-  m_UVRect:
-    serializedVersion: 2
-    x: 0.3828125
-    y: 0.7317708333333333
-    width: 0.00390625
-    height: 0.07552083333333333
-  outline: []
-  feather: 0
---- !u!222 &2196100158
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100155}
-  m_CullTransparentMesh: 1
 --- !u!1 &2196100160
 GameObject:
   m_ObjectHideFlags: 0
@@ -16642,7 +16487,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2196100206}
   - {fileID: 2196100211}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -16674,25 +16518,24 @@ MonoBehaviour:
   windowArtwork: {fileID: 2196100201}
   panes:
   - serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0.3196721311
-    height: 1
+    x: 0.010564663
+    y: -0.00942760943
+    width: 0.303096539
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.3442622951
-    y: 0
-    width: 0.3114754098
-    height: 1
+    x: 0.35154827
+    y: -0.00942760943
+    width: 0.303096539
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.6885245902
-    y: 0
-    width: 0.3114754098
-    height: 1
+    x: 0.689617486
+    y: -0.00942760943
+    width: 0.306010929
+    height: 1.0020202
   cloudStrip: {fileID: 2196100211}
   cloudSpeed: 0.071
   cloudRepeatWidth: 1
   cloudPhase: 0.53
-  daySky: {fileID: 2196100205}
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
@@ -16731,80 +16574,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
---- !u!1 &2196100205
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2196100206}
-  - component: {fileID: 2196100208}
-  - component: {fileID: 2196100207}
-  m_Layer: 5
-  m_Name: Paper sky inside the glass
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2196100206
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100205}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2196100201}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2196100207
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100205}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
-  m_UVRect:
-    serializedVersion: 2
-    x: 0.662109375
-    y: 0.7317708333333333
-    width: 0.00390625
-    height: 0.07552083333333333
-  outline: []
-  feather: 0
---- !u!222 &2196100208
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100205}
-  m_CullTransparentMesh: 1
 --- !u!1 &2196100210
 GameObject:
   m_ObjectHideFlags: 0
@@ -17171,7 +16940,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2196100256}
   - {fileID: 2196100261}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -17203,25 +16971,24 @@ MonoBehaviour:
   windowArtwork: {fileID: 2196100251}
   panes:
   - serializedVersion: 2
-    x: 0
-    y: 0
-    width: 0.3140495868
-    height: 1
+    x: 0.00367309458
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.347107438
-    y: 0
-    width: 0.305785124
-    height: 1
+    x: 0.350413223
+    y: -0.00942760943
+    width: 0.299724518
+    height: 1.0020202
   - serializedVersion: 2
-    x: 0.694214876
-    y: 0
-    width: 0.305785124
-    height: 1
+    x: 0.6912764
+    y: -0.00942760943
+    width: 0.305601469
+    height: 1.0020202
   cloudStrip: {fileID: 2196100261}
   cloudSpeed: 0.076
   cloudRepeatWidth: 1
   cloudPhase: 0.73
-  daySky: {fileID: 2196100255}
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
@@ -17260,80 +17027,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Mask
   m_ShowMaskGraphic: 0
---- !u!1 &2196100255
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2196100256}
-  - component: {fileID: 2196100258}
-  - component: {fileID: 2196100257}
-  m_Layer: 5
-  m_Name: Paper sky inside the glass
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2196100256
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100255}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2196100251}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2196100257
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100255}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
-  m_UVRect:
-    serializedVersion: 2
-    x: 0.9580078125
-    y: 0.7317708333333333
-    width: 0.00390625
-    height: 0.07552083333333333
-  outline: []
-  feather: 0
---- !u!222 &2196100258
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2196100255}
-  m_CullTransparentMesh: 1
 --- !u!1 &2196100260
 GameObject:
   m_ObjectHideFlags: 0

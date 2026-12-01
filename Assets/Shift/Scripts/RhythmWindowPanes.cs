@@ -22,8 +22,6 @@ namespace Shift
 
         private Vector2 cloudRestPosition;
         private double cloudStartedAt;
-        [SerializeField, Tooltip("밤에 별이 있는 파노라마가 비쳐 보이도록 숨기는 낮 하늘입니다.")]
-        private GameObject daySky;
         [SerializeField, Tooltip("밤하늘에서 움직이는 구름의 색입니다.")]
         private Color nightCloudTint = new Color32(111, 127, 182, 220);
         [SerializeField, Tooltip("밤 배경의 창틀 안쪽에 맞춘 유리 칸입니다. 창문 로컬 비율입니다.")]
@@ -33,7 +31,6 @@ namespace Shift
         internal void SetNight(bool enabled)
         {
             night = enabled;
-            daySky.SetActive(!night);
             foreach (Transform cloud in cloudStrip)
                 cloud.GetComponent<RawImage>().canvasRenderer.SetColor(night ? nightCloudTint : Color.white);
             SetVerticesDirty();

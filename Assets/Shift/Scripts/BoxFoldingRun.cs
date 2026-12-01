@@ -169,6 +169,7 @@ namespace Shift
         }
 
         public int SampleRate { get; }
+        public JudgementSettings Timing => judgement;
         public int TotalBeats => beats.Length;
         public int EndSample => beatSamples[TotalBeats];
         public double EndTime => TimeAt(TotalBeats);
@@ -195,6 +196,19 @@ namespace Shift
         public int SampleAt(int beat) => beat < 0 ? beatSamples[0] + beat * countInStride : beatSamples[beat];
         public int SampleForTime(double seconds) => (int)Math.Round(seconds * SampleRate);
         public double TimeAt(int beat) => (double)SampleAt(beat) / SampleRate;
+
+        public int FirstBeatAtOrAfter(double time)
+        {
+            int first = 0, end = TotalBeats;
+            while (first < end)
+            {
+                int middle = first + (end - first) / 2;
+                if (TimeAt(middle) < time) first = middle + 1;
+                else end = middle;
+            }
+            return first;
+        }
+
         public double NextNoteTime(int beat) => TimeAt(UsesSongChart ? nextChartNote[beat] : beat + 1);
         public double BeatLengthAt(int beat) => NextNoteTime(beat) - TimeAt(beat);
         public double BeatDeadline(int beat)
