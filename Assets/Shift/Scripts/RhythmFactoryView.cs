@@ -50,6 +50,8 @@ namespace Shift
         private float walkSpeed = 720f;
 
         [SerializeField] private Text rank, tutorialShortcut;
+        [SerializeField, Tooltip("추가 스테이지의 임시 채보 안내입니다. 위치와 크기는 씬의 RectTransform에서 UI 픽셀 단위로 조절합니다.")]
+        private Text provisionalChartNotice;
         [SerializeField] private Button tutorial;
         [SerializeField, Tooltip("로딩과 결과 사원증에 적을 이름입니다. 빈칸이면 현지화된 기본 이름을 씁니다.")]
         private string playerNickname;
@@ -154,6 +156,11 @@ namespace Shift
             rank.text = words.Get("factory.rank", words.Get("factory.chapter"));
             tutorialShortcut.text = words.Get("factory.tutorial");
             playerSelection.text = words.Get("factory.enter");
+            if (provisionalChartNotice != null)
+            {
+                provisionalChartNotice.text = words.Get("factory.provisionalCharts");
+                if (font != null) provisionalChartNotice.font = font;
+            }
             if (shortcutFont != null && words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
                 tutorialShortcut.font = playerSelection.font = shortcutFont;
             foreach (RhythmStageModePanel panel in modePanels)
@@ -164,6 +171,8 @@ namespace Shift
 
         internal void ShowProgress(Func<int, bool> isUnlocked, int stampStage = 0)
         {
+            if (provisionalChartNotice != null)
+                provisionalChartNotice.gameObject.SetActive(stages.Length >= 10 && isUnlocked(10));
             for (int index = 0; index < stages.Length; index++)
             {
                 int stage = index + 1;
