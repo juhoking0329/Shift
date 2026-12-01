@@ -18,6 +18,12 @@ namespace Shift
         private Text[] trackTitles;
         [SerializeField, Tooltip("지금 재생 중인 곡 이름을 적는 글자입니다.")]
         private Text nowPlayingTitle;
+        [SerializeField, Tooltip("스테이지별 한국어, 영어, 일본어, 중국어 간체 가사가 담긴 텍스트 에셋입니다.")]
+        private TextAsset lyricsAsset;
+        [SerializeField, Tooltip("현재 곡의 가사를 표시하는 스크롤 콘텐츠의 글자입니다.")]
+        private Text lyricsText;
+        [SerializeField, Tooltip("곡을 바꿀 때 가사를 맨 위로 되돌리는 세로 스크롤 영역입니다.")]
+        private ScrollRect lyricsScroll;
         [SerializeField, Tooltip("재생 중인 곡과 나머지 곡 이름의 글자색입니다.")]
         private Color playingColor = new Color32(176, 74, 46, 255), idleColor = new Color32(57, 41, 31, 255);
         [SerializeField, Tooltip("한글과 영문 본문에 사용하는 인쇄체입니다.")]
@@ -27,6 +33,7 @@ namespace Shift
         private Vector2 readingPosition;
         private Coroutine entrySlide;
         private RhythmWords words;
+        private RhythmLyrics lyrics;
 
         internal void Bind(Action close, Action<int> toggleTrack)
         {
@@ -43,10 +50,12 @@ namespace Shift
         internal void Open(RhythmWords words, string[] titles, bool[] unlocked)
         {
             this.words = words;
+            lyrics = new RhythmLyrics(lyricsAsset);
             book.anchoredPosition = readingPosition;
             if (words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
                 foreach (Text label in GetComponentsInChildren<Text>(true))
                     label.font = printFont;
+            if (lyricsText != null) lyricsText.font = nowPlayingTitle.font;
 
             for (int index = 0; index < trackButtons.Length; index++)
             {
@@ -64,6 +73,15 @@ namespace Shift
                 trackTitles[index].color = index == track ? playingColor : idleColor;
             nowPlayingTitle.text = track >= 0 && track < trackTitles.Length
                 ? trackTitles[track].text : words.Get("gallery.idle");
+            if (lyricsText != null)
+                lyricsText.text = track >= 0 && words != null && lyrics != null
+                    ? lyrics.Get(track + 1, words.Language) : string.Empty;
+            if (lyricsScroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                lyricsScroll.StopMovement();
+                lyricsScroll.verticalNormalizedPosition = 1f;
+            }
         }
 
         internal void StopEntrySlide()
