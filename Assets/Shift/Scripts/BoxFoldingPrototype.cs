@@ -163,6 +163,7 @@ namespace Shift
         private int activeStage;
         private const int HiddenUnlockPresses = 10;
         private int hiddenUnlockPresses;
+        private bool playerLeftForTutorial;
         private bool isTutorial;
         private double? tutorialExitOpenedAt;
         private int tutorialPreviousDeliveries;
@@ -658,7 +659,8 @@ namespace Shift
         private void ReturnToStages()
         {
             CancelTransition();
-            bool useArm = mode is not (FoldingMode.StageLoading or FoldingMode.Results);
+            // 튜토리얼에서 이어진 연습곡은 작업자가 공장을 떠난 상태라 어느 화면에서 돌아와도 기계팔로 다시 데려옵니다.
+            bool useArm = playerLeftForTutorial || mode is not (FoldingMode.StageLoading or FoldingMode.Results);
             returningToStages = true;
             transition = StartCoroutine(EnterFactory(useArm: useArm));
         }
@@ -708,6 +710,7 @@ namespace Shift
         {
             StopAudio(keepNavigationMusic: true);
             isTutorial = false;
+            playerLeftForTutorial = false;
             hiddenUnlockPresses = 0;
             SetMode(FoldingMode.StageSelect);
             factory.ShowProgress(IsStageUnlocked, stampStage);
@@ -1504,6 +1507,7 @@ namespace Shift
             }
             // 튜토리얼 마무리 대사에 이어 연습곡을 한 번 플레이합니다. 연습곡은 기록을 남기지 않습니다.
             isTutorial = false;
+            playerLeftForTutorial = true;
             tutorialDialogue = null;
             yield return LoadStageRound(StageCount + 1, rate, alreadySealed: false);
         }
