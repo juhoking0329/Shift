@@ -112,12 +112,17 @@ stage.name.7	되돌아온 상자	Returned Parcels	戻ってきた箱	退回的�
 stage.name.8	태엽을 감아	Wind Up the Line	ぜんまいを巻いて	拧紧发条
 stage.name.9	심야 점호	Night Roll Call	深夜の点呼	深夜点名
 stage.name.10	끝없는 작업대	The Endless Line	終わらない作業台	无尽的工位
+stage.name.11	도장은 꾹	Hold That Stamp	ハンコはしっかり	印章按稳
+stage.name.12	아직이야	Not Yet	まだだよ	还没好
+practice.name.1	준비, 시작, 상자!	Ready, Set, Box!	よーい、箱！	预备，开始，装箱！
+practice.name.2	일꾼의 노래	Worker's Theme	働き者のテーマ	工人之歌
+practice.label	연습 {0}	PRACTICE {0}	練習 {0}	练习 {0}
 stage.desc.6	{0} BPM · 한숨 돌리는 어쿠스틱 리듬\n납품률 60% 이상이면 완료	{0} BPM · Take a breather with an acoustic rhythm\nDeliver at least 60% to clear	{0} BPM · アコースティックなリズムでひと息\n納品率60%以上でクリア	{0} BPM · 跟着原声节奏喘口气\n交货率达到 60% 即可通过
 stage.desc.7	{0} BPM · 돌아온 상자와 어두운 탱고\n납품률 60% 이상이면 완료	{0} BPM · Returned boxes and a dark tango\nDeliver at least 60% to clear	{0} BPM · 戻ってきた箱と暗いタンゴ\n納品率60%以上でクリア	{0} BPM · 退回的箱子与阴暗的探戈\n交货率达到 60% 即可通过
 stage.desc.8	{0} BPM · 태엽처럼 이어지는 작업\n납품률 60% 이상이면 완료	{0} BPM · Keep working like clockwork\nDeliver at least 60% to clear	{0} BPM · ぜんまいのように続く作業\n納品率60%以上でクリア	{0} BPM · 像发条一样持续运转\n交货率达到 60% 即可通过
 stage.desc.9	{0} BPM · 깊은 밤 울리는 응답\n납품률 60% 이상이면 완료	{0} BPM · An answer echoes into the night\nDeliver at least 60% to clear	{0} BPM · 深い夜に響く応答\n納品率60%以上でクリア	{0} BPM · 深夜里回响的应答\n交货率达到 60% 即可通过
 stage.desc.10	{0} BPM · 멈추지 않는 생산 라인\n납품률 60% 이상이면 완료	{0} BPM · The production line keeps running\nDeliver at least 60% to clear	{0} BPM · 止まらない生産ライン\n納品率60%以上でクリア	{0} BPM · 不停运转的生产线\n交货率达到 60% 即可通过
-factory.provisionalCharts	6~9번 스테이지의 채보는 AI 자동 생성 임시본이며 정식 채보는 준비 중입니다.	Stages 6–9 use temporary AI-generated charts; official charts are in preparation.	ステージ6～9の譜面はAI自動生成の仮版です。正式な譜面は準備中です。	第6～9关使用AI自动生成的临时谱面，正式谱面正在准备中。
+factory.provisionalCharts	6~9, 11~12번 스테이지와 연습곡의 채보는 AI 자동 생성 임시본이며 정식 채보는 준비 중입니다.	Stages 6–9, 11–12 and the practice songs use temporary AI-generated charts; official charts are in preparation.	ステージ6～9、11～12と練習曲の譜面はAI自動生成の仮版です。正式な譜面は準備中です。	第6～9关、第11～12关和练习曲使用AI自动生成的临时谱面，正式谱面正在准备中。
 stage.desc.1	{0} BPM · 양쪽 날개가 열린 상자\n납품률 60% 이상이면 완료	{0} BPM · Boxes start with both flaps open\nDeliver at least 60% to clear	{0} BPM · 両フラップが開いた箱\n納品率60%以上でクリア	{0} BPM · 两侧箱盖均已打开\n交货率达到 60% 即可通过
 stage.desc.2	{0} BPM · 여러 상자, 작업반장 말풍선\n납품률 60% 이상이면 완료	{0} BPM · Different box types and pop-ups from the foreman\nDeliver at least 60% to clear	{0} BPM · さまざまな箱と班長の吹き出し\n納品率60%以上でクリア	{0} BPM · 不同箱型，留意工头的对话框\n交货率达到 60% 即可通过
 stage.desc.3	시작 {0} BPM · 빨라지는 박자와 정전\n납품률 60% 이상이면 완료	Starts at {0} BPM · Speeds up, with a blackout\nDeliver at least 60% to clear	開始 {0} BPM · テンポアップと停電\n納品率60%以上でクリア	起始 {0} BPM · 节拍加快，途中停电\n交货率达到 60% 即可通过
@@ -220,6 +225,7 @@ factory.rank	현재 등급  {0}	Current rank  {0}	現在の等級　{0}	当前�
 factory.stage	스테이지 {0}	Stage {0}	ステージ {0}	关卡 {0}
 factory.player	신입사원	New hire	新入社員	新员工
 factory.tutorial	T  튜토리얼	T  Tutorial	T  チュートリアル	T  教程
+factory.practice	E  연습하기	E  Practice	E  練習する	E  练习
 factory.enter	SPACE 입장	SPACE Enter stage	SPACE で入場	空格键进入
 box.chapter	[{0}] -{1}	[{0}] -{1}	［{0}］-{1}	［{0}］-{1}
 box.song	노래 - {0} ♪	Song - {0} ♪	曲 - {0} ♪	歌曲 - {0} ♪

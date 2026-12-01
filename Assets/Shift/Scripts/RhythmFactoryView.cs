@@ -53,6 +53,13 @@ namespace Shift
         [SerializeField, Tooltip("추가 스테이지의 임시 채보 안내입니다. 위치와 크기는 씬의 RectTransform에서 UI 픽셀 단위로 조절합니다.")]
         private Text provisionalChartNotice;
         [SerializeField] private Button tutorial;
+        [SerializeField, Tooltip("연습곡 목록을 여닫는 버튼과 그 글자입니다.")]
+        private Button practice;
+        [SerializeField] private Text practiceShortcut;
+        [SerializeField, Tooltip("연습곡을 고르는 버튼입니다. 연습하기를 눌렀을 때만 보이며 연습곡 순서대로 놓습니다.")]
+        private Button[] practiceSongs;
+        [SerializeField, Tooltip("연습곡 버튼에 번호와 곡 이름을 적는 글자입니다. 연습곡 버튼과 같은 순서입니다.")]
+        private Text[] practiceSongLabels;
         [SerializeField, Tooltip("로딩과 결과 사원증에 적을 이름입니다. 빈칸이면 현지화된 기본 이름을 씁니다.")]
         private string playerNickname;
 
@@ -103,6 +110,30 @@ namespace Shift
 
         internal string PlayerName(RhythmWords words) =>
             string.IsNullOrWhiteSpace(playerNickname) ? words.Get("factory.player") : playerNickname.Trim();
+
+        internal void BindPractice(Action toggleList, Action<int> play)
+        {
+            if (practice == null || practiceSongs == null) return;
+            practice.onClick.AddListener(() => toggleList());
+            for (int index = 0; index < practiceSongs.Length; index++)
+            {
+                int number = index + 1;
+                practiceSongs[index].onClick.AddListener(() => play(number));
+            }
+            ShowPracticeSongs(false, null);
+        }
+
+        internal void ShowPracticeSongs(bool visible, string[] titles)
+        {
+            if (practiceSongs == null) return;
+            for (int index = 0; index < practiceSongs.Length; index++)
+            {
+                bool shown = visible && titles != null && index < titles.Length;
+                practiceSongs[index].gameObject.SetActive(shown);
+                if (shown && practiceSongLabels != null && index < practiceSongLabels.Length)
+                    practiceSongLabels[index].text = titles[index];
+            }
+        }
 
         internal bool Initialize(int stageCount, Action openTutorial)
         {
@@ -155,6 +186,8 @@ namespace Shift
         {
             rank.text = words.Get("factory.rank", words.Get("factory.chapter"));
             tutorialShortcut.text = words.Get("factory.tutorial");
+            if (practiceShortcut != null)
+                practiceShortcut.text = words.Get("factory.practice");
             playerSelection.text = words.Get("factory.enter");
             if (provisionalChartNotice != null)
             {
@@ -162,7 +195,13 @@ namespace Shift
                 if (font != null) provisionalChartNotice.font = font;
             }
             if (shortcutFont != null && words.Language is RhythmLanguage.Korean or RhythmLanguage.English)
+            {
                 tutorialShortcut.font = playerSelection.font = shortcutFont;
+                if (practiceShortcut != null) practiceShortcut.font = shortcutFont;
+                if (practiceSongLabels != null)
+                    foreach (Text label in practiceSongLabels)
+                        label.font = shortcutFont;
+            }
             foreach (RhythmStageModePanel panel in modePanels)
                 panel.SetHints(words.Get("factory.mode.easy"), words.Get("factory.mode.hard"), playerSelection.font);
             for (int index = 0; index < stages.Length; index++)

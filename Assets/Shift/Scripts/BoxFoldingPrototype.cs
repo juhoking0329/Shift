@@ -83,6 +83,8 @@ namespace Shift
         [Header("스테이지")]
         [SerializeField, Tooltip("첫 항목은 튜토리얼 연습 데이터이며, 그 뒤에 스테이지 선택에 표시할 정규 스테이지를 배치합니다.")]
         private FoldingStage[] stages;
+        [SerializeField, Min(0), Tooltip("스테이지 목록의 맨 뒤에서 연습곡으로 쓰는 항목 수입니다. 연습곡은 스테이지 선택에 카드로 나오지 않고 기록도 남기지 않습니다. 단위는 곡입니다.")]
+        private int practiceCount;
 
         [Header("소리와 판정")]
         [SerializeField, Range(0f, 1f), Tooltip("메트로놈의 기본 소리 크기입니다.")]
@@ -159,6 +161,7 @@ namespace Shift
         private int selectedStage;
         private int pendingStageStamp;
         private int activeStage;
+        private bool practiceListOpen;
         private bool isTutorial;
         private double? tutorialExitOpenedAt;
         private int tutorialPreviousDeliveries;
@@ -190,6 +193,8 @@ namespace Shift
         private bool Cleared => run != null && (IsTutorial ? TutorialDelivered >= TutorialGoal : run.Cleared);
         private FoldingStage TutorialPractice => stages[0];
         private FoldingStage ActiveStage => IsTutorial ? TutorialPractice : stages[activeStage];
+        private int PracticeCount => Mathf.Clamp(practiceCount, 0, stages.Length - 2);
+        private bool IsPractice => !IsTutorial && activeStage > StageCount;
 
         private void Awake()
         {
@@ -246,6 +251,7 @@ namespace Shift
             entryBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageEntry);
             loadingBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageLoading);
             resultsBox = scenes.Find<RhythmStageBoxView>(RhythmScreen.StageResults);
+            factory.BindPractice(TogglePracticeList, StartPractice);
             if (!view.InitializeDisplay(SkipTutorial) || !factory.Initialize(StageCount, OpenTutorial))
             {
                 enabled = false;
@@ -541,6 +547,9 @@ namespace Shift
                     else if (keyboard.pKey.wasPressedThisFrame) PerfectStagesForTesting();
 #endif
                     else if (keyboard.tKey.wasPressedThisFrame) OpenTutorial();
+                    else if (keyboard.eKey.wasPressedThisFrame) TogglePracticeList();
+                    else if (practiceListOpen && keyboard.digit1Key.wasPressedThisFrame) StartPractice(1);
+                    else if (practiceListOpen && keyboard.digit2Key.wasPressedThisFrame) StartPractice(2);
                     else if (space && IsStageUnlocked(selectedStage)) QueueRound(selectedStage);
                     break;
                 case FoldingMode.Calibration:
@@ -584,7 +593,7 @@ namespace Shift
             }
         }
 
-        private int StageCount => stages.Length - 1;
+        private int StageCount => stages.Length - 1 - PracticeCount;
 
         internal bool CanUnlockFromLight => ready && isActiveAndEnabled
             && mode == FoldingMode.Title && transition == null;
@@ -598,7 +607,9 @@ namespace Shift
             return true;
         }
 
-        private string StageTitle(int stage) => Words.GetOrDefault($"stage.name.{stage}", stages[stage].Title);
+        private string StageTitle(int stage) => stage > StageCount
+            ? Words.GetOrDefault($"practice.name.{stage - StageCount}", stages[stage].Title)
+            : Words.GetOrDefault($"stage.name.{stage}", stages[stage].Title);
         private bool IsStageUnlocked(int stage) => stage >= 1 && stage <= StageCount
             && factory.Progress.IsStageUnlocked(stage);
 
@@ -699,7 +710,9 @@ namespace Shift
         {
             StopAudio(keepNavigationMusic: true);
             isTutorial = false;
+            practiceListOpen = false;
             SetMode(FoldingMode.StageSelect);
+            factory.ShowPracticeSongs(false, null);
             factory.ShowProgress(IsStageUnlocked, stampStage);
             PlayStageSelectMusic();
         }
@@ -780,6 +793,29 @@ namespace Shift
                 factory.ResetPlayer();
                 selectedStage = 0;
             });
+        }
+
+        private void TogglePracticeList()
+        {
+            if (mode != FoldingMode.StageSelect || transition != null || PracticeCount == 0) return;
+            PlayButtonSound();
+            practiceListOpen = !practiceListOpen;
+            var titles = new string[PracticeCount];
+            for (int index = 0; index < titles.Length; index++)
+            {
+                FoldingStage data = stages[StageCount + 1 + index];
+                titles[index] = $"{index + 1}  {(string.IsNullOrWhiteSpace(data.SongName) ? data.Title : data.SongName)}";
+            }
+            factory.ShowPracticeSongs(practiceListOpen, titles);
+        }
+
+        private void StartPractice(int number)
+        {
+            if (mode != FoldingMode.StageSelect || transition != null || number < 1 || number > PracticeCount) return;
+            PlayButtonSound();
+            practiceListOpen = false;
+            factory.ShowPracticeSongs(false, null);
+            QueueRound(StageCount + number);
         }
 
         internal void OpenTutorial()
@@ -1406,7 +1442,10 @@ namespace Shift
             };
             if (!string.IsNullOrWhiteSpace(data.TipKey))
                 tip = Words.GetOrDefault(data.TipKey, tip);
-            box.Prepare(Words, stage, song, data.Difficulty, factory.PlayerName(Words), tip, factory.Progress.LastGrade(stage));
+            bool practice = stage > StageCount;
+            box.Prepare(Words, stage, song, data.Difficulty, factory.PlayerName(Words), tip,
+                practice ? null : factory.Progress.LastGrade(stage),
+                practice ? Words.Get("practice.label", stage - StageCount) : null);
         }
 
         private IEnumerator IntroduceTutorial()
@@ -1617,7 +1656,7 @@ namespace Shift
 
             StopAudio();
             PlayPaperSound(roundEndSound, 0.65f);
-            if (factory.Progress.Record(activeStage, StageCount, run))
+            if (!IsPractice && factory.Progress.Record(activeStage, StageCount, run))
                 pendingStageStamp = activeStage;
             transition = StartCoroutine(PresentStageResults());
         }
