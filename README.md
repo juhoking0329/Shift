@@ -38,7 +38,7 @@ Match the 4-beat packing sequence on the conveyor belt to earn timing judgments 
 ### Factory Lobby & Stages
 Walk around the factory floor to select your shift and progress through increasingly fast-paced stages—from your first day on the line to overtime shifts.
 
-| Factory Lobby | Stage Select |
+| Factory Floor & Stage Entry | Stage Select |
 | :---: | :---: |
 | <img width="400" height="224" alt="RhythmMachine_Play" src="https://github.com/user-attachments/assets/888cba9f-7222-499a-bcba-a5dc10dfb428" />| <img width="995" height="557" alt="stage" src="https://github.com/user-attachments/assets/3f414cad-63f4-419b-9296-e03a72682d4b" />|
 
