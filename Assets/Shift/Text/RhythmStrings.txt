@@ -59,6 +59,8 @@ gallery.track.7	Return to Sender (반송)	Return to Sender	差出人に返送	�
 gallery.track.8	Wind Me Up (태엽을 감아)	Wind Me Up	ぜんまいを巻いて	给我上发条
 gallery.track.9	Responsorium	Responsorium	レスポンソリウム	应答圣歌
 gallery.track.10	The Line Won't Stop	The Line Won't Stop	止まらないライン	不停的流水线
+gallery.track.11	Hold That Stamp	Hold That Stamp	ハンコを押さえて	按住印章
+gallery.track.12	Not Yet (아직)	Not Yet	まだ	还没
 gallery.nowPlaying	재생 중인 곡	Now playing	再生中の曲	正在播放
 gallery.idle	곡을 골라 주세요.	Choose a song.	曲を選んでください。	请选择一首歌曲。
 gallery.hint	곡을 누르면 가사가 있는 원곡을 재생하고, 다시 누르면 멈춥니다.	Select a song to play the original version with vocals. Select it again to stop.	曲を選ぶとボーカル入りの原曲を再生し、もう一度選ぶと停止します。	点击歌曲即可播放带人声的原曲，再次点击则停止。

@@ -74,7 +74,8 @@ namespace Shift
         private RhythmFactoryStage cameraStage;
         private bool hamsterPinnedForUnlock;
         private Quaternion leftJawOpen, rightJawOpen;
-        private RawImage panoramaImage;
+        private RawImage panoramaImage, panoramaExtension;
+        private float extraPanoramaWidth;
         private Texture easyPanorama;
         private RhythmFactoryTraffic traffic;
         internal bool HardMode { get; private set; }
@@ -97,6 +98,7 @@ namespace Shift
             bool changed = HardMode != enabled;
             HardMode = enabled;
             panoramaImage.texture = enabled ? hardPanorama : easyPanorama;
+            if (panoramaExtension != null) panoramaExtension.texture = panoramaImage.texture;
             foreach (RhythmStageModePanel panel in modePanels)
             {
                 panel.SetHardMode(enabled);
@@ -178,8 +180,35 @@ namespace Shift
 
             for (int index = stageCount; index < authored.Length; index++)
                 authored[index].gameObject.SetActive(false);
+            if (stageCount > authored.Length && authoredPanoramaWidth > 0f)
+                ExtendPanorama((stageCount - authored.Length) * stageSpacing);
 
             return true;
+        }
+
+        // 배경 그림에 그려진 자리보다 스테이지가 많으면 그림의 오른쪽 끝 구간을 이어 붙여 컨베이어를 늘립니다.
+        private void ExtendPanorama(float width)
+        {
+            var source = panoramaArtwork.GetComponent<RawImage>();
+            if (source == null) return;
+
+            extraPanoramaWidth = width;
+            var extension = new GameObject("Factory panorama extension", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            var area = (RectTransform)extension.transform;
+            area.SetParent(panoramaArtwork, false);
+            area.SetAsFirstSibling();
+            area.anchorMin = new Vector2(1f, 0f);
+            area.anchorMax = Vector2.one;
+            area.pivot = new Vector2(0f, 0.5f);
+            area.anchoredPosition = Vector2.zero;
+            area.sizeDelta = new Vector2(width, 0f);
+            panoramaExtension = extension.GetComponent<RawImage>();
+            panoramaExtension.texture = source.texture;
+            panoramaExtension.color = source.color;
+            panoramaExtension.material = source.material;
+            panoramaExtension.raycastTarget = false;
+            float share = width / authoredPanoramaWidth;
+            panoramaExtension.uvRect = new Rect(1f - share, 0f, share, 1f);
         }
 
         internal void ApplyLanguage(RhythmWords words, Font font)
@@ -424,7 +453,7 @@ namespace Shift
                 float panoramaWidth = Mathf.Max(authoredPanoramaWidth, route.rect.width + authoredExtensionWidth);
                 if (!Mathf.Approximately(panoramaArtwork.rect.width, panoramaWidth))
                     panoramaArtwork.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, panoramaWidth);
-                scrollLimit = panoramaWidth - route.rect.width;
+                scrollLimit = panoramaWidth - route.rect.width + extraPanoramaWidth;
             }
             else
             {
