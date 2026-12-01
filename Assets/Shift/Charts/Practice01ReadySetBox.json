@@ -1,20 +1,23 @@
 {
   "boxes": [
-    {"left": -1, "right": 6.745, "stamp": 7.318, "release": 7.892, "bpm": 105},
+    {"left": -1, "right": 4.45, "stamp": 5.024, "release": 5.598, "bpm": 105},
+    {"left": 6.171, "right": -1, "stamp": 7.318, "release": 7.892, "bpm": 105},
     {"left": 8.465, "right": 9.039, "stamp": 9.613, "release": 10.186, "bpm": 105},
-    {"left": 10.759, "right": -1, "stamp": 11.905, "release": 12.478, "bpm": 105},
+    {"left": -1, "right": 11.332, "stamp": 11.905, "release": 12.478, "bpm": 105},
     {"left": 13.051, "right": 13.624, "stamp": 14.197, "release": 14.77, "bpm": 105},
+    {"left": 15.343, "right": -1, "stamp": 16.488, "release": 17.061, "bpm": 105},
     {"left": 17.634, "right": 18.207, "stamp": 18.78, "release": 19.353, "bpm": 105},
-    {"left": -1, "right": 20.5, "stamp": 21.073, "release": 21.647, "bpm": 105},
+    {"left": 19.926, "right": 20.5, "stamp": 21.073, "release": 21.647, "bpm": 105},
+    {"left": -1, "right": 22.795, "stamp": 23.369, "release": 23.944, "bpm": 105},
     {"left": 24.518, "right": 25.093, "stamp": 25.667, "release": 26.242, "bpm": 105},
     {"left": 26.817, "right": -1, "stamp": 27.965, "release": 28.539, "bpm": 105},
     {"left": 29.114, "right": 29.688, "stamp": 30.262, "release": 30.836, "bpm": 105}
   ],
   "cues": [
-    {"time": 3.876, "kind": 1},
-    {"time": 4.45, "kind": 2},
-    {"time": 5.024, "kind": 3},
-    {"time": 5.598, "kind": 4}
+    {"time": 1.578, "kind": 1},
+    {"time": 2.153, "kind": 2},
+    {"time": 2.727, "kind": 3},
+    {"time": 3.302, "kind": 4}
   ],
   "measureTimes": [1.578, 3.876, 6.171, 8.465, 10.759, 13.051, 15.343, 17.634, 19.926, 22.221, 24.518, 26.817, 29.114, 31.41]
 }

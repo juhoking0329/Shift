@@ -25,7 +25,8 @@
     {"left": 47.639, "right": 48.771, "stamp": 49.904, "release": 51.037, "bpm": 53},
     {"left": 52.169, "right": 52.736, "stamp": 53.302, "release": 53.868, "bpm": 106},
     {"left": -1, "right": 54.999, "stamp": 55.564, "release": 56.13, "bpm": 106},
-    {"left": 56.695, "right": 57.259, "stamp": 57.824, "release": 58.388, "bpm": 106}
+    {"left": 56.695, "right": 57.259, "stamp": 57.824, "release": 58.388, "bpm": 106},
+    {"left": -1, "right": 59.515, "stamp": 60.078, "release": 60.64, "bpm": 106}
   ],
   "cues": [
     {"time": 2.353, "kind": 1},

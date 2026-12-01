@@ -590,8 +590,8 @@ MonoBehaviour:
   - title: Hold That Stamp
     songName: Hold That Stamp
     recording: {fileID: 8300000, guid: c24f872dbecf4cfe8768e0e2dae2169a, type: 3}
-    vocalRecording: {fileID: 0}
-    vocalSongName:
+    vocalRecording: {fileID: 8300000, guid: 48764eee648d404dad7802be1caddc32, type: 3}
+    vocalSongName: Hold That Stamp
     songChart: {fileID: 4900000, guid: 13725d7e9385479e85605b19a75c10c6, type: 3}
     difficulty: 1
     tipKey:
@@ -603,8 +603,8 @@ MonoBehaviour:
   - title: Not Yet
     songName: Not Yet
     recording: {fileID: 8300000, guid: 6c18fb8313d1461a8e86abeb8c14409e, type: 3}
-    vocalRecording: {fileID: 0}
-    vocalSongName:
+    vocalRecording: {fileID: 8300000, guid: fff887327c7c4dc08fd409ab5f16f77a, type: 3}
+    vocalSongName: Not Yet
     songChart: {fileID: 4900000, guid: f485d8a6d1964078812c82da742a68f1, type: 3}
     difficulty: 2
     tipKey:
