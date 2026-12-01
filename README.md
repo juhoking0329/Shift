@@ -4,7 +4,7 @@ Fold, seal, and ship boxes to the beat.
 **RhythmMachine** is a 3-button rhythm game made for **GitHub Game Off 2026**.
 
 <p align="center">
-  <img width="995" height="558" alt="title" src="https://github.com/user-attachments/assets/621eb5b2-777e-4627-915d-3034664b046e" />
+  <img width="995" height="557" alt="stage" src="https://github.com/user-attachments/assets/e426f3ef-7e62-485c-a221-db932cad84d5" />
 </p>
 
 ### Play Now
