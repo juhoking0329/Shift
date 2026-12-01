@@ -105,13 +105,6 @@ namespace Shift
             return Create("Rhythm Machine Tutorial Loop", run.SampleRate, samples);
         }
 
-        public static AudioClip PreviewClick(int rate)
-        {
-            var samples = new float[Mathf.RoundToInt(rate * 0.07f)];
-            AddTone(samples, 0, samples.Length, rate, 990f, 0.65f, 70f, 0.07f);
-            return Create("Rhythm Machine Effect Preview", rate, samples);
-        }
-
         public static AudioClip TimingLoop(int rate)
         {
             var samples = new float[Mathf.RoundToInt(rate * MenuBeatSeconds)];

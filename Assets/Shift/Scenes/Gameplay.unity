@@ -16020,7 +16020,6 @@ MonoBehaviour:
   - {fileID: 2198000121}
   speed: 166
   iconScale: 0.75
-  leadingPadding: {x: 0.055, y: 0.05, z: 0.024, w: 0.136}
   hitPhaseSeconds: 0.1
   hitPeakScale: 1.1
   hitExitScale: 0.75
@@ -16719,7 +16718,7 @@ GameObject:
   - component: {fileID: 2190000012}
   - component: {fileID: 2190000013}
   m_Layer: 5
-  m_Name: "Judgement line"
+  m_Name: Judgement target ring
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16741,8 +16740,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -144.82, y: 0.27}
-  m_SizeDelta: {x: 5.18, y: 47.41}
+  m_AnchoredPosition: {x: -144.68, y: 0.02}
+  m_SizeDelta: {x: 35, y: 35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2190000012
 CanvasRenderer:
@@ -16761,21 +16760,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 2190000010}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a6544ee00f0c0e489a8027bf41f12cf, type: 3}
+  m_Script: {fileID: 11500000, guid: 208597549e2b4d15a6f88bc8b46ea66b, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmPaperImage
+  m_EditorClassIdentifier: Assembly-CSharp::Shift.RhythmOvalOutline
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.70, g: 0.23, b: 0.11, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 028c2f4be2e74743a9957ac522a54d47, type: 3}
-  m_UVRect: {serializedVersion: 2, x: 0, y: 0, width: 1, height: 1}
-  outline: []
-  feather: 0
+  strokeWidth: 2.2
+  inkArtwork: {fileID: 0}
 --- !u!1 &2190000030
 GameObject:
   m_ObjectHideFlags: 0

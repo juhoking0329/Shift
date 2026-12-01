@@ -10,7 +10,8 @@ settings.sound	소리	Audio	音量	音量
 settings.tab.timing	판정	Timing	タイミング	判定
 settings.tab.input	조작	Controls	操作	按键
 settings.tab.other	기타	Other	その他	其他
-settings.timingguide	메트로놈에 맞춰 SPACE를 누르세요.	Tap SPACE in time with the metronome.	メトロノームに合わせて SPACE を押してください。	跟着节拍器按空格键。
+settings.timingguide	SPACE로 확인하세요. 늦게 눌리면 +, 일찍 눌리면 −로 조정하세요.	Tap SPACE to test. Use + for late taps and − for early taps.	SPACEで確認。入力が遅ければ＋、早ければ−で調整します。	按空格键测试。输入偏晚就加，偏早就减。
+settings.calibrationprogress	자동 보정 · {0}/{1}박	Auto-calibration · {0}/{1} taps	自動調整 · {0}/{1}拍	自动校准 · {0}/{1}拍
 settings.timingidle	판정 결과 · —	Timing result · —	判定結果 · —	判定结果 · —
 settings.timingresult	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms
 settings.timingvalue	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms
@@ -47,7 +48,7 @@ guide.speedDetail	구간마다 속도가 갑자기 빨라지거나 느려집니�
 guide.modes	EASY vs HARD	EASY vs HARD	EASY と HARD	EASY 与 HARD
 guide.modeDetail	EASY는 판정이 넉넉하고, HARD는 더 정교한 타이밍을 요구합니다.	EASY gives you more leeway. HARD requires more precise timing.	EASYは判定に余裕があり、HARDではより正確なタイミングが求められます。	EASY 的判定更宽松，HARD 则需要更精准的时机。
 guide.perfect	PERFECT 기준	PERFECT timing	PERFECT 判定	PERFECT 判定
-guide.perfectDetail	단, 최고 점수인 PERFECT의 판정 범위는 EASY와 HARD 모두 동일합니다.	The window for PERFECT, the highest judgement, is the same on EASY and HARD.	ただし、最高判定のPERFECTを取れるタイミングの幅は、どちらの難易度でも同じです。	不过，最高评价 PERFECT 的判定时间范围在两种难度下完全相同。
+guide.perfectDetail	두 모드 모두 모든 입력이 ±50ms 이내면 S, 전부 정확히 0ms면 P입니다.	In either mode, hit every input within ±50 ms for S. Hit them all at exactly 0 ms for P.	両モードとも、全入力のずれが±50ms以内ならS、すべて0msならPです。	两种模式下，所有输入的误差都在±50毫秒内可获S，全为0毫秒可获P。
 gallery.title	음악 감상	Music Gallery	ミュージックギャラリー	音乐鉴赏
 gallery.track.1	Clock Out	Clock Out	退勤時間	下班时间
 gallery.track.2	Coffee Break	Coffee Break	コーヒー休憩	咖啡小憩
@@ -57,7 +58,10 @@ gallery.track.5	자율 야근	Voluntary Overtime	自主残業	自愿加班
 gallery.nowPlaying	재생 중인 곡	Now playing	再生中の曲	正在播放
 gallery.idle	곡을 골라 주세요.	Choose a song.	曲を選んでください。	请选择一首歌曲。
 gallery.hint	곡을 누르면 가사가 있는 원곡을 재생하고, 다시 누르면 멈춥니다.	Select a song to play the original version with vocals. Select it again to stop.	曲を選ぶとボーカル入りの原曲を再生し、もう一度選ぶと停止します。	点击歌曲即可播放带人声的原曲，再次点击则停止。
-settings.master	배경음	Background music	背景音	背景音
+settings.master	마스터 음량	Master volume	マスター音量	主音量
+settings.generalAudio	기본 음량	General audio	基本音量	基本音量
+settings.gameAudio	게임 사운드	Game audio	ゲーム音量	游戏声音
+settings.background	배경음	Background music	背景音楽	背景音乐
 settings.music	음악	Stage music	ステージ曲	关卡音乐
 settings.effects	효과음	Sound effects	効果音	音效
 settings.left	왼쪽 접기	Fold left	左を折る	折左边
@@ -74,9 +78,9 @@ settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
 settings.back	ESC 돌아가기	ESC Back	ESC 戻る	ESC 返回
 settings.early	이른 입력	Early	早い入力	偏早
 settings.late	늦은 입력	Late	遅い入力	偏晚
-settings.buttons	버튼음	Button sounds	ボタン音	按键音
 settings.mainkey	기본 키	PRIMARY	基本キー	主按键
 settings.subkey	보조 키	SECONDARY	予備キー	备用键
+settings.subhelp	키보드 사양에 따라 해당키로 대체하여 사용하실 수 있습니다.	If your keyboard does not support a primary key, you can use its alternate key.	キーボードの仕様によって通常のキーが使えない場合は、予備キーで代用できます。	如果键盘不支持主按键，可以使用对应的备用键。
 settings.bindguide	변경할 칸을 누른 뒤 새 키를 입력하세요.	Click a binding, then press the new key.	変更する欄をクリックしてから、新しいキーを押してください。	点击要修改的键位，然后按下新按键。
 settings.presskey	새 키를 누르세요. ESC로 취소합니다.	Press a new key. ESC cancels.	割り当てるキーを押してください。ESCでキャンセルできます。	按下新按键。按 ESC 取消。
 settings.invalidkey	이미 쓰는 키이거나 메뉴에서 사용하는 키입니다.	That key is assigned or reserved for the menu.	そのキーは割り当て済みか、メニュー操作に使用します。	此键已分配，或用于菜单操作。

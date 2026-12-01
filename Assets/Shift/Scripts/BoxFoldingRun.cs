@@ -80,6 +80,7 @@ namespace Shift
         private readonly RhythmChartCue[] chartCues;
         private int nextBeatToClose;
         private int perfectBoxes;
+        private int exactBoxes;
         private int heldStampBox = -1;
         private int lastStampBox = -1;
 
@@ -180,7 +181,8 @@ namespace Shift
         public int Rejected { get; private set; }
         public int DeliveryStreak { get; private set; }
         public int PerfectDeliveries => perfectBoxes;
-        public bool PerfectRun => TotalBoxes > 0 && perfectBoxes == TotalBoxes;
+        public bool PerfectRun => TotalBoxes > 0 && exactBoxes == TotalBoxes;
+        public bool AllPerfectJudgements => TotalBoxes > 0 && perfectBoxes == TotalBoxes;
         public float DeliveryPercent => (float)(Delivered * 100d / TotalBoxes);
         public bool Cleared => (long)Delivered * 100 >= (long)TotalBoxes * ClearPercent;
 
@@ -369,12 +371,17 @@ namespace Shift
             int successful = 0;
             int required = 0;
             int perfectInputs = 0;
+            int exactInputs = 0;
             for (int step = 0; step < BeatsPerBox; step++)
             {
                 FoldingBeat beat = BeatAt(box, step);
                 if (beat.Action != FoldingAction.Rest) required++;
                 if (beat.Passed) successful++;
-                if (beat.Judgement == TimingJudgement.Perfect) perfectInputs++;
+                if (beat.Judgement == TimingJudgement.Perfect)
+                {
+                    perfectInputs++;
+                    if (beat.OffsetMs == 0d) exactInputs++;
+                }
             }
 
             bool released = BeatAt(box, BeatsPerBox - 1).Passed;
@@ -390,6 +397,8 @@ namespace Shift
             results[box] = perfect ? BoxResult.Perfect : BoxResult.Delivered;
             if (perfect)
                 perfectBoxes++;
+            if (exactInputs == required)
+                exactBoxes++;
 
             Delivered++;
             DeliveryStreak++;

@@ -109,13 +109,19 @@ namespace Shift
             logo.gameObject.SetActive(true);
         }
 
-        internal void MoveSelection(int direction)
+        internal void MoveSelection(int horizontal, int vertical)
         {
             if (!menuReady || pendingActivation != null)
                 return;
 
             int current = selectedIndex < 0 ? DefaultSelection : selectedIndex;
-            int next = (current + direction + buttons.Length) % buttons.Length;
+            int next = (current, horizontal, vertical) switch
+            {
+                (0, -1, 0) or (0, 0, -1) or (2, -1, 0) => 1,
+                (0, 1, 0) or (1, 1, 0) => 2,
+                (1, 0, 1) or (2, 0, 1) => 0,
+                _ => current
+            };
             ChangeSelection(next, keyboardFocus: true);
         }
 

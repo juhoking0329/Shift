@@ -4033,7 +4033,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -723.5, y: 300}
+  m_AnchoredPosition: {x: -723.5, y: 323}
   m_SizeDelta: {x: 151, y: 218}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!225 &2142000463
@@ -15588,8 +15588,8 @@ RectTransform:
   - {fileID: 2196100111}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.122558594, y: 0.7213542}
-  m_AnchorMax: {x: 0.18164062, y: 0.8098958}
+  m_AnchorMin: {x: 0.12255859375, y: 0.7239583333333333}
+  m_AnchorMax: {x: 0.181640625, y: 0.8098958333333334}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -15618,17 +15618,17 @@ MonoBehaviour:
   - serializedVersion: 2
     x: 0
     y: 0
-    width: 0.3140496
+    width: 0.3140495868
     height: 1
   - serializedVersion: 2
-    x: 0.3553719
+    x: 0.3388429752
     y: 0
-    width: 0.29752067
+    width: 0.3140495868
     height: 1
   - serializedVersion: 2
-    x: 0.70247936
+    x: 0.6859504132
     y: 0
-    width: 0.29752067
+    width: 0.3140495868
     height: 1
   cloudStrip: {fileID: 2196100111}
   cloudSpeed: 0.061
@@ -15638,20 +15638,20 @@ MonoBehaviour:
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
-    x: -0.00863178
-    y: 0.00980392
-    width: 0.32029385
-    height: 1.03529413
+    x: -0.008631775002
+    y: -0.02020164154
+    width: 0.3202938215
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.34104683
-    y: 0.00980392
-    width: 0.31441690
-    height: 1.03529413
+    x: 0.3410468039
+    y: -0.02020164154
+    width: 0.3144168721
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.68191001
-    y: 0.00980392
-    width: 0.31735537
-    height: 1.03529413
+    x: 0.6819099536
+    y: -0.02020164154
+    width: 0.3173553418
+    height: 1.066665876
 --- !u!222 &2196100103
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15733,10 +15733,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.14648438
-    y: 0.7838542
-    width: 0.011230469
-    height: 0.0234375
+    x: 0.15234375
+    y: 0.7317708333333333
+    width: 0.00390625
+    height: 0.07552083333333333
   outline: []
   feather: 0
 --- !u!222 &2196100108
@@ -16117,8 +16117,8 @@ RectTransform:
   - {fileID: 2196100161}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.35302734, y: 0.7213542}
-  m_AnchorMax: {x: 0.41210938, y: 0.8098958}
+  m_AnchorMin: {x: 0.3525390625, y: 0.7239583333333333}
+  m_AnchorMax: {x: 0.41162109375, y: 0.8098958333333334}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16147,17 +16147,17 @@ MonoBehaviour:
   - serializedVersion: 2
     x: 0
     y: 0
-    width: 0.3140496
+    width: 0.3140495868
     height: 1
   - serializedVersion: 2
-    x: 0.3553719
+    x: 0.347107438
     y: 0
-    width: 0.29752067
+    width: 0.305785124
     height: 1
   - serializedVersion: 2
-    x: 0.70247936
+    x: 0.694214876
     y: 0
-    width: 0.29752067
+    width: 0.305785124
     height: 1
   cloudStrip: {fileID: 2196100161}
   cloudSpeed: 0.066
@@ -16167,20 +16167,20 @@ MonoBehaviour:
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
-    x: -0.01597797
-    y: 0.00980392
-    width: 0.32617080
-    height: 1.03529413
+    x: -0.007713573027
+    y: -0.02020164154
+    width: 0.3261708483
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.33957759
-    y: 0.00980392
-    width: 0.30853995
-    height: 1.03529413
+    x: 0.3478420396
+    y: -0.02020164154
+    width: 0.3085399957
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.68044077
-    y: 0.00980392
-    width: 0.31735537
-    height: 1.03529413
+    x: 0.6887052701
+    y: -0.02020164154
+    width: 0.317355417
+    height: 1.066665876
 --- !u!222 &2196100153
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16262,10 +16262,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.14648438
-    y: 0.7838542
-    width: 0.011230469
-    height: 0.0234375
+    x: 0.3828125
+    y: 0.7317708333333333
+    width: 0.00390625
+    height: 0.07552083333333333
   outline: []
   feather: 0
 --- !u!222 &2196100158
@@ -16646,8 +16646,8 @@ RectTransform:
   - {fileID: 2196100211}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.6323242, y: 0.7213542}
-  m_AnchorMax: {x: 0.69140625, y: 0.8098958}
+  m_AnchorMin: {x: 0.6318359375, y: 0.7239583333333333}
+  m_AnchorMax: {x: 0.69140625, y: 0.8098958333333334}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16676,17 +16676,17 @@ MonoBehaviour:
   - serializedVersion: 2
     x: 0
     y: 0
-    width: 0.3140496
+    width: 0.3196721311
     height: 1
   - serializedVersion: 2
-    x: 0.3553719
+    x: 0.3442622951
     y: 0
-    width: 0.29752067
+    width: 0.3114754098
     height: 1
   - serializedVersion: 2
-    x: 0.70247936
+    x: 0.6885245902
     y: 0
-    width: 0.29752067
+    width: 0.3114754098
     height: 1
   cloudStrip: {fileID: 2196100211}
   cloudSpeed: 0.071
@@ -16696,20 +16696,20 @@ MonoBehaviour:
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
-    x: -0.00642792
-    y: 0.00980392
-    width: 0.31735537
-    height: 1.03529413
+    x: 0.001821172403
+    y: -0.02020164154
+    width: 0.3147541964
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.34031221
-    y: 0.00980392
-    width: 0.31147842
-    height: 1.03529413
+    x: 0.3457192793
+    y: -0.02020164154
+    width: 0.3089254162
+    height: 1.066665876
   - serializedVersion: 2
-    x: 0.68117539
-    y: 0.00980392
-    width: 0.31441690
-    height: 1.03529413
+    x: 0.6837886061
+    y: -0.02020164154
+    width: 0.3118398113
+    height: 1.066665876
 --- !u!222 &2196100203
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16791,10 +16791,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.14648438
-    y: 0.7838542
-    width: 0.011230469
-    height: 0.0234375
+    x: 0.662109375
+    y: 0.7317708333333333
+    width: 0.00390625
+    height: 0.07552083333333333
   outline: []
   feather: 0
 --- !u!222 &2196100208
@@ -17175,8 +17175,8 @@ RectTransform:
   - {fileID: 2196100261}
   m_Father: {fileID: 2189000045}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.92822266, y: 0.7213542}
-  m_AnchorMax: {x: 0.9873047, y: 0.8098958}
+  m_AnchorMin: {x: 0.927734375, y: 0.7239583333333333}
+  m_AnchorMax: {x: 0.98681640625, y: 0.8098958333333334}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -17205,17 +17205,17 @@ MonoBehaviour:
   - serializedVersion: 2
     x: 0
     y: 0
-    width: 0.3140496
+    width: 0.3140495868
     height: 1
   - serializedVersion: 2
-    x: 0.3553719
+    x: 0.347107438
     y: 0
-    width: 0.29752067
+    width: 0.305785124
     height: 1
   - serializedVersion: 2
-    x: 0.70247936
+    x: 0.694214876
     y: 0
-    width: 0.29752067
+    width: 0.305785124
     height: 1
   cloudStrip: {fileID: 2196100261}
   cloudSpeed: 0.076
@@ -17225,20 +17225,20 @@ MonoBehaviour:
   nightCloudTint: {r: 0.44, g: 0.50, b: 0.72, a: 0.86}
   nightPanes:
   - serializedVersion: 2
-    x: -0.01340679
-    y: 0.00980392
-    width: 0.31735537
-    height: 1.02483661
+    x: -0.005142265705
+    y: -0.02020164154
+    width: 0.317355417
+    height: 1.05589147
   - serializedVersion: 2
-    x: 0.33627181
-    y: 0.00980392
-    width: 0.31147842
-    height: 1.02483661
+    x: 0.3445363861
+    y: -0.02020164154
+    width: 0.3114784661
+    height: 1.05589147
   - serializedVersion: 2
-    x: 0.67713498
-    y: 0.00980392
-    width: 0.31441689
-    height: 1.02483661
+    x: 0.6853996066
+    y: -0.02020164154
+    width: 0.3144169366
+    height: 1.05589147
 --- !u!222 &2196100253
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -17320,10 +17320,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 8d2aa403e53d496790960ce78e12c7d8, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.14648438
-    y: 0.7838542
-    width: 0.011230469
-    height: 0.0234375
+    x: 0.9580078125
+    y: 0.7317708333333333
+    width: 0.00390625
+    height: 0.07552083333333333
   outline: []
   feather: 0
 --- !u!222 &2196100258
@@ -18164,7 +18164,7 @@ MonoBehaviour:
     m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 24
+    m_MinSize: 31
     m_MaxSize: 31
     m_Alignment: 4
     m_AlignByGeometry: 0
@@ -18259,7 +18259,7 @@ MonoBehaviour:
     m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 24
+    m_MinSize: 31
     m_MaxSize: 31
     m_Alignment: 4
     m_AlignByGeometry: 0

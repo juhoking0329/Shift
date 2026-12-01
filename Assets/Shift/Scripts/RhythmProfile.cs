@@ -10,10 +10,10 @@ namespace Shift
         private const string TimingKey = Prefix + "TimingOffsetTenthsMs";
         private const string LegacyStampBinding = "Tape";
 
+        public int Master = 100;
         public int Background = 80;
         public int Music = 70;
         public int Effects = 90;
-        public int Buttons = 70;
         private int timingTenths;
         private int mutedChannels;
         public double TimingOffset
@@ -44,7 +44,7 @@ namespace Shift
                     Background = defaults.Background;
                     Music = defaults.Music;
                     Effects = defaults.Effects;
-                    Buttons = defaults.Buttons;
+                    Master = defaults.Master;
                     mutedChannels = defaults.mutedChannels;
                     break;
                 case RhythmSettingsTab.Input:
@@ -65,13 +65,15 @@ namespace Shift
         public static RhythmOptions Load()
         {
             var options = new RhythmOptions();
-            options.Background = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Master", options.Background), 0, 100);
+            options.Master = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "MasterVolume", options.Master), 0, 100);
+            int oldBackground = PlayerPrefs.GetInt(Prefix + "Master", options.Background);
+            options.Background = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Background", oldBackground), 0, 100);
             options.Music = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Music", options.Music), 0, 100);
             options.Effects = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Effects", options.Effects), 0, 100);
-            options.Buttons = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Buttons", options.Buttons), 0, 100);
             int legacyTiming = Mathf.Clamp(PlayerPrefs.GetInt(LegacyTimingKey, 0), -300, 300);
             options.timingTenths = Mathf.Clamp(PlayerPrefs.GetInt(TimingKey, legacyTiming * 10), -3000, 3000);
-            options.mutedChannels = PlayerPrefs.GetInt(Prefix + "MutedChannels", 0);
+            int oldMutes = PlayerPrefs.GetInt(Prefix + "MutedChannels", 0);
+            options.mutedChannels = PlayerPrefs.GetInt(Prefix + "VolumeMutes", (oldMutes & 7) << 1);
             options.ReduceFlash = PlayerPrefs.GetInt(Prefix + "ReduceFlash", 1) != 0;
             int language = PlayerPrefs.GetInt(Prefix + "Language", (int)options.Language);
             if (language >= 0 && language < 4)
@@ -94,12 +96,12 @@ namespace Shift
 
         public void Save()
         {
-            PlayerPrefs.SetInt(Prefix + "Master", Background);
+            PlayerPrefs.SetInt(Prefix + "MasterVolume", Master);
+            PlayerPrefs.SetInt(Prefix + "Background", Background);
             PlayerPrefs.SetInt(Prefix + "Music", Music);
             PlayerPrefs.SetInt(Prefix + "Effects", Effects);
-            PlayerPrefs.SetInt(Prefix + "Buttons", Buttons);
             PlayerPrefs.SetInt(TimingKey, timingTenths);
-            PlayerPrefs.SetInt(Prefix + "MutedChannels", mutedChannels);
+            PlayerPrefs.SetInt(Prefix + "VolumeMutes", mutedChannels);
             PlayerPrefs.SetInt(Prefix + "ReduceFlash", ReduceFlash ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "Language", (int)Language);
             PlayerPrefs.SetInt(Prefix + "Left", (int)Left);
@@ -134,6 +136,9 @@ namespace Shift
         public void AdjustTiming(int tenths) => timingTenths = Mathf.Clamp(timingTenths + tenths, -3000, 3000);
 
         public bool Muted(int channel) => (mutedChannels & (1 << channel)) != 0;
+
+        public float MixVolume(int channel, int volume) =>
+            Muted(0) || Muted(channel) ? 0f : Master * volume / 10000f;
 
         public void SetMuted(int channel, bool value)
         {
@@ -268,7 +273,8 @@ namespace Shift
         internal string LastGrade(int stage) => PlayerPrefs.HasKey(LastGradeKey(stage))
             ? PlayerPrefs.GetString(LastGradeKey(stage)) : Best(stage) >= 0f ? ClearGrade(stage) ?? "F" : null;
 
-        internal static string GradeFor(BoxFoldingRun run) => run.PerfectRun ? "Perfect" : GradeFromPercent(run.DeliveryPercent);
+        internal static string GradeFor(BoxFoldingRun run) => run.PerfectRun ? "Perfect" :
+            run.AllPerfectJudgements ? "S" : GradeFromPercent(run.DeliveryPercent);
 
         private static string GradeFromPercent(float percent) => percent switch
         {
@@ -282,7 +288,8 @@ namespace Shift
 
         private static int GradeRank(string grade) => grade switch
         {
-            "Perfect" => 6,
+            "Perfect" => 7,
+            "S" => 6,
             "A+" => 5,
             "A" => 4,
             "B+" => 3,

@@ -146,7 +146,8 @@ namespace Shift
         private AudioSource metronome;
         private AudioSource settingsMetronome;
         private AudioSource sequenceEffects;
-        private AudioClip clickTrack, roundMusic, menuMusic, previewClick, timingLoop, tutorialMusic;
+        private float sequenceGain;
+        private AudioClip clickTrack, roundMusic, menuMusic, timingLoop, tutorialMusic;
         private RhythmLanguage chartVoiceLanguage;
         private int menuResumeSample, stageSelectResumeSample;
         private float navigationGain = 1f;
@@ -170,7 +171,8 @@ namespace Shift
         [SerializeField, Tooltip("버튼음 전용 출력입니다.")]
         private AudioSource buttonEffects;
         private readonly double[] settingsTaps = new double[CalibrationTaps];
-        private int settingsTapCount, nextSettingsTap;
+        private int settingsTapCount;
+        private bool measuringSettingsTiming;
         private double lastSettingsBeat = -1;
         private double origin, previousTime, frozenTime, resumeAt;
         private bool audioPaused, musicWaitingForFirstBeat;
@@ -287,7 +289,6 @@ namespace Shift
             if (sampleRate > 0)
             {
                 menuMusic ??= menuRecording != null ? menuRecording : RhythmMusic.Menu(sampleRate);
-                previewClick ??= RhythmMusic.PreviewClick(sampleRate);
                 timingLoop ??= RhythmMusic.Segment(settingsTick, 0f, RhythmMusic.MenuBeatSeconds, padToEnd: true)
                     ?? RhythmMusic.TimingLoop(sampleRate);
             }
@@ -392,7 +393,6 @@ namespace Shift
             calibrationTap?.Dispose();
             if (menuMusic != null && menuMusic != menuRecording) Destroy(menuMusic);
             if (tutorialMusic != null) Destroy(tutorialMusic);
-            if (previewClick != null) Destroy(previewClick);
             if (timingLoop != null) Destroy(timingLoop);
         }
 
@@ -510,9 +510,9 @@ namespace Shift
                     if (space) opening.BeginOpening();
                     break;
                 case FoldingMode.Title:
-                    if (keyboard.downArrowKey.wasPressedThisFrame) title.MoveSelection(1);
-                    else if (keyboard.upArrowKey.wasPressedThisFrame) title.MoveSelection(-1);
-                    else if (move != 0) title.MoveSelection(move);
+                    if (keyboard.downArrowKey.wasPressedThisFrame) title.MoveSelection(0, -1);
+                    else if (keyboard.upArrowKey.wasPressedThisFrame) title.MoveSelection(0, 1);
+                    else if (move != 0) title.MoveSelection(move, 0);
                     else if (confirm) title.ActivateSelection();
                     break;
                 case FoldingMode.Settings:
@@ -1048,16 +1048,10 @@ namespace Shift
             if (mode != FoldingMode.Settings) return;
             switch (channel)
             {
-                case 0: draft.Background = value; break;
-                case 1: draft.Music = value; break;
-                case 2:
-                    draft.Effects = value;
-                    if (previewClick != null && !settingsMetronome.isPlaying)
-                        settingsMetronome.PlayOneShot(previewClick, 1f);
-                    break;
-                case 3:
-                    draft.Buttons = value;
-                    break;
+                case 0: draft.Master = value; break;
+                case 1: draft.Background = value; break;
+                case 2: draft.Music = value; break;
+                case 3: draft.Effects = value; break;
             }
             PersistSettings();
             RefreshSettings();
@@ -1261,12 +1255,12 @@ namespace Shift
         {
             StopAudio(keepNavigationMusic: true);
             bool measured = !cancelled && calibrationCount >= 4;
-            int offset = 0;
+            double offset = 0;
             if (measured)
             {
                 var samples = Array.FindAll(calibrationOffsets, value => value.HasValue);
                 Array.Sort(samples);
-                offset = (int)Math.Round((samples[(samples.Length - 1) / 2].Value + samples[samples.Length / 2].Value) / 2);
+                offset = (samples[(samples.Length - 1) / 2].Value + samples[samples.Length / 2].Value) / 2;
             }
             if (measured)
             {
@@ -1631,6 +1625,7 @@ namespace Shift
                 AudioClip gradeSound = earned switch
                 {
                     "Perfect" => gradePerfect,
+                    "S" => acceptedSound,
                     "A+" => gradeAPlus,
                     "A" => gradeA,
                     "B+" => gradeBPlus,
@@ -1698,28 +1693,41 @@ namespace Shift
 
         private void ClearTimingSamples()
         {
-            settingsTapCount = nextSettingsTap = 0;
+            measuringSettingsTiming = false;
+            settingsTapCount = 0;
             settings.ClearTimingResult();
+        }
+
+        internal void BeginTimingMeasurement()
+        {
+            if (mode != FoldingMode.Settings || settingsTab != RhythmSettingsTab.Timing) return;
+            ResetSettingsTaps();
+            measuringSettingsTiming = true;
+            settings.ShowTimingProgress(0, settingsTaps.Length);
         }
 
         private void SampleSettingsTiming(double tap)
         {
             if (tap < 0) return;
-            double beat = Math.Round(tap / settingsBeatSeconds);
-            double offset = (tap - beat * settingsBeatSeconds) * 1000;
-            if (beat < 0 || beat <= lastSettingsBeat || Math.Abs(offset) > 300) return;
+            double corrected = BoxFoldingRun.JudgementTime(tap, measuringSettingsTiming ? 0d : draft.TimingOffset);
+            double beat = Math.Round(corrected / settingsBeatSeconds);
+            if (beat < 0 || beat <= lastSettingsBeat) return;
             lastSettingsBeat = beat;
-            settingsTaps[nextSettingsTap] = offset;
-            nextSettingsTap = (nextSettingsTap + 1) % settingsTaps.Length;
-            settingsTapCount = Math.Min(settingsTapCount + 1, settingsTaps.Length);
-            double[] ordered = settingsTaps[..settingsTapCount];
-            Array.Sort(ordered);
-            double previousOffset = draft.TimingOffset;
-            draft.TimingOffset = (ordered[(ordered.Length - 1) / 2] + ordered[ordered.Length / 2]) * 0.5;
-            RefreshSettings();
-            if (draft.TimingOffset != previousOffset) PersistSettings();
-            double error = Math.Round(offset - draft.TimingOffset, 1);
-            settings.ShowTimingResult(error, judgement.Evaluate(error));
+            double target = beat * settingsBeatSeconds;
+            if (measuringSettingsTiming)
+            {
+                settingsTaps[settingsTapCount++] = (tap - target) * 1000d;
+                settings.ShowTimingProgress(settingsTapCount, settingsTaps.Length);
+                if (settingsTapCount < settingsTaps.Length) return;
+                Array.Sort(settingsTaps);
+                int middle = settingsTaps.Length / 2;
+                draft.TimingOffset = (settingsTaps[middle - 1] + settingsTaps[middle]) * 0.5;
+                measuringSettingsTiming = false;
+                PersistSettings();
+                RefreshSettings();
+            }
+            double error = Math.Round((BoxFoldingRun.JudgementTime(tap, draft.TimingOffset) - target) * 1000d, 6);
+            settings.ShowTimingResult(error, StageJudgement.Evaluate(error));
         }
 
         private void Present(double now)
@@ -1842,7 +1850,8 @@ namespace Shift
             sequenceEffects.Stop();
             if (sound == null || paperEffects == null || paperEffects.volume <= 0f) return;
             sequenceEffects.clip = sound;
-            sequenceEffects.volume = paperEffects.volume * gain;
+            sequenceGain = gain;
+            sequenceEffects.volume = paperEffects.volume * sequenceGain;
             sequenceEffects.Play();
         }
 
@@ -1860,14 +1869,17 @@ namespace Shift
 
         private void ApplyVolume(RhythmOptions source)
         {
-            metronome.volume = source.Muted(2) ? 0f : source.Effects / 100f * clickVolume;
-            settingsMetronome.volume = metronome.volume;
+            float effectsGain = source.MixVolume(3, source.Effects);
+            metronome.volume = effectsGain * clickVolume;
+            settingsMetronome.volume = Mathf.Clamp01(metronome.volume * 1.5f);
             bool timingPreview = mode == FoldingMode.Calibration || mode == FoldingMode.Settings && settingsTab == RhythmSettingsTab.Timing;
             ApplyMusicVolume(source, timingPreview);
             if (paperEffects != null)
-                paperEffects.volume = timingPreview || source.Muted(2) ? 0f : source.Effects / 100f;
+                paperEffects.volume = timingPreview ? 0f : effectsGain;
             if (buttonEffects != null)
-                buttonEffects.volume = timingPreview || source.Muted(3) ? 0f : source.Buttons / 100f;
+                buttonEffects.volume = timingPreview ? 0f : effectsGain;
+            if (sequenceEffects != null)
+                sequenceEffects.volume = timingPreview ? 0f : effectsGain * sequenceGain;
         }
 
         private void SetNavigationFade(float progress)
@@ -1880,8 +1892,7 @@ namespace Shift
         {
             bool background = IsNavigationMusic;
             float gain = background ? navigationGain * (timingPreview ? .15f : 1f) : 1f;
-            musicSource.volume = source.Muted(background ? 0 : 1)
-                ? 0f : (background ? source.Background : source.Music) * (gain / 100f);
+            musicSource.volume = source.MixVolume(background ? 1 : 2, background ? source.Background : source.Music) * gain;
         }
 
         private bool IsNavigationMusic => musicSource.clip != null &&

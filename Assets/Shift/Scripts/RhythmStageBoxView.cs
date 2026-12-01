@@ -689,10 +689,10 @@ namespace Shift
 
         private void SetGradeText(RhythmWords words, string earned)
         {
-            stampGrade.text = earned;
+            stampGrade.text = earned == "Perfect" ? "P" : earned;
             stampCaption.text = words.Get(earned switch
             {
-                "Perfect" or "A+" or "A" => "paper.stamp.honors",
+                "Perfect" or "S" or "A+" or "A" => "paper.stamp.honors",
                 "F" => "result.fail",
                 _ => "paper.stamp.checked"
             });
@@ -710,7 +710,8 @@ namespace Shift
             string delivered = run.Delivered.ToString("00");
             string perfectDeliveries = run.PerfectDeliveries.ToString("00");
             string rejected = run.Rejected.ToString("00");
-            string group = earned is "B" or "B+" ? "B" : earned is "A" or "A+" ? "A" : earned;
+            string group = earned is "B" or "B+" ? "B" : earned is "A" or "A+" or "S" ? "A" : earned;
+            string gradeLabel = earned == "Perfect" ? "P" : earned;
             string comment = group == "Perfect" ? words.Get("result.perfect") :
                 words.Get($"receipt.evaluation.{group}.{UnityEngine.Random.Range(1, 9)}");
             if (resultsSequence != null)
@@ -718,7 +719,7 @@ namespace Shift
                 good.text = words.Get("paper.receipt.count", delivered);
                 perfect.text = words.Get("paper.receipt.count", perfectDeliveries);
                 miss.text = words.Get("paper.receipt.count", rejected);
-                grade.text = earned;
+                grade.text = gradeLabel;
                 evaluation.text = comment;
                 yield return resultsSequence.PrintReceipt(receipt, receiptRest, receiptSeconds, printStarted);
                 printFinished?.Invoke();
@@ -736,7 +737,7 @@ namespace Shift
                 yield return TypeReceiptValue(good, delivered, words);
                 yield return TypeReceiptValue(perfect, perfectDeliveries, words);
                 yield return TypeReceiptValue(miss, rejected, words);
-                yield return TypeReceiptValue(grade, earned);
+                yield return TypeReceiptValue(grade, gradeLabel);
                 yield return TypeReceiptValue(evaluation, comment, keepFullLayout: true);
             }
             yield return new WaitForSecondsRealtime(0.18f);

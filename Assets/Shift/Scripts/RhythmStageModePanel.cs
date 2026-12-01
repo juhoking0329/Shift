@@ -26,6 +26,9 @@ namespace Shift
             easyHint = easyText;
             hardHint = hardText;
             hint.font = font;
+            // The two boards fit different pieces of the panorama. Their lettering uses one size.
+            Vector3 boardScale = transform.localScale;
+            hint.rectTransform.localScale = new Vector3(1f / boardScale.x, 1f / boardScale.y, 1f);
             hint.text = hardMode ? hardHint : easyHint;
         }
 

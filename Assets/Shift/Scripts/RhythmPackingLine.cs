@@ -31,6 +31,9 @@ namespace Shift
         private float beltSpeed = 0.155f;
         [SerializeField, Range(0f, 1f), Tooltip("메뉴 높이를 1로 했을 때 상자가 놓이는 벨트 높이입니다.")]
         private float beltHeight = 0.185f;
+        // The parcel's authored Y offset lowers the belt and pickup pose together.
+        private float beltOffsetY;
+        private float ParcelBeltHeight => beltHeight + beltOffsetY / Mathf.Max(1f, frame.rect.height);
 
         private const float WalkIn = 0.04f;
         private const float Pickup = 0.18f;
@@ -62,6 +65,7 @@ namespace Shift
 
         private void Awake()
         {
+            beltOffsetY = parcels[0].rectTransform.anchoredPosition.y;
             frame = (RectTransform)transform;
             dogRestPosition = dog.rectTransform.anchoredPosition;
             workerRestX = visitingWorker.rectTransform.anchoredPosition.x;
@@ -146,7 +150,7 @@ namespace Shift
             {
                 float x = firstX + i * spacing;
                 parcels[i].enabled = passed + i != pickedCycle && x >= -halfWidth && x <= 1f + halfWidth;
-                Place(parcels[i], new Vector2(x, beltHeight));
+                Place(parcels[i], new Vector2(x, ParcelBeltHeight));
             }
         }
 
@@ -155,7 +159,7 @@ namespace Shift
             handoffParcel.enabled = holding && t < Receive;
             if (!handoffParcel.enabled) return;
 
-            Vector2 onBelt = new Vector2(PickupX, beltHeight);
+            Vector2 onBelt = new Vector2(PickupX, ParcelBeltHeight);
             float dogX = dog.rectTransform.anchorMin.x + dog.rectTransform.anchoredPosition.x / Mathf.Max(1f, frame.rect.width);
             Vector2 rightHand = new Vector2(dogX + 0.042f, 0.263f);
             Vector2 leftHand = new Vector2(dogX - 0.042f, 0.263f);

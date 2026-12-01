@@ -85,7 +85,9 @@ namespace Shift
                 RhythmSpriteSheet frames = randomizeMenuWorkers ? workers[appearanceOrder[index]].frames : worker.frames;
                 RectTransform actor = worker.artwork.rectTransform;
                 float width = ((RectTransform)actor.parent).rect.width;
-                int frame = (int)(now * worker.framesPerSecond % (frames.LastFrame + 1));
+                int frameCount = frames.LastFrame + 1;
+                float frameTime = (float)(now * worker.framesPerSecond % frameCount);
+                int frame = (int)frameTime;
                 if (loopOffscreen)
                 {
                     float margin = (Mathf.Max(actor.pivot.x, 1f - actor.pivot.x) * actor.rect.width + 8f) / Mathf.Max(1f, width);
@@ -95,6 +97,7 @@ namespace Shift
                     float loopX = -margin + distance * (facesLeft ? 1f - travelProgress : travelProgress);
                     Vector2 loopPosition = actor.anchoredPosition;
                     loopPosition.x = (loopX - actor.anchorMin.x) * width;
+                    loopPosition.y = 2.5f * (1f - Mathf.Cos(frameTime * (4f * Mathf.PI / frameCount)));
                     actor.anchoredPosition = loopPosition;
                     frames.Show(worker.artwork, frame, facesLeft);
                     continue;

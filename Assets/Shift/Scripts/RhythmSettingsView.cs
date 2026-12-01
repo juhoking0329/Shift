@@ -15,13 +15,13 @@ namespace Shift
         [SerializeField, Tooltip("설정에서 선택되지 않은 탭과 버튼의 색입니다.")]
         private Color unselectedColor = new Color32(250, 240, 215, 255);
         [Header("설정")]
-        [SerializeField, Tooltip("배경음, 음악, 효과음, 버튼음 순서입니다.")]
+        [SerializeField, Tooltip("마스터 음량, 배경음, 스테이지 음악, 효과음 순서입니다.")]
         private Slider[] volumeSliders;
         [SerializeField, Tooltip("판정, 소리, 입력, 기타 순서의 탭 버튼과 화면입니다.")]
         private Button[] tabButtons;
         [SerializeField] private GameObject[] tabPages;
-        [SerializeField, Tooltip("용지에 이어지는 탭 그림입니다. 용지 교체 중에는 함께 숨깁니다.")]
-        private GameObject[] tabArtwork = System.Array.Empty<GameObject>();
+        [SerializeField, Tooltip("넘어가는 앞장 아래에 가려진 버튼의 클릭을 막는 종이 이미지입니다.")]
+        private RawImage[] tabSheets;
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 아이콘입니다.")]
         private Graphic[] rebindIcons;
         [SerializeField, Tooltip("탭 전환 중 들었다 다시 내려놓는 클립보드 집게입니다.")]
@@ -34,8 +34,9 @@ namespace Shift
         [SerializeField, Tooltip("측정한 보정값을 표시하는 눈금과 읽기 전용 포인터입니다.")]
         private RectTransform timingLane, timingNote;
         [SerializeField] private Text timingResult;
-        [SerializeField, Tooltip("-1, -0.1, +0.1, +1, -0.5, +0.5 순서이며 단위는 밀리초입니다.")]
+        [SerializeField, Tooltip("-10, -0.1, +0.1, +10, -1, +1 순서이며 단위는 밀리초입니다.")]
         private Button[] offsetButtons;
+        [SerializeField] private Button automaticTiming;
         [SerializeField] private Toggle[] volumeMutes;
         [SerializeField] private Text[] volumeValues;
         [SerializeField] private Button[] keyButtons, languageButtons;
@@ -106,7 +107,8 @@ namespace Shift
             }
 
             flash.onClick.AddListener(game.ToggleFlash);
-            int[] offsetSteps = { -10, -1, 1, 10, -5, 5 };
+            automaticTiming.onClick.AddListener(game.BeginTimingMeasurement);
+            int[] offsetSteps = { -100, -1, 1, 100, -10, 10 };
             for (int index = 0; index < offsetButtons.Length; index++)
             {
                 int step = offsetSteps[index];
@@ -168,7 +170,7 @@ namespace Shift
 
         internal void ShowSettings(RhythmOptions options, string message)
         {
-            var volumes = new[] { options.Background, options.Music, options.Effects, options.Buttons };
+            var volumes = new[] { options.Master, options.Background, options.Music, options.Effects };
             for (int index = 0; index < volumes.Length; index++)
             {
                 volumeSliders[index].SetValueWithoutNotify(volumes[index]);
@@ -227,13 +229,14 @@ namespace Shift
 
             for (int i = 0; i < tabPages.Length; i++)
             {
-                Set(tabPages[i], i == front || i == nextTab);
-                Set(tabButtons[i].gameObject, ready);
-                pageGroups[i].interactable = pageGroups[i].blocksRaycasts = i == front && ready;
+                bool selected = i == nextTab;
+                bool covering = !ready && i == front;
+                Set(tabPages[i], selected || covering);
+                tabButtons[i].interactable = ready;
+                pageGroups[i].interactable = selected;
+                pageGroups[i].blocksRaycasts = selected || covering;
+                tabSheets[i].raycastTarget = covering;
             }
-            foreach (GameObject art in tabArtwork)
-                if (art != null) Set(art, ready);
-
             if (ready)
                 visibleTab = nextTab;
         }
@@ -245,6 +248,8 @@ namespace Shift
         }
 
         internal void ClearTimingResult() => timingResult.text = string.Empty;
+        internal void ShowTimingProgress(int count, int total) =>
+            timingResult.text = words.Get("settings.calibrationprogress", count, total);
 
         internal void ShowTimingResult(double error, TimingJudgement result)
         {

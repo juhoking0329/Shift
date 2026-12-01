@@ -21,7 +21,7 @@ namespace Shift
 
         [SerializeField, Tooltip("흘러오는 노트가 보이는 안쪽 통로입니다.")]
         private RectTransform track;
-        [SerializeField, Tooltip("노트가 이 기준선에 닿을 때 입력합니다.")]
+        [SerializeField, Tooltip("노트 중심이 이 원의 중심에 도착할 때 입력합니다.")]
         private RectTransform judgementLine;
         [SerializeField, Tooltip("왼쪽 접기, 오른쪽 접기, 발도장 누르기와 떼기의 노트입니다.")]
         private Texture leftNote, rightNote, stampNote;
@@ -39,8 +39,6 @@ namespace Shift
         private float slowSpeedScale = 0.5f;
         [SerializeField, Range(0.1f, 1f), Tooltip("기존 크기 대비 노트 아이콘의 배율입니다.")]
         private float iconScale = 0.75f;
-        [SerializeField, Tooltip("L, R, 누르기, 떼기 그림의 왼쪽 투명 여백 비율입니다.")]
-        private Vector4 leadingPadding = new Vector4(0.055f, 0.050f, 0.024f, 0.136f);
         [SerializeField, Min(0.01f), Tooltip("성공한 노트가 최대 크기에 도달하고 다시 줄어드는 각 단계의 시간입니다. 단위는 초입니다.")]
         private float hitPhaseSeconds = 0.1f;
         [SerializeField, Min(1f), Tooltip("성공 직후 노트가 커지는 최대 배율입니다.")]
@@ -136,8 +134,7 @@ namespace Shift
         internal void Present(BoxFoldingRun run, double time, double judgementTime, bool preview, float resumeLead, int boxLimit)
         {
             double playhead = preview ? run.TimeAt(0) - 0.65 : judgementTime;
-            Vector3 lineEdge = judgementLine.TransformPoint(Vector3.right * judgementLine.rect.xMax);
-            float judgementX = track.InverseTransformPoint(lineEdge).x;
+            float judgementX = track.InverseTransformPoint(judgementLine.TransformPoint(judgementLine.rect.center)).x;
             float leftEdge = track.rect.xMin;
             float rightEdge = track.rect.xMax;
             PrepareScroll(run);
@@ -150,12 +147,13 @@ namespace Shift
             PresentMeasureMarkers(run, scrollTime, first / BoxFoldingRun.BeatsPerBox, boxLimit, judgementX, leftEdge, rightEdge);
             int visible = 0;
             int holdPart = 0;
+            double latestArrival = double.NegativeInfinity;
 
             for (int index = first; index < boxLimit * BoxFoldingRun.BeatsPerBox && visible < notes.Length; index++)
             {
                 double noteScrollTime = ScrollTimeAt(run.TimeAt(index));
-                float leadingX = judgementX + (float)(noteScrollTime - scrollTime) * speed;
-                if (leadingX > rightEdge)
+                float centerX = judgementX + (float)(noteScrollTime - scrollTime) * speed;
+                if (centerX > rightEdge + 24f)
                     break;
 
                 int box = index / BoxFoldingRun.BeatsPerBox;
@@ -164,16 +162,18 @@ namespace Shift
                 bool activeHold = beat.Action == FoldingAction.StampPress && beat.Passed && time < beat.ReleaseTime;
                 if (resumeLead > 0f && beat.Resolved && !activeHold)
                     continue;
-                (Texture texture, float width, float height, float padding) = beat.Action switch
+                (Texture texture, float width, float height) = beat.Action switch
                 {
-                    FoldingAction.FoldLeft => (leftNote, 44f, 43f, leadingPadding.x),
-                    FoldingAction.FoldRight => (rightNote, 44f, 43f, leadingPadding.y),
-                    FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, PawWidth, 29f, 0f),
-                    FoldingAction.SwipeRelease => (holdPaw, PawWidth, 29f, 0f),
-                    _ => (null, 0f, 0f, 0f)
+                    FoldingAction.FoldLeft => (leftNote, 44f, 43f),
+                    FoldingAction.FoldRight => (rightNote, 44f, 43f),
+                    FoldingAction.StampPress => (holdPaw != null ? holdPaw : stampNote, PawWidth, 29f),
+                    FoldingAction.SwipeRelease => (holdPaw, PawWidth, 29f),
+                    _ => (null, 0f, 0f)
                 };
                 if (texture == null)
                     continue;
+                if (run.TimeAt(index) <= playhead)
+                    latestArrival = run.TimeAt(index);
 
                 float scale = 1f;
                 Color tint = Color.white;
@@ -195,15 +195,15 @@ namespace Shift
                 }
 
                 width *= iconScale;
-                float centerX = leadingX + (0.5f - padding) * width;
                 width *= scale;
                 bool showIcon = centerX + width * 0.5f >= leftEdge;
                 bool stamp = beat.Action == FoldingAction.StampPress;
                 if (stamp && holdPaper != null)
                 {
                     float holdEnd = judgementX + (float)(ScrollTimeAt(run.NextNoteTime(index)) - scrollTime) * speed;
-                    if (holdPaw != null) holdEnd += PawWidth * iconScale;
-                    float holdStart = activeHold ? Mathf.Max(judgementX, leadingX) : leadingX;
+                    float halfPaw = PawWidth * iconScale * 0.5f;
+                    holdEnd += halfPaw;
+                    float holdStart = (activeHold ? Mathf.Max(judgementX, centerX) : centerX) - halfPaw;
                     if (holdEnd >= leftEdge && holdEnd > holdStart)
                         DrawHold(holdStart, holdEnd - holdStart, tint, ref holdPart);
                 }
@@ -220,6 +220,16 @@ namespace Shift
                 notes[index].enabled = false;
             for (int index = holdPart; index < holdParts.Count; index++) holdParts[index].enabled = false;
             PresentHeldPaw(run.RecentStamp, time, judgementX, preview);
+            FoldingBeat held = run.RecentStamp;
+            float pulse = 0f;
+            if (!preview && resumeLead <= 0f)
+            {
+                if (held.Passed && time >= held.InputTime && time < held.ReleaseTime)
+                    pulse = Mathf.PingPong((float)((time - held.InputTime) / hitPhaseSeconds), 1f);
+                else
+                    pulse = Mathf.Clamp01(1f - Mathf.Abs((float)((playhead - latestArrival) / hitPhaseSeconds) - 1f));
+            }
+            judgementLine.localScale = Vector3.one * Mathf.Lerp(1f, hitPeakScale, pulse);
         }
 
         private RawImage TrackImage(List<RawImage> pool, int index, string label)
