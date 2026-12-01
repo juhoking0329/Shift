@@ -271,7 +271,7 @@ namespace Shift
         }
 
         internal void Prepare(RhythmWords words, int stage, string songName, StageDifficulty level,
-            string playerName, string stageTip, string lastGrade = null)
+            string playerName, string stageTip, string lastGrade = null, string practiceLabel = null)
         {
             CancelLanding();
             ResetCover(true);
@@ -318,8 +318,8 @@ namespace Shift
             foreach (Note note in notes)
                 note.Present(0f);
 
-            chapter.SetText(resultsSequence != null ? $"RM-001-{stage:00}" :
-                words.Get("box.chapter", words.Get("factory.chapter"), stage));
+            chapter.SetText(practiceLabel ?? (resultsSequence != null ? $"RM-001-{stage:00}" :
+                words.Get("box.chapter", words.Get("factory.chapter"), stage)));
             song.SetText(words.Get("box.song", songName));
             string coloredLevel = level switch
             {
@@ -336,8 +336,8 @@ namespace Shift
                 loadingWaybill != null ? stageTip : words.Get("box.tip", stageTip));
             escape.SetText(words.Get("box.escape"));
             if (receiptShift != null)
-                receiptShift.text = resultsSequence != null
-                    ? $"STAGE 1-{stage}   /   {songName}"
+                receiptShift.text = practiceLabel != null ? $"{practiceLabel}   /   {songName}"
+                    : resultsSequence != null ? $"STAGE 1-{stage}   /   {songName}"
                     : words.Get("paper.receipt.shift", stage, words.Get("factory.chapter"));
             if (receiptFooter != null)
                 receiptFooter.text = $"RM   /   01-{stage:00}";

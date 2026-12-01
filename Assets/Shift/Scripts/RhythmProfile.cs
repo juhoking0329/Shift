@@ -170,7 +170,7 @@ namespace Shift
     internal sealed class RhythmProgress
     {
         private const int BossStage = 5;
-        private const int LastBonusStage = 10;
+        private const int LastBonusStage = 12;
         private const string TutorialKey = "Shift.Prototype.TutorialComplete";
         private const string IntroKey = "Shift.Prototype.TutorialSeen";
         private static readonly RhythmProgress Easy = new RhythmProgress("Shift.");
