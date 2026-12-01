@@ -404,6 +404,11 @@ namespace Shift
             if (!ready || returningToStages)
                 return;
 
+            // 음악 감상에서 곡을 듣는 동안에만 다른 창으로 가도 재생이 이어집니다.
+            bool listening = mode == FoldingMode.MusicGallery && galleryStage > 0;
+            if (Application.runInBackground != listening)
+                Application.runInBackground = listening;
+
             double now = AudioSettings.dspTime;
             Keyboard keyboard = Keyboard.current;
             if (menu.IsConfirmationOpen)
