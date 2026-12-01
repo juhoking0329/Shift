@@ -24,7 +24,7 @@ We interpreted **"SHIFT"** in two ways:
 
 | Title Screen | Stage Select |
 | :---: | :---: |
-| <img src="./Assets/title.jpg" width="380" alt="Title Screen"> | <img src="./Assets/stage.jpg" width="380" alt="Stage Select"> |
+| <img src="./ScreenShot/title.jpg" width="380" alt="Title Screen"> | <img src="./Assets/stage.jpg" width="380" alt="Stage Select"> |
 | **Box Packing** | **Factory Lobby** |
 | <img src="./Assets/play.jpg" width="380" alt="Box Packing"> | <img src="./Assets/lobby.gif" width="380" alt="Factory Lobby"> |
 
