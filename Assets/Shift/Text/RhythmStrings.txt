@@ -54,6 +54,11 @@ gallery.track.2	Coffee Break	Coffee Break	コーヒー休憩	咖啡小憩
 gallery.track.3	One Box Behind	One Box Behind	箱ひとつ分の遅れ	慢了一箱
 gallery.track.4	Right Stamp, Wrong Box	Right Stamp, Wrong Box	ハンコは正解、箱は間違い	章盖对了，箱子错了
 gallery.track.5	자율 야근	Voluntary Overtime	自主残業	自愿加班
+gallery.track.6	One More Bowl	One More Bowl	もう一杯	再来一碗
+gallery.track.7	Return to Sender (반송)	Return to Sender	差出人に返送	退回寄件人
+gallery.track.8	Wind Me Up (태엽을 감아)	Wind Me Up	ぜんまいを巻いて	给我上发条
+gallery.track.9	Responsorium	Responsorium	レスポンソリウム	应答圣歌
+gallery.track.10	The Line Won't Stop	The Line Won't Stop	止まらないライン	不停的流水线
 gallery.nowPlaying	재생 중인 곡	Now playing	再生中の曲	正在播放
 gallery.idle	곡을 골라 주세요.	Choose a song.	曲を選んでください。	请选择一首歌曲。
 gallery.hint	곡을 누르면 가사가 있는 원곡을 재생하고, 다시 누르면 멈춥니다.	Select a song to play the original version with vocals. Select it again to stop.	曲を選ぶとボーカル入りの原曲を再生し、もう一度選ぶと停止します。	点击歌曲即可播放带人声的原曲，再次点击则停止。
@@ -102,6 +107,17 @@ stage.name.2	손에 익게	Getting the Hang of It	慣らし作業	熟悉工序
 stage.name.3	속도를 올려!	Pick Up the Pace!	ペースアップ！	加快速度！
 stage.name.4	바쁜 작업대	Busy Workstation	大忙しの作業台	忙碌工位
 stage.name.5	야근	Overtime	残業	加班
+stage.name.6	한숨 돌리고	One More Break	ひと息ついて	喘口气
+stage.name.7	되돌아온 상자	Returned Parcels	戻ってきた箱	退回的箱子
+stage.name.8	태엽을 감아	Wind Up the Line	ぜんまいを巻いて	拧紧发条
+stage.name.9	심야 점호	Night Roll Call	深夜の点呼	深夜点名
+stage.name.10	끝없는 작업대	The Endless Line	終わらない作業台	无尽的工位
+stage.desc.6	{0} BPM · 한숨 돌리는 어쿠스틱 리듬\n납품률 80% 이상이면 완료	{0} BPM · Take a breather with an acoustic rhythm\nDeliver at least 80% to clear	{0} BPM · アコースティックなリズムでひと息\n納品率80%以上でクリア	{0} BPM · 跟着原声节奏喘口气\n交货率达到 80% 即可通过
+stage.desc.7	{0} BPM · 돌아온 상자와 어두운 탱고\n납품률 80% 이상이면 완료	{0} BPM · Returned boxes and a dark tango\nDeliver at least 80% to clear	{0} BPM · 戻ってきた箱と暗いタンゴ\n納品率80%以上でクリア	{0} BPM · 退回的箱子与阴暗的探戈\n交货率达到 80% 即可通过
+stage.desc.8	{0} BPM · 태엽처럼 이어지는 작업\n납품률 80% 이상이면 완료	{0} BPM · Keep working like clockwork\nDeliver at least 80% to clear	{0} BPM · ぜんまいのように続く作業\n納品率80%以上でクリア	{0} BPM · 像发条一样持续运转\n交货率达到 80% 即可通过
+stage.desc.9	{0} BPM · 깊은 밤 울리는 응답\n납품률 80% 이상이면 완료	{0} BPM · An answer echoes into the night\nDeliver at least 80% to clear	{0} BPM · 深い夜に響く応答\n納品率80%以上でクリア	{0} BPM · 深夜里回响的应答\n交货率达到 80% 即可通过
+stage.desc.10	{0} BPM · 멈추지 않는 생산 라인\n납품률 80% 이상이면 완료	{0} BPM · The production line keeps running\nDeliver at least 80% to clear	{0} BPM · 止まらない生産ライン\n納品率80%以上でクリア	{0} BPM · 不停运转的生产线\n交货率达到 80% 即可通过
+factory.provisionalCharts	6~9번 스테이지의 채보는 AI 자동 생성 임시본이며 정식 채보는 준비 중입니다.	Stages 6–9 use temporary AI-generated charts; official charts are in preparation.	ステージ6～9の譜面はAI自動生成の仮版です。正式な譜面は準備中です。	第6～9关使用AI自动生成的临时谱面，正式谱面正在准备中。
 stage.desc.1	{0} BPM · 양쪽 날개가 열린 상자\n납품률 80% 이상이면 완료	{0} BPM · Boxes start with both flaps open\nDeliver at least 80% to clear	{0} BPM · 両フラップが開いた箱\n納品率80%以上でクリア	{0} BPM · 两侧箱盖均已打开\n交货率达到 80% 即可通过
 stage.desc.2	{0} BPM · 여러 상자, 작업반장 말풍선\n납품률 80% 이상이면 완료	{0} BPM · Different box types and pop-ups from the foreman\nDeliver at least 80% to clear	{0} BPM · さまざまな箱と班長の吹き出し\n納品率80%以上でクリア	{0} BPM · 不同箱型，留意工头的对话框\n交货率达到 80% 即可通过
 stage.desc.3	시작 {0} BPM · 빨라지는 박자와 정전\n납품률 80% 이상이면 완료	Starts at {0} BPM · Speeds up, with a blackout\nDeliver at least 80% to clear	開始 {0} BPM · テンポアップと停電\n納品率80%以上でクリア	起始 {0} BPM · 节拍加快，途中停电\n交货率达到 80% 即可通过
