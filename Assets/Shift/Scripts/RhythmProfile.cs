@@ -170,7 +170,9 @@ namespace Shift
     internal sealed class RhythmProgress
     {
         private const int BossStage = 5;
-        private const int LastBonusStage = 12;
+        private const int LastBonusStage = 10;
+        private const string HiddenStageKey = "Shift.Progress.HiddenStage";
+        internal const int FirstHiddenStage = BossStage + 1;
         private const string TutorialKey = "Shift.Prototype.TutorialComplete";
         private const string IntroKey = "Shift.Prototype.TutorialSeen";
         private static readonly RhythmProgress Easy = new RhythmProgress("Shift.");
@@ -196,7 +198,17 @@ namespace Shift
 
         private int HighestUnlockedStage => PlayerPrefs.GetInt(HighestUnlockedStageKey, 1);
 
-        public bool IsStageUnlocked(int stage) => stage >= 1 && stage <= HighestUnlockedStage;
+        // 보스 이후 스테이지는 클리어가 아니라 스테이지 선택의 숨은 버튼으로만 열리며 두 모드가 함께 씁니다.
+        public bool IsStageUnlocked(int stage) => stage >= 1 && (stage <= BossStage
+            ? stage <= HighestUnlockedStage
+            : stage <= LastBonusStage && stage <= PlayerPrefs.GetInt(HiddenStageKey, 0));
+
+        internal static void UnlockHiddenStage(int stage)
+        {
+            if (stage <= PlayerPrefs.GetInt(HiddenStageKey, 0)) return;
+            PlayerPrefs.SetInt(HiddenStageKey, Mathf.Min(stage, LastBonusStage));
+            PlayerPrefs.Save();
+        }
 
         public int PendingUnlock(int stageCount)
         {
@@ -207,13 +219,9 @@ namespace Shift
         internal static void RestoreStageProgress(int stageCount)
         {
             Easy.RestoreLegacyUnlocks(stageCount);
-            Hard.UnlockBonusStages(stageCount);
             const string imported = "Shift.Progress.ImportedHardResults";
             if (PlayerPrefs.GetInt(imported, 0) != 0)
-            {
-                Easy.UnlockBonusStages(stageCount);
                 return;
-            }
 
             for (int stage = 1; stage <= stageCount; stage++)
             {
@@ -232,7 +240,6 @@ namespace Shift
                     PlayerPrefs.SetString(Easy.LastGradeKey(stage), last);
             }
             Easy.StoreUnlock(Hard.HighestUnlockedStage);
-            Easy.UnlockBonusStages(stageCount);
             PlayerPrefs.SetInt(imported, 1);
             PlayerPrefs.Save();
         }
@@ -269,6 +276,7 @@ namespace Shift
             }
             // Hard also raises Easy's unlock boundary and saves both modes once.
             Hard.UnlockThrough(stageCount);
+            UnlockHiddenStage(stageCount);
         }
 
         private void StoreUnlock(int stage)
@@ -276,13 +284,6 @@ namespace Shift
             PlayerPrefs.SetInt(HighestUnlockedStageKey, Mathf.Max(HighestUnlockedStage, stage));
             if (PlayerPrefs.GetInt(PendingUnlockStageKey, 0) <= HighestUnlockedStage)
                 PlayerPrefs.DeleteKey(PendingUnlockStageKey);
-        }
-
-        private void UnlockBonusStages(int stageCount)
-        {
-            if (stageCount <= BossStage || !Cleared(BossStage)) return;
-            int last = Mathf.Min(stageCount, LastBonusStage);
-            if (HighestUnlockedStage < last) UnlockThrough(last);
         }
 
         public bool Perfect(int stage) => PlayerPrefs.GetInt(PerfectKey(stage), 0) != 0;
@@ -347,7 +348,6 @@ namespace Shift
                 PlayerPrefs.SetString(GradeKey(stage), improved ? earned : previous);
                 if (stage < Mathf.Min(stageCount, BossStage) && !IsStageUnlocked(stage + 1))
                     PlayerPrefs.SetInt(PendingUnlockStageKey, stage + 1);
-                UnlockBonusStages(stageCount);
             }
             if (result.PerfectRun)
                 PlayerPrefs.SetInt(PerfectKey(stage), 1);
@@ -375,6 +375,7 @@ namespace Shift
         {
             PlayerPrefs.SetInt(HighestUnlockedStageKey, 1);
             PlayerPrefs.DeleteKey(PendingUnlockStageKey);
+            PlayerPrefs.DeleteKey(HiddenStageKey);
             for (int stage = 1; stage <= stageCount; stage++)
             {
                 PlayerPrefs.DeleteKey(GradeKey(stage));
