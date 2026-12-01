@@ -49,3 +49,9 @@ Walk around the factory floor to select your shift and progress through increasi
 - **Design / UI / Direction:** Minseong Kim
 - **Development:** Juho Jeon
 - **Audio / AI Research:** Geongyu Lee
+
+---
+
+### Fonts & Licenses
+- **Korean / English:** NeoDunggeunmo, Gaegu, Macondo Swash Caps *(SIL Open Font License 1.1)*, Fake Receipt *(CC0 1.0)*
+- **Japanese / Chinese:** Yomogi, Ma Shan Zheng, Fusion Pixel Font *(SIL Open Font License 1.1)*
