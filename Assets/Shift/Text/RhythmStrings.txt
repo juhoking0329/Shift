@@ -10,8 +10,7 @@ settings.sound	소리	Audio	音量	音量
 settings.tab.timing	판정	Timing	タイミング	判定
 settings.tab.input	조작	Controls	操作	按键
 settings.tab.other	기타	Other	その他	其他
-settings.timingguide	SPACE로 확인하세요. 늦게 눌리면 +, 일찍 눌리면 −로 조정하세요.	Tap SPACE to test. Use + for late taps and − for early taps.	SPACEで確認。入力が遅ければ＋、早ければ−で調整します。	按空格键测试。输入偏晚就加，偏早就减。
-settings.calibrationprogress	자동 보정 · {0}/{1}박	Auto-calibration · {0}/{1} taps	自動調整 · {0}/{1}拍	自动校准 · {0}/{1}拍
+settings.timingguide	박자에 맞춰 SPACE를 누를 때마다 보정값이 갱신됩니다.	Tap SPACE to the beat. Each tap updates your offset.	拍に合わせてスペースキーを押すたびに、補正値が更新されます。	跟着节拍按空格键，每按一次都会更新校准值。
 settings.timingidle	판정 결과 · —	Timing result · —	判定結果 · —	判定结果 · —
 settings.timingresult	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms	{0} · {1:+0.0;-0.0;0.0} ms
 settings.timingvalue	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms	{0:+0.0;-0.0;0.0} ms
@@ -72,7 +71,6 @@ settings.flash	번쩍임 줄이기	Reduce flashing	点滅を抑える	减少画�
 settings.on	켜짐	On	オン	开启
 settings.off	꺼짐	Off	オフ	关闭
 settings.timing	현재 보정값	Current offset	現在の補正値	当前补偿值
-settings.calibrate	자동 보정	Auto-calibrate	自動調整	自动校准
 settings.language	언어	Language	言語	语言
 settings.reset	기본값으로	Restore defaults	初期値に戻す	恢复默认
 settings.back	ESC 돌아가기	ESC Back	ESC 戻る	ESC 返回

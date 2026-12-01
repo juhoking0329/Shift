@@ -36,7 +36,6 @@ namespace Shift
         [SerializeField] private Text timingResult;
         [SerializeField, Tooltip("-10, -0.1, +0.1, +10, -1, +1 순서이며 단위는 밀리초입니다.")]
         private Button[] offsetButtons;
-        [SerializeField] private Button automaticTiming;
         [SerializeField] private Toggle[] volumeMutes;
         [SerializeField] private Text[] volumeValues;
         [SerializeField] private Button[] keyButtons, languageButtons;
@@ -107,7 +106,6 @@ namespace Shift
             }
 
             flash.onClick.AddListener(game.ToggleFlash);
-            automaticTiming.onClick.AddListener(game.BeginTimingMeasurement);
             int[] offsetSteps = { -100, -1, 1, 100, -10, 10 };
             for (int index = 0; index < offsetButtons.Length; index++)
             {
@@ -248,8 +246,6 @@ namespace Shift
         }
 
         internal void ClearTimingResult() => timingResult.text = string.Empty;
-        internal void ShowTimingProgress(int count, int total) =>
-            timingResult.text = words.Get("settings.calibrationprogress", count, total);
 
         internal void ShowTimingResult(double error, TimingJudgement result)
         {

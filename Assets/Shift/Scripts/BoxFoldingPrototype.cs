@@ -172,7 +172,7 @@ namespace Shift
         private AudioSource buttonEffects;
         private readonly double[] settingsTaps = new double[CalibrationTaps];
         private int settingsTapCount;
-        private bool measuringSettingsTiming;
+        private int nextSettingsTap;
         private double lastSettingsBeat = -1;
         private double origin, previousTime, frozenTime, resumeAt;
         private bool audioPaused, musicWaitingForFirstBeat;
@@ -1693,40 +1693,27 @@ namespace Shift
 
         private void ClearTimingSamples()
         {
-            measuringSettingsTiming = false;
-            settingsTapCount = 0;
+            settingsTapCount = nextSettingsTap = 0;
             settings.ClearTimingResult();
-        }
-
-        internal void BeginTimingMeasurement()
-        {
-            if (mode != FoldingMode.Settings || settingsTab != RhythmSettingsTab.Timing) return;
-            ResetSettingsTaps();
-            measuringSettingsTiming = true;
-            settings.ShowTimingProgress(0, settingsTaps.Length);
         }
 
         private void SampleSettingsTiming(double tap)
         {
             if (tap < 0) return;
-            double corrected = BoxFoldingRun.JudgementTime(tap, measuringSettingsTiming ? 0d : draft.TimingOffset);
-            double beat = Math.Round(corrected / settingsBeatSeconds);
-            if (beat < 0 || beat <= lastSettingsBeat) return;
+            double beat = Math.Round(tap / settingsBeatSeconds);
+            double offset = (tap - beat * settingsBeatSeconds) * 1000;
+            if (beat < 0 || beat <= lastSettingsBeat || Math.Abs(offset) > 300) return;
             lastSettingsBeat = beat;
-            double target = beat * settingsBeatSeconds;
-            if (measuringSettingsTiming)
-            {
-                settingsTaps[settingsTapCount++] = (tap - target) * 1000d;
-                settings.ShowTimingProgress(settingsTapCount, settingsTaps.Length);
-                if (settingsTapCount < settingsTaps.Length) return;
-                Array.Sort(settingsTaps);
-                int middle = settingsTaps.Length / 2;
-                draft.TimingOffset = (settingsTaps[middle - 1] + settingsTaps[middle]) * 0.5;
-                measuringSettingsTiming = false;
-                PersistSettings();
-                RefreshSettings();
-            }
-            double error = Math.Round((BoxFoldingRun.JudgementTime(tap, draft.TimingOffset) - target) * 1000d, 6);
+            settingsTaps[nextSettingsTap] = offset;
+            nextSettingsTap = (nextSettingsTap + 1) % settingsTaps.Length;
+            settingsTapCount = Math.Min(settingsTapCount + 1, settingsTaps.Length);
+            double[] ordered = settingsTaps[..settingsTapCount];
+            Array.Sort(ordered);
+            double previousOffset = draft.TimingOffset;
+            draft.TimingOffset = (ordered[(ordered.Length - 1) / 2] + ordered[ordered.Length / 2]) * 0.5;
+            RefreshSettings();
+            if (draft.TimingOffset != previousOffset) PersistSettings();
+            double error = Math.Round(offset - draft.TimingOffset, 6);
             settings.ShowTimingResult(error, StageJudgement.Evaluate(error));
         }
 
