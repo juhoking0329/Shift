@@ -4,7 +4,7 @@ Fold, seal, and ship boxes to the beat.
 **RhythmMachine** is a 3-button rhythm game made for **GitHub Game Off 2026**.
 
 <p align="center">
-  <img src="./Assets/gameplay.gif" width="760" alt="RhythmMachine Gameplay">
+  <img width="995" height="558" alt="title" src="https://github.com/user-attachments/assets/621eb5b2-777e-4627-915d-3034664b046e" />
 </p>
 
 ### Play Now
@@ -18,21 +18,29 @@ We interpreted **"SHIFT"** in two ways:
 - Shifting boxes down the conveyor line in sync with the music.
 - Using the **Shift** keys as the core controls—press **Left Shift** and **Right Shift** to fold the left and right flaps, and **Spacebar** (press & release) to stamp and ship the box, turning your keyboard into a box-folding station.
 
----
-
-### Screenshots
-
-| Title Screen | Stage Select |
-| :---: | :---: |
-| <img src="./Assets/title.jpg" width="380" alt="Title Screen"> | <img src="./Assets/stage.jpg" width="380" alt="Stage Select"> |
-| **Box Packing** | **Factory Lobby** |
-| <img src="./Assets/play.jpg" width="380" alt="Box Packing"> | <img src="./Assets/lobby.gif" width="380" alt="Factory Lobby"> |
+<p align="center">
+  <img width="400" height="224" alt="RhythmMachine_Play (1)" src="https://github.com/user-attachments/assets/7fa857b5-13b7-4726-a460-cde2271fca54" />
+</p>
 
 ---
 
-### Controls
+### Controls & Mechanics
+Match the 4-beat packing sequence on the conveyor belt to earn timing judgments and meet each shift's quota:
 - **Menu / Stage Select:** Mouse or Arrow Keys (`Space` to enter)
 - **Gameplay:** `Left Shift`, `Right Shift`, `Spacebar` *(Customizable in-game)*
+
+<p align="center">
+  <img width="995" height="559" alt="control" src="https://github.com/user-attachments/assets/f24f074b-ea02-47cf-8e80-e3a43b50835f" />
+</p>
+
+---
+
+### Factory Lobby & Stages
+Walk around the factory floor to select your shift and progress through increasingly fast-paced stages—from your first day on the line to overtime shifts.
+
+| Factory Lobby | Stage Select |
+| :---: | :---: |
+| <img width="400" height="224" alt="RhythmMachine_Play" src="https://github.com/user-attachments/assets/888cba9f-7222-499a-bcba-a5dc10dfb428" />| <img width="995" height="557" alt="stage" src="https://github.com/user-attachments/assets/3f414cad-63f4-419b-9296-e03a72682d4b" />|
 
 ---
 
