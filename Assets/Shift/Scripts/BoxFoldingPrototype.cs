@@ -303,7 +303,7 @@ namespace Shift
                 timingLoop ??= RhythmMusic.Segment(settingsTick, 0f, RhythmMusic.MenuBeatSeconds, padToEnd: true)
                     ?? RhythmMusic.TimingLoop(sampleRate);
             }
-            WebShiftKeys.Start(HandleBrowserShift);
+            WebShiftKeys.Start();
             foldingActions.actionTriggered += HandleFoldingInput;
             calibrationTap.performed += HandleCalibrationInput;
             calibrationTap.Enable();
@@ -409,7 +409,12 @@ namespace Shift
 
         private void Update()
         {
-            if (!ready || returningToStages)
+            if (!ready)
+                return;
+
+            while (WebShiftKeys.TryRead(out Key shift, out bool pressed, out double inputTime))
+                HandleBrowserShift(shift, pressed, inputTime);
+            if (returningToStages)
                 return;
 
             // 음악 감상에서 곡을 듣는 동안에만 다른 창으로 가도 재생이 이어집니다.
@@ -1158,16 +1163,17 @@ namespace Shift
             }
         }
 
-        private void ApplyRebind(Key pressed)
+        private bool ApplyRebind(Key pressed)
         {
             if (!draft.TryBind(rebindSlot, pressed))
             {
                 SetSettingsNotice("settings.invalidkey");
                 RefreshSettings();
-                return;
+                return false;
             }
             PersistSettings(applyBindingsAndLanguage: true);
             EndRebind("settings.keyset");
+            return true;
         }
 
         private void EndRebind(string notice)
@@ -1717,41 +1723,60 @@ namespace Shift
             RecordFoldingInput(action, context.time);
         }
 
-        private void HandleBrowserShift(Key key, bool pressed)
+        private void HandleBrowserShift(Key key, bool pressed, double inputTime)
         {
-            if (!ready || returningToStages || menu.IsConfirmationOpen) return;
-            double inputTime = Time.realtimeSinceStartupAsDouble;
+            if (WebShiftKeys.Diagnostics)
+                WebShiftKeys.Trace(key == Key.None ? "Unity: focus reset" :
+                    $"Unity: {key} {(pressed ? "down" : "up")} / {mode}");
+
             if (key == Key.None)
             {
                 if (WebShiftKeys.UsesBrowserEvents(options.Stamp) || WebShiftKeys.UsesBrowserEvents(options.AlternateStamp))
                     run?.ReleaseStamp(mode == FoldingMode.Playing ? SongTime(inputTime) : frozenTime);
                 return;
             }
+            if (returningToStages || menu.IsConfirmationOpen) return;
 
             if (mode == FoldingMode.Settings && rebindSlot >= 0)
             {
                 if (pressed && transition == null && Time.frameCount >= bindingReadyFrame)
-                    ApplyRebind(key);
+                {
+                    bool applied = ApplyRebind(key);
+                    if (WebShiftKeys.Diagnostics)
+                        WebShiftKeys.Trace(applied ? "Rebind: saved" : "Rebind: rejected (duplicate or unavailable key)");
+                }
                 return;
             }
 
+            FoldingAction action = FoldingAction.Rest;
             if (key == options.Stamp || key == options.AlternateStamp)
-                RecordFoldingInput(pressed ? FoldingAction.StampPress : FoldingAction.SwipeRelease, inputTime);
+                action = pressed ? FoldingAction.StampPress : FoldingAction.SwipeRelease;
             else if (pressed && (key == options.Left || key == options.AlternateLeft))
-                RecordFoldingInput(FoldingAction.FoldLeft, inputTime);
+                action = FoldingAction.FoldLeft;
             else if (pressed && (key == options.Right || key == options.AlternateRight))
-                RecordFoldingInput(FoldingAction.FoldRight, inputTime);
+                action = FoldingAction.FoldRight;
+
+            if (action == FoldingAction.Rest)
+            {
+                if (pressed && WebShiftKeys.Diagnostics)
+                    WebShiftKeys.Trace($"Bindings: no action for {key}. Right fold: {options.Right} / {options.AlternateRight}");
+                return;
+            }
+
+            bool recorded = RecordFoldingInput(action, inputTime);
+            if (WebShiftKeys.Diagnostics)
+                WebShiftKeys.Trace(recorded ? $"Play: {action} recorded" : $"Play: {action} ignored (game state or beat)");
         }
 
-        private void RecordFoldingInput(FoldingAction action, double inputTime)
+        private bool RecordFoldingInput(FoldingAction action, double inputTime)
         {
             if (mode != FoldingMode.Playing || transition != null || tutorialExitOpenedAt.HasValue || IsTutorial && Cleared)
             {
                 if (action == FoldingAction.SwipeRelease) run?.ReleaseStamp(frozenTime);
-                return;
+                return false;
             }
             double songTime = SongTime(inputTime);
-            if (!run.RecordInput(action, songTime, options.TimingOffset)) return;
+            if (!run.RecordInput(action, songTime, options.TimingOffset)) return false;
 
             AudioClip clip = action switch
             {
@@ -1762,6 +1787,7 @@ namespace Shift
                 _ => null
             };
             PlayPaperSound(clip, 0.92f);
+            return true;
         }
 
         private void HandleCalibrationInput(InputAction.CallbackContext context)

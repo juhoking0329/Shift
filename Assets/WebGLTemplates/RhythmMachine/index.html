@@ -48,6 +48,18 @@
       overflow-wrap: anywhere;
       background: #513125;
     }
+    #shift-diagnostics {
+      position: fixed;
+      inset: 12px 12px auto auto;
+      max-width: min(560px, 90vw);
+      margin: 0;
+      padding: 12px;
+      background: #21170e;
+      color: #fff3d5;
+      font: 12px/1.5 ui-monospace, monospace;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -59,6 +71,89 @@
     <span id="unity-error-message"></span>
     <button type="button" onclick="location.reload()">다시 시도 / Retry</button>
   </div>
+  <pre id="shift-diagnostics" hidden></pre>
+  <script id="shift-input">
+    // Capture physical keys before the Unity loader installs its keyboard handlers.
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const probe = params.get("shiftProbe") === "1";
+      const diagnostics = probe || params.get("shiftDebug") === "1";
+      const panel = document.getElementById("shift-diagnostics");
+      const events = [];
+      const messages = [];
+      let active = false;
+      let held = 0;
+      let lastEventAt = 0;
+
+      function report(message) {
+        if (!diagnostics) return;
+        messages.push(message);
+        if (messages.length > 14) messages.shift();
+        panel.textContent = messages.join("\n");
+        panel.hidden = false;
+      }
+
+      function change(event) {
+        const { code, key, location, type, target } = event;
+        let side = code === "ShiftLeft" ? 1 : code === "ShiftRight" ? 2 : 0;
+        const isShift = side !== 0 || key === "Shift" || event.keyCode === 16;
+        if (!side && isShift && (location === 1 || location === 2)) side = location;
+
+        if (diagnostics && (probe || isShift || code === "KeyJ"))
+          report(`DOM: ${type} code=${code || "?"} key=${key || "?"} loc=${location} repeat=${event.repeat}`);
+        if (!side || !active) return;
+
+        const down = type === "keydown";
+        if (down && (target?.isContentEditable || target?.closest?.("input, textarea, select"))) return;
+
+        // Some keyboards/browsers mark the first event of the second Shift as repeat.
+        // Suppress duplicates using each side's held state instead of that flag.
+        const next = down ? held | side : held & ~side;
+        if (next === held) return;
+        held = next;
+        events.push({ code: down ? side : -side, at: performance.now() });
+      }
+
+      function clear() {
+        const needsReset = held || events.length;
+        held = 0;
+        events.length = 0;
+        if (active && needsReset) events.push({ code: 3, at: performance.now() });
+      }
+
+      window.addEventListener("keydown", change, true);
+      window.addEventListener("keyup", change, true);
+      window.addEventListener("blur", clear);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
+
+      window.rhythmShiftInput = {
+        diagnostics,
+        probe,
+        start(canvas) {
+          this.stop();
+          active = true;
+          report("Unity linked. Test Left Shift, Right Shift and J.");
+          if (!canvas) report("Unity: canvas unavailable.");
+        },
+        stop() {
+          active = false;
+          clear();
+        },
+        read() {
+          const event = events.shift();
+          if (!event) return 0;
+          lastEventAt = event.at;
+          return event.code;
+        },
+        age: () => Math.max(0, (performance.now() - lastEventAt) / 1000),
+        report
+      };
+
+      if (diagnostics)
+        report(probe ? "Browser-only test. Press both Shift keys separately, then together." :
+          "Shift diagnostics 2 · waiting for Unity.");
+    })();
+  </script>
   <script>
     const canvas = document.getElementById("unity-canvas");
     const buildUrl = "Build";
@@ -160,7 +255,10 @@
         if (dataUrl) URL.revokeObjectURL(dataUrl);
       }
     };
-    document.body.appendChild(script);
+    if (window.rhythmShiftInput.probe)
+      loadingBar.hidden = true;
+    else
+      document.body.appendChild(script);
   </script>
 </body>
 </html>
