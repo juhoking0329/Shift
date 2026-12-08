@@ -303,7 +303,7 @@ namespace Shift
                 timingLoop ??= RhythmMusic.Segment(settingsTick, 0f, RhythmMusic.MenuBeatSeconds, padToEnd: true)
                     ?? RhythmMusic.TimingLoop(sampleRate);
             }
-            WebShiftKeys.Start();
+            WebShiftKeys.Start(HandleBrowserShift);
             foldingActions.actionTriggered += HandleFoldingInput;
             calibrationTap.performed += HandleCalibrationInput;
             calibrationTap.Enable();
@@ -1150,17 +1150,16 @@ namespace Shift
                 return;
             }
 
-            Key pressed = WebShiftKeys.PressedThisFrame();
-            if (pressed == Key.None)
+            foreach (var key in keyboard.allKeys)
             {
-                foreach (var key in keyboard.allKeys)
-                {
-                    if (!key.wasPressedThisFrame || WebShiftKeys.BindingPath(key.keyCode) != null) continue;
-                    pressed = key.keyCode;
-                    break;
-                }
+                if (!key.wasPressedThisFrame || WebShiftKeys.UsesBrowserEvents(key.keyCode)) continue;
+                ApplyRebind(key.keyCode);
+                break;
             }
-            if (pressed == Key.None) return;
+        }
+
+        private void ApplyRebind(Key pressed)
+        {
             if (!draft.TryBind(rebindSlot, pressed))
             {
                 SetSettingsNotice("settings.invalidkey");
@@ -1270,9 +1269,8 @@ namespace Shift
             binding.ApplyBindingOverride(1, KeyPath(alternate));
         }
 
-        private static string KeyPath(Key key) => key == Key.None ? "" :
-            WebShiftKeys.BindingPath(key) ??
-                ("<Keyboard>/" + (Keyboard.current == null ? key.ToString() : Keyboard.current[key].name));
+        private static string KeyPath(Key key) => key == Key.None || WebShiftKeys.UsesBrowserEvents(key) ? "" :
+            "<Keyboard>/" + (Keyboard.current == null ? key.ToString() : Keyboard.current[key].name);
 
         private void SetSettingsNotice(string notice)
         {
@@ -1716,12 +1714,43 @@ namespace Shift
         private void HandleFoldingInput(InputAction.CallbackContext context)
         {
             if (!context.performed || !Enum.TryParse(context.action.name, out FoldingAction action)) return;
+            RecordFoldingInput(action, context.time);
+        }
+
+        private void HandleBrowserShift(Key key, bool pressed)
+        {
+            if (!ready || returningToStages || menu.IsConfirmationOpen) return;
+            double inputTime = Time.realtimeSinceStartupAsDouble;
+            if (key == Key.None)
+            {
+                if (WebShiftKeys.UsesBrowserEvents(options.Stamp) || WebShiftKeys.UsesBrowserEvents(options.AlternateStamp))
+                    run?.ReleaseStamp(mode == FoldingMode.Playing ? SongTime(inputTime) : frozenTime);
+                return;
+            }
+
+            if (mode == FoldingMode.Settings && rebindSlot >= 0)
+            {
+                if (pressed && transition == null && Time.frameCount >= bindingReadyFrame)
+                    ApplyRebind(key);
+                return;
+            }
+
+            if (key == options.Stamp || key == options.AlternateStamp)
+                RecordFoldingInput(pressed ? FoldingAction.StampPress : FoldingAction.SwipeRelease, inputTime);
+            else if (pressed && (key == options.Left || key == options.AlternateLeft))
+                RecordFoldingInput(FoldingAction.FoldLeft, inputTime);
+            else if (pressed && (key == options.Right || key == options.AlternateRight))
+                RecordFoldingInput(FoldingAction.FoldRight, inputTime);
+        }
+
+        private void RecordFoldingInput(FoldingAction action, double inputTime)
+        {
             if (mode != FoldingMode.Playing || transition != null || tutorialExitOpenedAt.HasValue || IsTutorial && Cleared)
             {
                 if (action == FoldingAction.SwipeRelease) run?.ReleaseStamp(frozenTime);
                 return;
             }
-            double songTime = SongTime(context.time);
+            double songTime = SongTime(inputTime);
             if (!run.RecordInput(action, songTime, options.TimingOffset)) return;
 
             AudioClip clip = action switch
