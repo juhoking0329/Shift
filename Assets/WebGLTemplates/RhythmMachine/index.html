@@ -96,8 +96,18 @@
       function change(event) {
         const { code, key, location, type, target } = event;
         let side = code === "ShiftLeft" ? 1 : code === "ShiftRight" ? 2 : 0;
-        const isShift = side !== 0 || key === "Shift" || event.keyCode === 16;
-        if (!side && isShift && (location === 1 || location === 2)) side = location;
+        const virtualKey = event.keyCode;
+        const isShift = side !== 0 || key === "Shift" || virtualKey === 16 ||
+          virtualKey === 160 || virtualKey === 161;
+        if (!side && isShift) {
+          if (location === 1 || location === 2) side = location;
+          else if (virtualKey === 160 || virtualKey === 161) side = virtualKey - 159;
+          // Some browsers identify Left Shift but send Right Shift with no code or location.
+          else if (location === 0 && (!code || code === "Unidentified")) {
+            side = 2;
+            if (diagnostics) report("Fallback: unidentified Shift → RightShift");
+          }
+        }
 
         if (diagnostics && (probe || isShift || code === "KeyJ"))
           report(`DOM: ${type} code=${code || "?"} key=${key || "?"} loc=${location} repeat=${event.repeat}`);
